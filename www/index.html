@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- LOGIN CHECK -->
+    <script src="js/pandal-data.js"></script>
+<script src="js/auth-service.js"></script>
+<script src="js/location-service.js"></script>
+<script>
+        if (localStorage.getItem("tripuraLoggedIn") !== "true") {
+            window.location.replace("login.html");
+        }
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0806">
+
+    <meta name="application-name" content="SMART FEST">
+    <meta name="description" content="SMART FEST - Your smart guide to Puja celebrations across Tripura.">
+    <title>SMART FEST | Smart Puja Tourism</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --bg: #090806;
+            --surface: #12100d;
+            --surface-2: #18130e;
+            --surface-3: #20170f;
+
+            --gold: #e4ad4c;
+            --gold-light: #f4ca70;
+            --saffron: #b95b25;
+            --red: #7d241b;
+
+            --text: #ffffff;
+            --muted: #918a82;
+            --muted-light: #b8afa5;
+
+            --border: rgba(228, 173, 76, 0.17);
+            --border-light: rgba(255,255,255,0.06);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background:
+                radial-gradient(
+                    circle at 50% -10%,
+                    rgba(185,91,37,0.18),
+                    transparent 35%
+                ),
+                #050505;
+
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+
+        /* =====================================================
+           APP
+        ===================================================== */
+
+        .app {
+            width: 100%;
+            max-width: 430px;
+            margin: auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #15100b 0%,
+                    #0d0a08 45%,
+                    #090806 100%
+                );
+
+            padding-bottom: 84px;
+            overflow-x: hidden;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .header {
+            padding: 19px 18px 13px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            font-size: 22px;
+            color: #e4ad4c;
+
+            background: #14100c;
+
+            border: 1px solid rgba(228,173,76,0.3);
+        }
+
+        .brand h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f4d18a;
+            letter-spacing: 0.1px;
+        }
+
+        .brand p {
+            font-size: 10px;
+            color: #827a72;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-button {
+            width: 40px;
+            height: 40px;
+
+            border-radius: 13px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.025);
+
+            color: var(--gold-light);
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .header-button:hover {
+            background: rgba(228,173,76,0.08);
+        }
+
+        .profile-header {
+            font-size: 17px;
+        }
+
+
+        /* =====================================================
+           DECORATIVE DIVIDER
+        ====================================================== */
+
+        .ornament {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            padding: 0 18px;
+
+            opacity: 0.65;
+        }
+
+        .ornament-line {
+            flex: 1;
+            height: 1px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(228,173,76,0.28)
+                );
+        }
+
+        .ornament-line.right {
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(228,173,76,0.28),
+                    transparent
+                );
+        }
+
+        .ornament-symbol {
+            color: #e4ad4c;
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           HERO
+        ====================================================== */
+
+        .hero {
+            margin: 17px 16px 0;
+
+            position: relative;
+            overflow: hidden;
+
+            padding: 29px 22px 24px;
+
+            border-radius: 25px;
+
+            border: 1px solid var(--border);
+
+            background:
+                radial-gradient(
+                    circle at 90% 5%,
+                    rgba(190,79,34,0.27),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 0% 100%,
+                    rgba(224,170,70,0.08),
+                    transparent 40%
+                ),
+                linear-gradient(
+                    140deg,
+                    #24170d,
+                    #110c08 75%
+                );
+
+            box-shadow:
+                0 20px 50px rgba(0,0,0,0.25);
+        }
+
+        .hero::after {
+            content: "卐";
+
+            position: absolute;
+
+            right: 24px;
+            top: 22px;
+
+            width: 56px;
+            height: 56px;
+
+            border-radius: 50%;
+
+            border: 1px solid rgba(228,173,76,0.18);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            color: rgba(228,173,76,0.35);
+
+            font-size: 24px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            color: var(--gold-light);
+
+            font-size: 10px;
+            font-weight: bold;
+
+            letter-spacing: 1.4px;
+
+            margin-bottom: 13px;
+        }
+
+        .hero-label::before {
+            content: "";
+
+            width: 19px;
+            height: 1px;
+
+            background: var(--gold);
+        }
+
+        .hero h2 {
+            font-family: Georgia, serif;
+
+            font-size: 35px;
+
+            line-height: 1.08;
+
+            letter-spacing: -0.7px;
+
+            margin-bottom: 13px;
+
+            max-width: 290px;
+        }
+
+        .hero h2 span {
+            color: var(--gold-light);
+        }
+
+        .hero p {
+            color: #aaa097;
+
+            font-size: 12px;
+
+            line-height: 1.75;
+
+            max-width: 320px;
+        }
+
+        .hero-bottom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin-top: 22px;
+        }
+
+        .explore-btn {
+            flex: 1;
+
+            padding: 13px 15px;
+
+            border: none;
+            border-radius: 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #d7a13b,
+                    #a74a21
+                );
+
+            color: #fff;
+
+            font-size: 12px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 8px 20px rgba(169,74,33,0.22);
+        }
+
+        .profile-small {
+            width: 47px;
+            height: 43px;
+
+            border-radius: 13px;
+
+            border: 1px solid var(--border);
+
+            background: rgba(255,255,255,0.035);
+
+            color: var(--gold-light);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            font-size: 18px;
+        }
+
+
+        /* =====================================================
+           QUICK STATS
+        ====================================================== */
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+
+            gap: 8px;
+
+            padding: 14px 16px 0;
+        }
+
+        .mini-stat {
+            padding: 13px 10px;
+
+            text-align: center;
+
+            background: rgba(255,255,255,0.025);
+
+            border: 1px solid var(--border-light);
+
+            border-radius: 15px;
+        }
+
+        .mini-stat strong {
+            display: block;
+
+            color: var(--gold-light);
+
+            font-size: 17px;
+
+            margin-bottom: 3px;
+        }
+
+        .mini-stat span {
+            color: #777069;
+
+            font-size: 9px;
+        }
+
+
+        /* =====================================================
+           SECTION
+        ====================================================== */
+
+        .section {
+            padding: 0 16px;
+            margin-top: 27px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 13px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-heading::before {
+            content: "";
+
+            width: 3px;
+            height: 19px;
+
+            border-radius: 5px;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    var(--gold-light),
+                    var(--saffron)
+                );
+        }
+
+        .section-title h3 {
+            font-size: 17px;
+        }
+
+        .section-title span {
+            color: var(--gold);
+
+            font-size: 10px;
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           PUJA COUNTDOWN
+        ====================================================== */
+
+        .countdown-card {
+            background:
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(185, 91, 37, 0.22),
+                    transparent 45%
+                ),
+                radial-gradient(
+                    circle at 10% 90%,
+                    rgba(228, 173, 76, 0.12),
+                    transparent 40%
+                ),
+                linear-gradient(
+                    145deg,
+                    #19130d,
+                    #0e0c09
+                );
+
+            border: 1px solid rgba(228, 173, 76, 0.22);
+
+            border-radius: 22px;
+
+            padding: 20px 16px;
+
+            box-shadow:
+                0 12px 35px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+            position: relative;
+
+            overflow: hidden;
+        }
+
+        .countdown-card.kali-card {
+            margin-top: 14px;
+
+            background:
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(125, 36, 27, 0.30),
+                    transparent 45%
+                ),
+                radial-gradient(
+                    circle at 10% 90%,
+                    rgba(185, 91, 37, 0.12),
+                    transparent 40%
+                ),
+                linear-gradient(
+                    145deg,
+                    #1b100d,
+                    #0e0a09
+                );
+
+            border-color:
+                rgba(185, 91, 37, 0.30);
+        }
+
+        .countdown-card.kali-card::after {
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    #b95b25,
+                    #e4ad4c,
+                    transparent
+                );
+        }
+
+        .countdown-card::after {
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: 0;
+            right: 0;
+
+            height: 2px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--gold),
+                    var(--saffron),
+                    transparent
+                );
+        }
+
+        .countdown-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 16px;
+        }
+
+        .countdown-heading {
+            display: flex;
+            align-items: center;
+
+            gap: 9px;
+        }
+
+        .countdown-diya {
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            font-size: 22px;
+            color: #e4ad4c;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swastik-inline {
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            color: #e4ad4c;
+            font-weight: 400;
+            line-height: 1;
+            display: inline-block;
+        }
+
+        .countdown-heading h3 {
+            font-size: 16px;
+
+            font-weight: 700;
+
+            color: #ffffff;
+
+            letter-spacing: 0.2px;
+        }
+
+        .countdown-subtitle {
+            font-size: 10px;
+
+            color: var(--gold);
+
+            margin-top: 4px;
+        }
+
+        .live-pulse-badge {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            padding: 5px 9px;
+
+            border-radius: 20px;
+
+            background:
+                rgba(228, 173, 76, 0.12);
+
+            border:
+                1px solid rgba(228, 173, 76, 0.3);
+
+            font-size: 8px;
+
+            font-weight: 700;
+
+            color: var(--gold-light);
+
+            letter-spacing: 0.6px;
+
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: #34d399;
+
+            box-shadow:
+                0 0 8px #34d399;
+
+            animation:
+                live-pulse-dot 1.5s infinite ease-in-out;
+        }
+
+        @keyframes live-pulse-dot {
+
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.35;
+                transform: scale(0.75);
+            }
+
+        }
+
+        .countdown-timer-wrap {
+            width: 100%;
+        }
+
+        .countdown-grid {
+            display: grid;
+
+            grid-template-columns:
+                1fr auto
+                1fr auto
+                1fr auto
+                1fr;
+
+            align-items: center;
+
+            gap: 4px;
+        }
+
+        .countdown-box {
+            background:
+                rgba(255, 255, 255, 0.035);
+
+            border:
+                1px solid rgba(228, 173, 76, 0.2);
+
+            border-radius: 14px;
+
+            padding: 11px 4px;
+
+            text-align: center;
+
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .countdown-box.highlight-sec {
+            border-color:
+                rgba(228, 173, 76, 0.45);
+
+            background:
+                rgba(228, 173, 76, 0.07);
+        }
+
+        .countdown-num {
+            display: block;
+
+            font-size: 21px;
+
+            font-weight: 800;
+
+            color: var(--gold-light);
+
+            line-height: 1.1;
+
+            font-variant-numeric:
+                tabular-nums;
+
+            letter-spacing: 0.5px;
+        }
+
+        .countdown-label {
+            display: block;
+
+            font-size: 8px;
+
+            color: var(--muted);
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.4px;
+
+            margin-top: 4px;
+        }
+
+        .countdown-colon {
+            font-size: 18px;
+
+            font-weight: bold;
+
+            color: var(--gold);
+
+            opacity: 0.7;
+
+            padding-bottom: 12px;
+        }
+
+        .countdown-finished-msg {
+            text-align: center;
+
+            padding: 18px 10px;
+
+            font-size: 18px;
+
+            font-weight: 800;
+
+            color: var(--gold-light);
+
+            letter-spacing: 0.5px;
+
+            background:
+                rgba(228, 173, 76, 0.1);
+
+            border:
+                1px solid rgba(228, 173, 76, 0.3);
+
+            border-radius: 14px;
+        }
+
+
+        /* =====================================================
+           FEATURED PUJA
+        ====================================================== */
+
+        .puja-list {
+            display: flex;
+
+            gap: 11px;
+
+            overflow-x: auto;
+
+            padding-bottom: 5px;
+
+            scroll-snap-type: x mandatory;
+        }
+
+        .puja-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .puja-card {
+            min-width: 224px;
+
+            scroll-snap-align: start;
+
+            background:
+                linear-gradient(
+                    150deg,
+                    #19130e,
+                    #0f0c09
+                );
+
+            border: 1px solid var(--border-light);
+
+            border-radius: 20px;
+
+            padding: 10px;
+
+            transition: 0.2s;
+        }
+
+        .puja-card:hover {
+            border-color: var(--border);
+        }
+
+        .puja-image {
+            height: 115px;
+
+            border-radius: 15px;
+
+            position: relative;
+
+            overflow: hidden;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+
+            font-size: 28px;
+
+            line-height: 1;
+
+            font-weight: 400;
+
+            color: #e4ad4c;
+
+            user-select: none;
+
+            background: #14100c;
+
+            border:
+                1px solid rgba(228,173,76,0.16);
+        }
+
+        .puja-info {
+            padding: 13px 3px 3px;
+        }
+
+        .puja-tag {
+            display: inline-block;
+
+            color: #d8a952;
+
+            background:
+                rgba(228,173,76,0.07);
+
+            border:
+                1px solid rgba(228,173,76,0.10);
+
+            padding: 4px 7px;
+
+            border-radius: 6px;
+
+            font-size: 8px;
+
+            margin-bottom: 8px;
+        }
+
+        .puja-card h4 {
+            font-size: 14px;
+
+            margin-bottom: 6px;
+        }
+
+        .puja-card p {
+            font-size: 10px;
+
+            color: #777069;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+        }
+
+        .view-btn {
+            margin-top: 13px;
+
+            width: 100%;
+
+            padding: 10px;
+
+            border:
+                1px solid #5b421f;
+
+            border-radius: 10px;
+
+            background:
+                rgba(228,173,76,0.035);
+
+            color: #ddb45c;
+
+            cursor: pointer;
+
+            font-size: 10px;
+
+            font-weight: 600;
+        }
+
+
+        /* =====================================================
+           QUICK ACTIONS
+        ====================================================== */
+
+        .actions-grid {
+            display: grid;
+
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+            gap: 10px;
+        }
+
+        .action-card {
+            padding: 17px;
+
+            border-radius: 18px;
+
+            border:
+                1px solid var(--border-light);
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #18120d,
+                    #0f0c09
+                );
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+
+            border-color: var(--border);
+        }
+
+        .action-icon {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 12px;
+
+            background:
+                rgba(228,173,76,0.07);
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            margin-bottom: 11px;
+
+            font-size: 18px;
+        }
+
+        .action-card h4 {
+            font-size: 13px;
+
+            margin-bottom: 5px;
+        }
+
+        .action-card p {
+            color: #777069;
+
+            font-size: 9px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           TRADITIONAL MESSAGE
+        ====================================================== */
+
+        .tradition {
+            margin: 28px 16px 5px;
+
+            padding: 24px 20px;
+
+            border-radius: 20px;
+
+            text-align: center;
+
+            border:
+                1px solid var(--border);
+
+            background: #120d09;
+        }
+
+        .tradition-symbol {
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            color: #e4ad4c;
+
+            font-size: 22px;
+
+            margin-bottom: 9px;
+        }
+
+        .tradition h3 {
+            font-family: Georgia, serif;
+
+            font-size: 18px;
+
+            color: #e9c77d;
+
+            margin-bottom: 7px;
+        }
+
+        .tradition p {
+            color: #777069;
+
+            font-size: 10px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           BOTTOM NAVIGATION
+        ====================================================== */
+
+        .bottom-nav {
+            position: fixed;
+
+            bottom: 0;
+
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            width: 100%;
+
+            max-width: 430px;
+
+            height: 64px;
+
+            padding: 5px 8px;
+
+            background:
+                rgba(12,10,8,0.96);
+
+            backdrop-filter: blur(18px);
+
+            border-top:
+                1px solid rgba(228,173,76,0.13);
+
+            display: flex;
+
+            justify-content: space-around;
+
+            align-items: center;
+
+            z-index: 100;
+        }
+
+        .nav-item {
+            width: 62px;
+
+            height: 58px;
+
+            border-radius: 15px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 3px;
+
+            color: #69635d;
+
+            font-size: 9px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .nav-item div {
+            font-size: 19px;
+
+            line-height: 20px;
+        }
+
+        .nav-item.active {
+            color: var(--gold-light);
+
+            background:
+                rgba(228,173,76,0.075);
+        }
+
+        .nav-item.active div {
+            filter:
+                drop-shadow(
+                    0 2px 6px rgba(228,173,76,0.2)
+                );
+        }
+
+
+        /* =====================================================
+           DESKTOP
+        ====================================================== */
+
+        @media (min-width: 431px) {
+
+            .app {
+                box-shadow:
+                    0 0 80px rgba(0,0,0,0.65);
+            }
+        }
+
+
+        /* =====================================================
+           SMALL MOBILE
+        ====================================================== */
+
+        @media (max-width: 360px) {
+
+            .hero {
+                padding: 25px 18px 21px;
+            }
+
+            .hero h2 {
+                font-size: 31px;
+            }
+
+            .puja-card {
+                min-width: 210px;
+            }
+
+            .brand h1 {
+                font-size: 14px;
+            }
+
+            .header-button {
+                width: 37px;
+                height: 37px;
+            }
+
+            .countdown-num {
+                font-size: 18px;
+            }
+
+            .countdown-label {
+                font-size: 7px;
+            }
+
+            .countdown-box {
+                padding: 9px 2px;
+            }
+
+            .countdown-colon {
+                font-size: 15px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="header">
+
+        <div class="brand">
+
+            <div class="logo" aria-label="Traditional Hindu Swastik">
+                卐
+            </div>
+
+            <div>
+
+                <h1>
+                    SMART FEST
+                </h1>
+
+                <p id="headerUserSubtitle">
+                    Smart Puja Tourism & Travel Planner
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <button
+                class="header-button profile-header"
+                onclick="openProfile()"
+                aria-label="Open Profile">
+
+                👤
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         ORNAMENT
+    ====================================================== -->
+
+    <div class="ornament">
+
+        <div class="ornament-line"></div>
+
+        <div class="ornament-symbol">
+            卐
+        </div>
+
+        <div class="ornament-line right"></div>
+
+    </div>
+
+
+    <!-- =====================================================
+         HERO
+    ====================================================== -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="hero-label">
+                WELCOME TO TRIPURA
+            </div>
+
+            <h2>
+                Discover
+                <span>Tripura's</span>
+                Pujas
+            </h2>
+
+            <p>
+                Explore sacred temples, Durga Puja, Kali Puja
+                and beautiful devotional celebrations across
+                Tripura.
+            </p>
+
+
+            <div class="hero-bottom" style="flex-wrap:wrap;">
+
+                <button
+                    class="explore-btn"
+                    onclick="openSmartItinerary()">
+
+                    ✨ Generate My Smart Itinerary
+
+                </button>
+
+
+                <button
+                    class="profile-small"
+                    style="width:auto;padding:0 13px;font-size:11px;font-weight:700;"
+                    onclick="openPlanMyTrip()">
+
+                    🧭 Plan Trip
+
+                </button>
+
+
+                <button
+                    class="profile-small"
+                    onclick="openProfile()"
+                    aria-label="Profile">
+
+                    👤
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         MINI STATS
+    ====================================================== -->
+
+    <div class="mini-stats">
+
+        <div class="mini-stat">
+
+            <strong>33+</strong>
+
+            <span>
+                Puja Places
+            </span>
+
+        </div>
+
+
+        <div class="mini-stat">
+
+            <strong>4+</strong>
+
+            <span>
+                Regions
+            </span>
+
+        </div>
+
+
+        <div class="mini-stat">
+
+            <strong>24/7</strong>
+
+            <span>
+                Guide
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FESTIVAL CATEGORIES & EXPLORE NEARBY
+    ====================================================== -->
+
+    <section class="section" style="margin-top:20px;">
+
+        <div class="section-title">
+            <div class="section-heading">
+                <h3>Festival Categories</h3>
+            </div>
+            <span onclick="openExplore()">View All →</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px;">
+            <button onclick="openCategory('nearby')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(228,173,76,0.4);background:rgba(228,173,76,0.14);color:#f4ca70;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">📍 Explore Nearby</button>
+            <button onclick="openCategory('durga')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;"><span class="swastik-inline">卐</span> Durga Puja</button>
+            <button onclick="openCategory('kali')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🔱 Kali Puja</button>
+            <button onclick="openCategory('other')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🛕 Other Festivals</button>
+        </div>
+
+        <div id="nearbyPreviewList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
+
+    </section>
+
+
+    <!-- =====================================================
+         DURGA PUJA COUNTDOWN
+    ====================================================== -->
+
+    <section
+        class="section"
+        id="pujaCountdownSection">
+
+        <div class="countdown-card">
+
+
+            <div class="countdown-card-header">
+
+                <div class="countdown-heading">
+
+                    <span class="countdown-diya" aria-label="Traditional Hindu Swastik">
+                        卐
+                    </span>
+
+                    <div>
+
+                        <h3>
+                            Durga Puja Countdown
+                        </h3>
+
+                        <div class="countdown-subtitle">
+                            Maha Shashthi • 05 October 2027
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="live-pulse-badge">
+
+                    <span class="live-dot"></span>
+
+                    LIVE
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="countdown-timer-wrap"
+                id="countdownTimerWrap">
+
+                <div class="countdown-grid">
+
+
+                    <div class="countdown-box">
+
+                        <span
+                            class="countdown-num"
+                            id="cdDays">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Days
+                        </span>
+
+                    </div>
+
+
+                    <div class="countdown-colon">
+                        :
+                    </div>
+
+
+                    <div class="countdown-box">
+
+                        <span
+                            class="countdown-num"
+                            id="cdHours">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Hours
+                        </span>
+
+                    </div>
+
+
+                    <div class="countdown-colon">
+                        :
+                    </div>
+
+
+                    <div class="countdown-box">
+
+                        <span
+                            class="countdown-num"
+                            id="cdMins">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Minutes
+                        </span>
+
+                    </div>
+
+
+                    <div class="countdown-colon">
+                        :
+                    </div>
+
+
+                    <div class="countdown-box highlight-sec">
+
+                        <span
+                            class="countdown-num"
+                            id="cdSecs">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Seconds
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="countdown-finished-msg"
+                id="countdownFinishedMsg"
+                style="display: none;">
+
+                <span class="swastik-inline">卐</span> Shubho Maha Shashthi! Happy Durga Puja 2027!
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =================================================
+             KALI PUJA COUNTDOWN
+        ================================================== -->
+
+        <div class="countdown-card kali-card">
+
+
+            <div class="countdown-card-header">
+
+                <div class="countdown-heading">
+
+                    <span class="countdown-diya" aria-label="Traditional Hindu Swastik">
+                        卐
+                    </span>
+
+                    <div>
+
+                        <h3>
+                            Kali Puja Countdown
+                        </h3>
+
+                        <div class="countdown-subtitle">
+                            Kali Puja 2027 • 28 October 2027 • 11:39 PM IST
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="live-pulse-badge">
+
+                    <span class="live-dot"></span>
+
+                    LIVE
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="countdown-timer-wrap"
+                id="kaliCountdownTimerWrap">
+
+                <div class="countdown-grid">
+
+
+                    <div class="countdown-box">
+
+                        <span
+                            class="countdown-num"
+                            id="kaliDays">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Days
+                        </span>
+
+                    </div>
+
+
+                    <div class="countdown-colon">
+                        :
+                    </div>
+
+
+                    <div class="countdown-box">
+
+                        <span
+                            class="countdown-num"
+                            id="kaliHours">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Hours
+                        </span>
+
+                    </div>
+
+
+                    <div class="countdown-colon">
+                        :
+                    </div>
+
+
+                    <div class="countdown-box">
+
+                        <span
+                            class="countdown-num"
+                            id="kaliMins">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Minutes
+                        </span>
+
+                    </div>
+
+
+                    <div class="countdown-colon">
+                        :
+                    </div>
+
+
+                    <div class="countdown-box highlight-sec">
+
+                        <span
+                            class="countdown-num"
+                            id="kaliSecs">
+
+                            00
+
+                        </span>
+
+                        <span class="countdown-label">
+                            Seconds
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="countdown-finished-msg"
+                id="kaliCountdownFinishedMsg"
+                style="display: none;">
+
+                <span class="swastik-inline">卐</span> HAPPY KALI PUJA 2027
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         FEATURED PUJAS
+    ====================================================== -->
+
+    <section class="section">
+
+        <div class="section-title">
+
+            <div class="section-heading">
+
+                <h3>
+                    Featured Pujas
+                </h3>
+
+            </div>
+
+            <span onclick="openExplore()">
+                View All →
+            </span>
+
+        </div>
+
+
+        <div class="puja-list">
+
+
+            <div class="puja-card">
+
+                <div class="puja-image" aria-label="Traditional Hindu Swastik">
+                    卐
+                </div>
+
+                <div class="puja-info">
+
+                    <div class="puja-tag">
+                        KUMARGHAT
+                    </div>
+
+                    <h4>
+                        Subhas Sangha Club
+                    </h4>
+
+                    <p>
+                        📍 Kumarghat, Unakoti, Tripura
+                    </p>
+
+                    <button
+                        class="view-btn"
+                        onclick="viewPuja('Subhas Sangha Club')">
+
+                        View Puja
+                        &nbsp; →
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="puja-card">
+
+                <div class="puja-image" aria-label="Traditional Hindu Swastik">
+                    卐
+                </div>
+
+                <div class="puja-info">
+
+                    <div class="puja-tag">
+                        KUMARGHAT
+                    </div>
+
+                    <h4>
+                        Youth Club
+                    </h4>
+
+                    <p>
+                        📍 Kumarghat, Unakoti, Tripura
+                    </p>
+
+                    <button
+                        class="view-btn"
+                        onclick="viewPuja('Youth Club')">
+
+                        View Puja
+                        &nbsp; →
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="puja-card">
+
+                <div class="puja-image" aria-label="Traditional Hindu Swastik">
+                    卐
+                </div>
+
+                <div class="puja-info">
+
+                    <div class="puja-tag">
+                        AGARTALA
+                    </div>
+
+                    <h4>
+                        Agartala Puja Zone
+                    </h4>
+
+                    <p>
+                        📍 Agartala, Tripura
+                    </p>
+
+                    <button
+                        class="view-btn"
+                        onclick="viewPuja('Agartala Puja Zone')">
+
+                        View Puja
+                        &nbsp; →
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         QUICK ACTIONS
+    ====================================================== -->
+
+    <section class="section">
+
+        <div class="section-title">
+
+            <div class="section-heading">
+
+                <h3>
+                    Explore More
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="actions-grid">
+
+
+            <div
+                class="action-card"
+                onclick="openExplore()">
+
+                <div class="action-icon">
+                    🔎
+                </div>
+
+                <h4>
+                    Explore Nearby
+                </h4>
+
+                <p>
+                    Find Puja locations around you.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openSmartItinerary()">
+
+                <div class="action-icon">
+                    ✨
+                </div>
+
+                <h4>
+                    Smart Itinerary
+                </h4>
+
+                <p>
+                    AI-optimized multi-pandal tour.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openPlanMyTrip()">
+
+                <div class="action-icon">
+                    🧭
+                </div>
+
+                <h4>
+                    Plan My Own Trip
+                </h4>
+
+                <p>
+                    Pick pandals & optimize shortest route.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openMyTrips()">
+
+                <div class="action-icon">
+                    🧳
+                </div>
+
+                <h4>
+                    My Trips
+                </h4>
+
+                <p>
+                    View, edit & reopen saved itineraries.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openRoadmap()">
+
+                <div class="action-icon">
+                    🗺️
+                </div>
+
+                <h4>
+                    Puja Roadmap
+                </h4>
+
+                <p>
+                    Town-wise Puja hopping routes.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openProfile()">
+
+                <div class="action-icon">
+                    👤
+                </div>
+
+                <h4>
+                    Profile & Emergency
+                </h4>
+
+                <p>
+                    Account, GPS & emergency contacts.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                style="grid-column: 1 / -1; border-color: rgba(228,173,76,0.32); background: linear-gradient(135deg, #25190f, #130e0a);"
+                onclick="openTrafficMap()">
+
+                <div class="action-icon">
+                    🧭
+                </div>
+
+                <h4>
+                    Smart Route Navigation
+                </h4>
+
+                <p>
+                    Find the fastest and shortest road routes, with turn-by-turn directions & nearby facilities.
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         TRADITION
+    ====================================================== -->
+
+    <div class="tradition">
+
+        <div class="tradition-symbol">
+            卐
+        </div>
+
+        <h3>
+            Faith • Tradition • Journey
+        </h3>
+
+        <p>
+            Discover the spiritual beauty and traditional
+            celebrations of Tripura with SMART FEST.
+        </p>
+
+    </div>
+
+
+</div>
+
+
+<!-- =====================================================
+     BOTTOM NAVIGATION
+====================================================== -->
+
+<nav class="bottom-nav">
+
+
+    <div
+        class="nav-item active"
+        onclick="goHome()">
+
+        <div>
+            🏠
+        </div>
+
+        Home
+
+    </div>
+
+
+    <div
+        class="nav-item"
+        onclick="openExplore()">
+
+        <div>
+            🔎
+        </div>
+
+        Explore
+
+    </div>
+
+
+    <div
+        class="nav-item"
+        onclick="openSmartItinerary()">
+
+        <div>
+            ✨
+        </div>
+
+        AI Trip
+
+    </div>
+
+
+    <div
+        class="nav-item"
+        onclick="openTrafficMap()">
+
+        <div>
+            🚦
+        </div>
+
+        Live Map
+
+    </div>
+
+
+    <div
+        class="nav-item"
+        onclick="openMyTrips()">
+
+        <div>
+            🧳
+        </div>
+
+        My Trips
+
+    </div>
+
+
+</nav>
+
+
+<script src="js/pandal-data.js"></script>
+<script src="js/auth-service.js"></script>
+<script src="js/location-service.js"></script>
+<script>
+
+
+    /* =====================================================
+       NAVIGATION
+    ===================================================== */
+
+    function openExplore() {
+
+        window.location.href = "explore.html";
+
+    }
+
+
+    function openCategory(cat) {
+
+        window.location.href = "explore.html?category=" + encodeURIComponent(cat);
+
+    }
+
+
+    function openSmartItinerary() {
+
+        window.location.href = "itinerary.html?mode=auto";
+
+    }
+
+
+    function openPlanMyTrip() {
+
+        window.location.href = "itinerary.html?mode=manual";
+
+    }
+
+
+    function openMyTrips() {
+
+        window.location.href = "trips.html";
+
+    }
+
+
+    function openTrafficMap() {
+
+        window.location.href = "map.html";
+
+    }
+
+
+    function openRoadmap() {
+
+        window.location.href = "roadmap.html";
+
+    }
+
+
+    function openProfile() {
+
+        window.location.href = "profile.html";
+
+    }
+
+
+    function goHome() {
+
+        window.location.href = "index.html";
+
+    }
+
+
+    /* =====================================================
+       PUJA DETAILS
+    ===================================================== */
+
+    function viewPuja(name) {
+
+        window.location.href =
+            "puja-details.html?name=" +
+            encodeURIComponent(name);
+
+    }
+
+
+    /* =====================================================
+       DURGA PUJA COUNTDOWN
+       MAHA SHASTHI
+    ===================================================== */
+
+    let pujaTimerInterval = null;
+
+    const PUJA_TARGET_DATE =
+        new Date(
+            "2027-10-05T00:00:00+05:30"
+        ).getTime();
+
+
+    function updateLivePujaCountdown() {
+
+        const now = Date.now();
+
+        const difference =
+            PUJA_TARGET_DATE - now;
+
+
+        const timerWrap =
+            document.getElementById(
+                "countdownTimerWrap"
+            );
+
+        const finishedMessage =
+            document.getElementById(
+                "countdownFinishedMsg"
+            );
+
+
+        if (difference <= 0) {
+
+            if (pujaTimerInterval) {
+                clearInterval(pujaTimerInterval);
+                pujaTimerInterval = null;
+            }
+
+            if (timerWrap) {
+                timerWrap.style.display = "none";
+            }
+
+            if (finishedMessage) {
+                finishedMessage.style.display = "block";
+                finishedMessage.innerHTML = "<span class='swastik-inline'>卐</span> Shubho Maha Shashthi! Happy Durga Puja 2027!";
+            }
+
+            return;
+        }
+
+
+        if (timerWrap) {
+            timerWrap.style.display = "block";
+        }
+
+        if (finishedMessage) {
+            finishedMessage.style.display = "none";
+        }
+
+
+        const days =
+            Math.floor(
+                difference /
+                (1000 * 60 * 60 * 24)
+            );
+
+
+        const hours =
+            Math.floor(
+                (difference /
+                    (1000 * 60 * 60)) % 24
+            );
+
+
+        const minutes =
+            Math.floor(
+                (difference /
+                    (1000 * 60)) % 60
+            );
+
+
+        const seconds =
+            Math.floor(
+                (difference /
+                    1000) % 60
+            );
+
+
+        function pad(number) {
+
+            return String(number)
+                .padStart(2, "0");
+
+        }
+
+
+        const daysElement =
+            document.getElementById("cdDays");
+
+        const hoursElement =
+            document.getElementById("cdHours");
+
+        const minutesElement =
+            document.getElementById("cdMins");
+
+        const secondsElement =
+            document.getElementById("cdSecs");
+
+
+        if (daysElement) {
+
+            daysElement.textContent =
+                pad(days);
+
+        }
+
+
+        if (hoursElement) {
+
+            hoursElement.textContent =
+                pad(hours);
+
+        }
+
+
+        if (minutesElement) {
+
+            minutesElement.textContent =
+                pad(minutes);
+
+        }
+
+
+        if (secondsElement) {
+
+            secondsElement.textContent =
+                pad(seconds);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       KALI PUJA COUNTDOWN
+       28 OCTOBER 2027
+       11:39 PM IST (Asia/Kolkata)
+    ===================================================== */
+
+    const KALI_PUJA_TARGET_DATE =
+        new Date(
+            "2027-10-28T23:39:00+05:30"
+        ).getTime();
+
+    let kaliTimerInterval = null;
+
+
+    function updateKaliPujaCountdown() {
+
+        const now = Date.now();
+
+        const difference =
+            KALI_PUJA_TARGET_DATE - now;
+
+
+        const timerWrap =
+            document.getElementById(
+                "kaliCountdownTimerWrap"
+            );
+
+        const finishedMessage =
+            document.getElementById(
+                "kaliCountdownFinishedMsg"
+            );
+
+
+        /*
+           WHEN KALI PUJA STARTS
+        */
+
+        if (difference <= 0) {
+
+            if (kaliTimerInterval) {
+                clearInterval(kaliTimerInterval);
+                kaliTimerInterval = null;
+            }
+
+            if (timerWrap) {
+                timerWrap.style.display = "none";
+            }
+
+            if (finishedMessage) {
+                finishedMessage.style.display = "block";
+                finishedMessage.innerHTML = "<span class='swastik-inline'>卐</span> HAPPY KALI PUJA 2027";
+            }
+
+            return;
+        }
+
+
+        /*
+           SHOW KALI COUNTDOWN
+        */
+
+        if (timerWrap) {
+            timerWrap.style.display = "block";
+        }
+
+        if (finishedMessage) {
+            finishedMessage.style.display = "none";
+        }
+
+
+        /*
+           CALCULATE TIME
+        */
+
+        const days =
+            Math.floor(
+                difference /
+                (1000 * 60 * 60 * 24)
+            );
+
+
+        const hours =
+            Math.floor(
+                (difference /
+                    (1000 * 60 * 60)) % 24
+            );
+
+
+        const minutes =
+            Math.floor(
+                (difference /
+                    (1000 * 60)) % 60
+            );
+
+
+        const seconds =
+            Math.floor(
+                (difference /
+                    1000) % 60
+            );
+
+
+        /*
+           LEADING ZERO
+        */
+
+        function pad(number) {
+
+            return String(number)
+                .padStart(2, "0");
+
+        }
+
+
+        /*
+           UPDATE KALI COUNTDOWN
+        */
+
+        const daysElement =
+            document.getElementById("kaliDays");
+
+        const hoursElement =
+            document.getElementById("kaliHours");
+
+        const minutesElement =
+            document.getElementById("kaliMins");
+
+        const secondsElement =
+            document.getElementById("kaliSecs");
+
+
+        if (daysElement) {
+
+            daysElement.textContent =
+                pad(days);
+
+        }
+
+
+        if (hoursElement) {
+
+            hoursElement.textContent =
+                pad(hours);
+
+        }
+
+
+        if (minutesElement) {
+
+            minutesElement.textContent =
+                pad(minutes);
+
+        }
+
+
+        if (secondsElement) {
+
+            secondsElement.textContent =
+                pad(seconds);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       START DURGA PUJA COUNTDOWN
+    ===================================================== */
+
+    updateLivePujaCountdown();
+
+    if (PUJA_TARGET_DATE > Date.now()) {
+        pujaTimerInterval = setInterval(
+            updateLivePujaCountdown,
+            1000
+        );
+    }
+
+
+    /* =====================================================
+       START KALI PUJA COUNTDOWN
+    ===================================================== */
+
+    updateKaliPujaCountdown();
+
+    if (KALI_PUJA_TARGET_DATE > Date.now()) {
+        kaliTimerInterval = setInterval(
+            updateKaliPujaCountdown,
+            1000
+        );
+    }
+
+
+    /* =====================================================
+       ACTIVE BOTTOM NAVIGATION & NEARBY PREVIEW
+    ===================================================== */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        async function () {
+
+            const sess = window.FESTIGO_AUTH && window.FESTIGO_AUTH.getSession();
+            const subEl = document.getElementById("headerUserSubtitle");
+            if (sess && subEl) {
+                subEl.textContent = sess.isGuest
+                    ? "Guest Mode • Smart Puja Guide"
+                    : ("Welcome, " + sess.name);
+            }
+
+            if (window.SMART_FEST_DATA && window.FESTIGO_LOCATION) {
+                const container = document.getElementById("nearbyPreviewList");
+                if (container) {
+                    const origin = await window.FESTIGO_LOCATION.resolveBestOrigin("agartala");
+                    const toRad = function (d) { return (d * Math.PI) / 180; };
+                    const calcKm = function (aLat, aLng, bLat, bLng) {
+                        const dLat = toRad(bLat - aLat);
+                        const dLng = toRad(bLng - aLng);
+                        const x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                            Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+                        return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+                    };
+                    const nearest = window.SMART_FEST_DATA.SMART_FEST_PANDALS
+                        .map(function (p) {
+                            return Object.assign({}, p, { km: calcKm(origin.lat, origin.lng, p.lat, p.lng) });
+                        })
+                        .sort(function (a, b) { return a.km - b.km; })
+                        .slice(0, 3);
+
+                    container.innerHTML = nearest.map(function (p) {
+                        return "<div onclick=\"window.location.href='map.html?pandal=" + encodeURIComponent(p.id) + "'\" style='padding:11px 13px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(228,173,76,0.16);display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;'>" +
+                            "<div style='min-width:0;'><strong style='display:block;font-size:13px;color:#fff;'><span style='color:#e4ad4c;font-family:\"Segoe UI Symbol\",\"Nirmala UI\",\"Noto Sans\",sans-serif;'>卐</span> " + p.name + "</strong><span style='font-size:10px;color:#918a82;'>📍 " + p.loc + "</span></div>" +
+                            "<span style='font-size:11px;font-weight:700;color:#f4ca70;white-space:nowrap;'>" + p.km.toFixed(1) + " km →</span>" +
+                        "</div>";
+                    }).join("");
+                }
+            }
+
+            const navItems =
+                document.querySelectorAll(
+                    ".nav-item"
+                );
+
+
+            navItems.forEach(
+                function (item) {
+
+                    item.addEventListener(
+                        "click",
+                        function () {
+
+                            navItems.forEach(
+                                function (nav) {
+
+                                    nav.classList.remove(
+                                        "active"
+                                    );
+
+                                }
+                            );
+
+
+                            this.classList.add(
+                                "active"
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+</html>

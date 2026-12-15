@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#090806">
+    <meta name="application-name" content="SMART FEST">
+    <title>Smart Route Navigation | SMART FEST</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg: #090806;
+            --surface: #14100c;
+            --surface-2: #1c150f;
+            --gold: #e4ad4c;
+            --gold-light: #f4ca70;
+            --saffron: #b95b25;
+            --text: #ffffff;
+            --muted: #9c9288;
+            --border: rgba(228, 173, 76, 0.24);
+            --nav-h: 62px;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #050505;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            height: 100dvh;
+            position: relative;
+            overflow: hidden;
+            background: #090806;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+        }
+
+        /* FULL-SCREEN MAP CANVAS */
+        .map-stage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: var(--nav-h);
+            z-index: 1;
+            background: #0d0b09;
+        }
+
+        #mapLibreMap, #googleMap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            background: #eae6df;
+        }
+
+        #mapLibreMap .maplibregl-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #googleMap {
+            display: none;
+        }
+
+        .maplibregl-ctrl-bottom-left {
+            bottom: 186px !important;
+            left: 8px !important;
+            max-width: calc(100% - 68px) !important;
+            z-index: 410 !important;
+        }
+
+        .maplibregl-ctrl-attrib {
+            background: rgba(18, 13, 9, 0.82) !important;
+            color: #d6cfc7 !important;
+            font-size: 9px !important;
+            line-height: 1.25 !important;
+            border-radius: 8px !important;
+            padding: 2px 6px !important;
+        }
+
+        .maplibregl-ctrl-attrib a {
+            color: var(--gold-light) !important;
+        }
+
+        /* COMPACT FLOATING TOP BAR */
+        .top-overlay {
+            position: absolute;
+            top: max(8px, env(safe-area-inset-top));
+            left: 10px;
+            right: 10px;
+            z-index: 420;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .top-overlay > * {
+            pointer-events: auto;
+        }
+
+        .floating-topbar {
+            height: 48px;
+            padding: 5px 6px;
+            border-radius: 16px;
+            background: rgba(18, 13, 9, 0.92);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffb84d;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .search-trigger {
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .search-trigger-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #f4eadb;
+        }
+
+        .route-choice-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+            gap: 6px;
+        }
+
+        .route-choice-status {
+            grid-column: 1 / -1;
+            padding: 9px 11px;
+            border-radius: 12px;
+            background: rgba(16, 12, 9, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #c4bcb3;
+            font-size: 10px;
+            line-height: 1.4;
+            backdrop-filter: blur(10px);
+        }
+
+        .route-choice-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 0;
+            min-height: 66px;
+            padding: 8px 9px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left-width: 3px;
+            background: rgba(16, 12, 9, 0.92);
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .route-choice-card.selected {
+            border-color: rgba(244, 202, 112, 0.9);
+            background: rgba(46, 33, 17, 0.97);
+            box-shadow: 0 0 0 1px rgba(244, 202, 112, 0.25), 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .route-choice-card:disabled { cursor: default; opacity: 0.75; }
+        .route-choice-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 4px;
+            margin-bottom: 3px;
+        }
+        .route-choice-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            color: #f4eadb;
+            white-space: nowrap;
+        }
+        .route-color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 99px;
+            flex-shrink: 0;
+        }
+        .route-choice-card strong { font-size: 12px; line-height: 1.2; color: #fff; }
+        .route-choice-meta { margin-top: 2px; color: #b5aba0; font-size: 8.5px; line-height: 1.25; max-width: 100%; }
+        .route-choice-badge {
+            padding: 2px 5px;
+            border-radius: 99px;
+            background: rgba(244, 202, 112, 0.16);
+            color: var(--gold-light);
+            font-size: 8px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .route-choice-badge.fastest-tag { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+        .route-choice-badge.shortest-tag { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+        .route-choice-card.unavailable { grid-column: 1 / -1; min-height: 60px; }
+
+        /* BANNERS */
+        .loading-bar, .api-error-banner, .nav-banner, .roadmap-bar {
+            display: none;
+            border-radius: 14px;
+            padding: 9px 11px;
+            font-size: 11px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .loading-bar.active {
+            display: block;
+            background: rgba(24, 18, 12, 0.94);
+            border: 1px solid rgba(228, 173, 76, 0.4);
+            color: #f4ca70;
+            font-weight: 600;
+        }
+
+        .api-error-banner.active {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(52, 16, 16, 0.94);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+            line-height: 1.35;
+        }
+
+        .nav-banner.active {
+            display: block;
+            background: linear-gradient(135deg, rgba(21, 56, 31, 0.96), rgba(12, 28, 17, 0.96));
+            border: 1px solid rgba(34, 197, 94, 0.55);
+        }
+
+        .nav-banner-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .maneuver-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(34, 197, 94, 0.22);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .nav-banner-text { flex: 1; min-width: 0; }
+        .nav-banner-text small { color: #86efac; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+        .nav-banner-text h3 { font-size: 13px; color: #fff; margin-top: 2px; line-height: 1.3; }
+
+        .nav-banner-meta {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #d1fae5;
+        }
+
+        .stop-nav-btn {
+            padding: 5px 10px;
+            border-radius: 9px;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.22);
+            color: #fecaca;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .roadmap-bar.active {
+            display: block;
+            background: rgba(22, 16, 10, 0.94);
+            border: 1px solid rgba(228, 173, 76, 0.45);
+        }
+
+        .roadmap-stops-pills {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            margin-top: 6px;
+            padding-bottom: 2px;
+        }
+
+        .roadmap-stops-pills::-webkit-scrollbar { display: none; }
+
+        /* FLOATING MAP CONTROLS */
+        .map-floating-controls {
+            position: absolute;
+            right: 10px;
+            bottom: 316px;
+            z-index: 380;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            transition: bottom 0.25s ease;
+        }
+
+        .map-ctrl-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(228, 173, 76, 0.38);
+            background: rgba(16, 12, 9, 0.92);
+            color: var(--gold-light);
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .map-ctrl-btn.off {
+            color: #7c746c;
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        /* EXPANDABLE SEARCH & ROUTE DRAWER */
+        .search-drawer {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 600;
+            background: rgba(10, 8, 6, 0.97);
+            backdrop-filter: blur(16px);
+            padding: 14px 14px 80px;
+            overflow-y: auto;
+        }
+
+        .search-drawer.open {
+            display: block;
+        }
+
+        .drawer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .drawer-head h2 {
+            font-size: 16px;
+            color: var(--gold-light);
+        }
+
+        .selector-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .input-field, .select-field {
+            width: 100%;
+            min-width: 0;
+            height: 42px;
+            padding: 0 11px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #16110c;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .origin-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .gps-btn {
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(228, 173, 76, 0.4);
+            background: rgba(228, 173, 76, 0.14);
+            color: var(--gold-light);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .place-search-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .place-search-field {
+            min-width: 0;
+            position: relative;
+        }
+
+        .place-search-field label {
+            display: block;
+            margin: 0 0 4px 2px;
+            color: #c3b9ad;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .place-search-results {
+            display: none;
+            position: relative;
+            margin-top: 4px;
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #1b140e;
+        }
+
+        .place-search-results.open { display: block; }
+
+        .place-search-result {
+            display: block;
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: transparent;
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .place-search-result strong, .place-search-result small {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .place-search-result strong { font-size: 11px; }
+        .place-search-result small { font-size: 9px; color: #aaa096; margin-top: 2px; }
+        .place-search-message { padding: 9px 10px; font-size: 10px; color: #c3b9ad; }
+
+        /* GOOGLE MAPS STYLE BOTTOM SHEET */
+        .route-time-disclaimer {
+            margin-top: 7px;
+            font-size: 9px;
+            line-height: 1.35;
+            color: #8c8379;
+        }
+
+        .bottom-sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: var(--nav-h);
+            z-index: 450;
+            height: 244px;
+            max-height: calc(100dvh - var(--nav-h) - 68px);
+            background: linear-gradient(180deg, #1b140d 0%, #110d09 100%);
+            border-top: 1px solid var(--border);
+            border-radius: 22px 22px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .bottom-sheet.snap-half {
+            height: 50dvh;
+        }
+
+        .bottom-sheet.snap-full {
+            height: 76dvh;
+        }
+
+        .sheet-handle-area {
+            padding: 8px 14px 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            touch-action: none;
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(244, 202, 112, 0.42);
+            margin: 0 auto 8px;
+        }
+
+        .sheet-peek-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sheet-title-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dest-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dest-sub {
+            font-size: 10px;
+            color: #a69c91;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sheet-expand-btn {
+            padding: 5px 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(228, 173, 76, 0.35);
+            background: rgba(228, 173, 76, 0.12);
+            color: var(--gold-light);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* SHEET TABS */
+        .sheet-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 0 12px 8px;
+            overflow-x: auto;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            flex-shrink: 0;
+        }
+
+        .sheet-tabs::-webkit-scrollbar { display: none; }
+
+        .sheet-tab {
+            padding: 6px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #bfb6ac;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .sheet-tab.active {
+            border-color: rgba(228, 173, 76, 0.7);
+            background: rgba(228, 173, 76, 0.18);
+            color: var(--gold-light);
+        }
+
+        /* SHEET CONTENT */
+        .sheet-body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 10px 12px 14px;
+        }
+
+        .sheet-pane {
+            display: none;
+        }
+
+        .sheet-pane.active {
+            display: block;
+        }
+
+        .compact-eta-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .eta-box {
+            padding: 7px 6px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            min-width: 0;
+        }
+
+        .eta-box small {
+            display: block;
+            font-size: 8px;
+            color: #8f877d;
+            text-transform: uppercase;
+        }
+
+        .eta-box strong {
+            display: block;
+            font-size: 11px;
+            color: #fff;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .primary-btn {
+            flex: 1;
+            height: 40px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #e4ad4c, #b95b25);
+            color: #150c04;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .secondary-btn {
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(228, 173, 76, 0.35);
+            background: rgba(228, 173, 76, 0.1);
+            color: var(--gold-light);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pane-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .pane-head h2 {
+            font-size: 13px;
+            color: var(--gold-light);
+        }
+
+        .panel-badge {
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: rgba(228, 173, 76, 0.14);
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .shortest-summary-card {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            background: rgba(16, 42, 30, 0.55);
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .shortest-summary-card strong { display: block; font-size: 12px; color: #6ee7b7; }
+        .shortest-summary-card span { display: block; font-size: 10px; color: #d1d5db; margin-top: 2px; }
+
+        .route-option {
+            padding: 10px 11px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left-width: 4px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-top: 7px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .route-option.selected {
+            border-color: rgba(228, 173, 76, 0.72);
+            background: rgba(228, 173, 76, 0.12);
+        }
+
+        .route-opt-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .route-opt-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .route-opt-top strong { font-size: 12px; color: #fff; }
+
+        .route-tag-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .route-tag {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: rgba(228, 173, 76, 0.16);
+            color: var(--gold-light);
+            white-space: nowrap;
+        }
+
+        .route-tag.shortest {
+            background: rgba(52, 211, 153, 0.18);
+            color: #6ee7b7;
+        }
+
+        .route-tag.fastest {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7dd3fc;
+        }
+
+        .route-via {
+            margin-top: 4px;
+            font-size: 10px;
+            color: #9e958b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .route-opt-meta {
+            margin-top: 5px;
+            font-size: 10px;
+            color: #cfc6bc;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .alert-item {
+            padding: 10px;
+            border-radius: 11px;
+            margin-top: 7px;
+            font-size: 11px;
+            line-height: 1.4;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .alert-item.warning {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.12);
+            color: #fecaca;
+        }
+
+        .alert-item.moderate {
+            border-color: rgba(249, 115, 22, 0.45);
+            background: rgba(249, 115, 22, 0.12);
+            color: #fed7aa;
+        }
+
+        .muted-note {
+            font-size: 11px;
+            color: #8f877d;
+            line-height: 1.45;
+        }
+
+        .steps-list, .facility-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .step-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 8px 9px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 11px;
+        }
+
+        .step-row.active-step {
+            border-color: rgba(34, 197, 94, 0.55);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .step-num {
+            min-width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            background: rgba(228, 173, 76, 0.16);
+            color: var(--gold-light);
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chip-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .chip-bar::-webkit-scrollbar { display: none; }
+
+        .filter-chip {
+            padding: 5px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: #c8bfb5;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            border-color: rgba(228, 173, 76, 0.65);
+            background: rgba(228, 173, 76, 0.16);
+            color: var(--gold-light);
+        }
+
+        .facility-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .facility-info { min-width: 0; flex: 1; }
+        .facility-info strong { display: block; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .facility-info small { display: block; font-size: 10px; color: #918a82; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .mini-nav-btn {
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1px solid rgba(228, 173, 76, 0.4);
+            background: rgba(228, 173, 76, 0.12);
+            color: var(--gold-light);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* MODAL */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 900;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 390px;
+            background: #17120d;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .modal-card h3 { font-size: 15px; color: var(--gold-light); margin-bottom: 8px; }
+        .modal-card p { font-size: 11px; color: #9e958c; line-height: 1.5; margin-bottom: 12px; }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            height: var(--nav-h);
+            background: rgba(12, 10, 8, 0.98);
+            border-top: 1px solid rgba(228, 173, 76, 0.14);
+            backdrop-filter: blur(14px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 700;
+        }
+
+        .nav-item {
+            color: #777069;
+            text-align: center;
+            font-size: 9px;
+            padding: 5px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            text-decoration: none;
+            min-width: 54px;
+        }
+
+        .nav-item span { font-size: 17px; }
+        .nav-item.active { color: var(--gold-light); font-weight: 700; }
+
+        .maplibregl-popup-content {
+            background: #17120d;
+            color: #fff;
+            border: 1px solid rgba(228, 173, 76, 0.35);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+        }
+
+        .maplibregl-popup-close-button {
+            color: #d6cfc7;
+            font-size: 16px;
+            padding: 2px 6px;
+        }
+
+        .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+            border-top-color: #17120d;
+        }
+
+        .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+            border-bottom-color: #17120d;
+        }
+
+        .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+            border-right-color: #17120d;
+        }
+
+        .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+            border-left-color: #17120d;
+        }
+
+        @media (max-width: 374px) {
+            .floating-topbar { padding: 4px 5px; gap: 4px; }
+            .icon-btn { width: 33px; height: 33px; font-size: 14px; }
+            .search-trigger { height: 33px; padding: 0 8px; }
+            .compact-eta-row { gap: 4px; }
+            .eta-box strong { font-size: 10px; }
+            .route-choice-card { min-height: 60px; padding: 7px; }
+            .route-choice-card strong { font-size: 11px; }
+            .route-choice-title { font-size: 9px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- FULL-SCREEN MAP -->
+    <div class="map-stage">
+        <div id="mapLibreMap"></div>
+        <div id="googleMap"></div>
+    </div>
+
+    <!-- COMPACT TOP FLOATING NAVIGATION BAR -->
+    <div class="top-overlay">
+        <header class="floating-topbar">
+            <button class="icon-btn" onclick="goBack()" aria-label="Back">←</button>
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#14100c;border:1px solid rgba(228,173,76,0.28);color:#e4ad4c;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;font-size:15px;flex-shrink:0;" title="SMART FEST">卐</span>
+            <button class="search-trigger" onclick="openSearchDrawer()" aria-label="Choose pandal or place">
+                <span>🔎</span>
+                <span class="search-trigger-text" id="topDestLabel">Choose Puja Pandal or Place...</span>
+            </button>
+            <button class="icon-btn" onclick="refreshRouteData()" title="Refresh Routes" aria-label="Refresh Routes">🔄</button>
+            <button class="icon-btn" onclick="openApiModal()" title="Settings" aria-label="Settings">⚙️</button>
+        </header>
+
+        <div id="routeChoiceCards" class="route-choice-cards" aria-label="Smart route options">
+            <div id="routeChoiceStatus" class="route-choice-status">Detecting your location and calculating route options...</div>
+        </div>
+
+        <div id="loadingBar" class="loading-bar">⏳ Calculating road routes...</div>
+
+        <div id="apiErrorBanner" class="api-error-banner">
+            <span id="apiErrorText"></span>
+            <button class="stop-nav-btn" style="padding:3px 8px;font-size:9px;" onclick="dismissApiError()">✕</button>
+        </div>
+
+        <section id="activeNavBanner" class="nav-banner">
+            <div class="nav-banner-top">
+                <div class="maneuver-badge" id="navManeuverIcon">⬆️</div>
+                <div class="nav-banner-text">
+                    <small id="navStepDistance">Next Turn</small>
+                    <h3 id="navStepInstruction">Follow the highlighted route</h3>
+                </div>
+            </div>
+            <div class="nav-banner-meta">
+                <span id="navEtaText">Remaining: --</span>
+                <button class="stop-nav-btn" onclick="stopNavigation()">Stop Nav</button>
+            </div>
+        </section>
+
+        <section id="roadmapBar" class="roadmap-bar">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:11px;color:#f4ca70;" id="roadmapBarTitle">Puja Roadmap Stops</strong>
+                <span style="font-size:9px;color:#b8afa5;">Tap stop</span>
+            </div>
+            <div class="roadmap-stops-pills" id="roadmapStopPills"></div>
+        </section>
+    </div>
+
+    <!-- FLOATING MAP CONTROLS -->
+    <div id="mapFloatingControls" class="map-floating-controls">
+        <button class="map-ctrl-btn" onclick="zoomMap(1)" title="Zoom In" aria-label="Zoom In">+</button>
+        <button class="map-ctrl-btn" onclick="zoomMap(-1)" title="Zoom Out" aria-label="Zoom Out">−</button>
+        <button class="map-ctrl-btn" onclick="detectUserLocation(true)" title="My Location" aria-label="My Location">📍</button>
+        <button class="map-ctrl-btn" onclick="fitRouteOnMap()" title="Fit Route" aria-label="Fit Route">🗺️</button>
+        <button id="incidentsToggleBtn" class="map-ctrl-btn" onclick="toggleIncidents()" title="Toggle Incidents" aria-label="Toggle Incidents">🚧</button>
+        <button class="map-ctrl-btn" onclick="toggleBaseMap()" title="Switch Map Style" aria-label="Switch Map Style">🌓</button>
+    </div>
+
+    <!-- EXPANDABLE SEARCH & ROUTE OPTIONS DRAWER -->
+    <div id="searchDrawer" class="search-drawer">
+        <div class="drawer-head">
+            <h2><span style="color:#e4ad4c;">卐</span> Route &amp; Destination</h2>
+            <button class="sheet-expand-btn" onclick="closeSearchDrawer()">Done ✕</button>
+        </div>
+
+        <div class="selector-row">
+            <select id="districtFilter" class="select-field" onchange="populatePandalDropdown()" aria-label="Filter by District">
+                <option value="all">All 8 Districts</option>
+                <option value="west-tripura">West Tripura</option>
+                <option value="gomati">Gomati</option>
+                <option value="sepahijala">Sepahijala</option>
+                <option value="south-tripura">South Tripura</option>
+                <option value="khowai">Khowai</option>
+                <option value="dhalai">Dhalai</option>
+                <option value="unakoti">Unakoti</option>
+                <option value="north-tripura">North Tripura</option>
+            </select>
+            <select id="categoryFilter" class="select-field" onchange="populatePandalDropdown()" aria-label="Filter by Puja Category">
+                <option value="all">All Puja Categories</option>
+                <option value="durga">卐 Durga Puja</option>
+                <option value="kali">🔱 Kali Puja</option>
+                <option value="jagadhatri">🌺 Jagadhatri Puja</option>
+                <option value="saraswati">🎻 Saraswati Puja</option>
+                <option value="lakshmi">🪷 Lakshmi Puja</option>
+                <option value="vishwakarma">⚙️ Vishwakarma Puja</option>
+                <option value="ganesh">🐘 Ganesh Puja</option>
+                <option value="kartik">🦚 Kartik Puja</option>
+                <option value="other">🛕 Local &amp; Traditional</option>
+            </select>
+        </div>
+
+        <div class="selector-row" style="margin-top:8px;">
+            <select id="regionFilter" class="select-field" onchange="populatePandalDropdown()">
+                <option value="all">All Towns / Regions</option>
+                <option value="agartala">Agartala</option>
+                <option value="kumarghat">Kumarghat</option>
+                <option value="dharmanagar">Dharmanagar</option>
+                <option value="kailashahar">Kailashahar</option>
+                <option value="udaipur">Udaipur</option>
+                <option value="belonia">Belonia</option>
+                <option value="bishalgarh">Bishalgarh</option>
+                <option value="ranirbazar">Ranirbazar</option>
+                <option value="jirania">Jirania</option>
+                <option value="ambassa">Ambassa</option>
+            </select>
+            <input id="pandalSearch" class="input-field" type="text" placeholder="Filter pandal..." oninput="populatePandalDropdown()">
+        </div>
+
+        <select id="pandalSelect" class="select-field" onchange="onSelectPandal()"></select>
+
+        <div class="origin-row">
+            <select id="originSelect" class="select-field" onchange="onOriginChange()">
+                <option value="gps">📍 My Current GPS Location</option>
+                <option value="agartala">Start: Agartala Center</option>
+                <option value="kumarghat">Start: Kumarghat Center</option>
+                <option value="dharmanagar">Start: Dharmanagar Center</option>
+                <option value="udaipur">Start: Udaipur Center</option>
+                <option value="belonia">Start: Belonia Center</option>
+                <option value="kailashahar">Start: Kailashahar Center</option>
+                <option value="bishalgarh">Start: Bishalgarh Center</option>
+                <option value="ambassa">Start: Ambassa Center</option>
+                <option value="ranirbazar">Start: Ranirbazar Center</option>
+                <option value="jirania">Start: Jirania Center</option>
+            </select>
+            <button class="gps-btn" onclick="detectUserLocation(true)">Use GPS</button>
+        </div>
+
+        <div class="place-search-grid">
+            <div class="place-search-field">
+                <label for="originPlaceSearch">Search custom origin (TomTom Places)</label>
+                <input id="originPlaceSearch" class="input-field" type="search" autocomplete="off" placeholder="Place, address or landmark" oninput="searchMapPlaces('origin')">
+                <div id="originPlaceResults" class="place-search-results" role="listbox" aria-label="Origin search results"></div>
+            </div>
+            <div class="place-search-field">
+                <label for="destinationPlaceSearch">Search custom destination (TomTom Places)</label>
+                <input id="destinationPlaceSearch" class="input-field" type="search" autocomplete="off" placeholder="Place, address or landmark" oninput="searchMapPlaces('destination')">
+                <div id="destinationPlaceResults" class="place-search-results" role="listbox" aria-label="Destination search results"></div>
+            </div>
+        </div>
+
+        <div class="selector-row" style="margin-top:10px;grid-template-columns:1fr;">
+            <select id="mapTravelMode" class="select-field" onchange="onTravelModeChange()" aria-label="Travel Mode">
+                <option value="DRIVE">🚗 Drive</option>
+                <option value="TWO_WHEELER">🏍️ Motorcycle</option>
+                <option value="WALK">🚶 Walk</option>
+            </select>
+        </div>
+
+        <button class="primary-btn" style="width:100%;margin-top:8px;" onclick="closeSearchDrawer()">Show Route on Map</button>
+    </div>
+
+    <!-- GOOGLE MAPS STYLE BOTTOM SHEET -->
+    <section id="bottomSheet" class="bottom-sheet">
+        <div class="sheet-handle-area" id="sheetHandleArea" onclick="cycleSheetSnap()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-peek-header">
+                <div class="sheet-title-wrap">
+                    <div class="dest-title" id="destName">Select a Puja Pandal</div>
+                    <div class="dest-sub" id="destLoc">Tripura, India</div>
+                </div>
+                <button type="button" class="sheet-expand-btn" id="sheetToggleLabel" onclick="event.stopPropagation(); cycleSheetSnap();">Details ▲</button>
+            </div>
+        </div>
+
+        <div class="sheet-tabs">
+            <button class="sheet-tab active" data-pane="etaPane" onclick="switchSheetTab('etaPane', this, false)">⏱️ ETA</button>
+            <button class="sheet-tab" data-pane="routesPane" onclick="switchSheetTab('routesPane', this, true)">🛣️ Routes</button>
+            <button class="sheet-tab" data-pane="alertsPane" onclick="switchSheetTab('alertsPane', this, true)">🚨 Alerts</button>
+            <button class="sheet-tab" data-pane="stepsPane" onclick="switchSheetTab('stepsPane', this, true)">📍 Steps</button>
+            <button class="sheet-tab" data-pane="nearbyPane" onclick="switchSheetTab('nearbyPane', this, true)">🅿️ Nearby</button>
+        </div>
+
+        <div class="sheet-body">
+            <!-- ETA PANE -->
+            <div id="etaPane" class="sheet-pane active">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                    <span id="routeOriginLabel" style="font-size:9px;color:#c4bcb3;">Starting location: Detecting GPS...</span>
+                    <button type="button" id="activeRouteSummaryBtn" onclick="window.openRoutesTab()" style="padding:2px 8px;border-radius:99px;border:1px solid rgba(228,173,76,0.35);background:rgba(228,173,76,0.12);color:#f4ca70;font-size:9px;font-weight:700;cursor:pointer;">Route Options</button>
+                    <span id="lastUpdatedText" style="font-size:9px;color:#8c8379;"></span>
+                </div>
+
+                <div class="compact-eta-row">
+                    <div class="eta-box">
+                        <small>Distance</small>
+                        <strong id="metricDistance">--</strong>
+                    </div>
+                    <div class="eta-box">
+                        <small>Journey</small>
+                        <strong id="metricJourneyTime">--</strong>
+                    </div>
+                    <div class="eta-box">
+                        <small>Est. ETA</small>
+                        <strong id="metricArrival">--</strong>
+                    </div>
+                </div>
+
+                <div class="nav-actions-row">
+                    <button id="startNavBtn" class="primary-btn" onclick="startNavigation()">🧭 Start Navigation</button>
+                    <button class="secondary-btn" onclick="openExternalMaps()">Google Maps</button>
+                </div>
+                <p id="etaRouteDisclaimer" class="route-time-disclaimer">Travel times indicate minimum estimates (+) and may increase depending on traffic, signals, and road conditions.</p>
+            </div>
+
+            <!-- ROUTES PANE -->
+            <div id="routesPane" class="sheet-pane">
+                <div class="pane-head">
+                    <h2>🛣️ Route Options</h2>
+                    <span class="panel-badge" id="routesCountBadge">0 Routes</span>
+                </div>
+                <div id="routesList">
+                    <p class="muted-note">Calculating routes to selected Puja Pandal...</p>
+                </div>
+            </div>
+
+            <!-- ALERTS PANE -->
+            <div id="alertsPane" class="sheet-pane">
+                <div class="pane-head">
+                    <h2>🚨 Crowd & Road Alerts</h2>
+                    <span class="panel-badge" id="alertsBadge">Verified Feed</span>
+                </div>
+                <div id="alertsList">
+                    <p class="muted-note">Checking verified road advisories...</p>
+                </div>
+            </div>
+
+            <!-- DIRECTIONS PANE -->
+            <div id="stepsPane" class="sheet-pane">
+                <div class="pane-head">
+                    <h2>📍 Turn-by-Turn Directions</h2>
+                    <span class="panel-badge" id="stepsCountBadge">0 Steps</span>
+                </div>
+                <div id="directionsList" class="steps-list">
+                    <p class="muted-note">Directions will appear once a route is loaded.</p>
+                </div>
+            </div>
+
+            <!-- NEARBY PANE -->
+            <div id="nearbyPane" class="sheet-pane">
+                <div class="pane-head">
+                    <h2>🅿️ Nearby Parking & Facilities</h2>
+                    <span class="panel-badge" id="nearbyCountBadge">2.5 KM</span>
+                </div>
+                <div class="chip-bar" id="facilityChips">
+                    <button class="filter-chip active" data-cat="all" onclick="filterFacilities('all', this)">All</button>
+                    <button class="filter-chip" data-cat="parking" onclick="filterFacilities('parking', this)">🅿️ Parking</button>
+                    <button class="filter-chip" data-cat="toilets" onclick="filterFacilities('toilets', this)">🚻 Toilets</button>
+                    <button class="filter-chip" data-cat="hospital" onclick="filterFacilities('hospital', this)">🏥 Hospitals</button>
+                    <button class="filter-chip" data-cat="food" onclick="filterFacilities('food', this)">🍽️ Food</button>
+                    <button class="filter-chip" data-cat="petrol" onclick="filterFacilities('petrol', this)">⛽ Petrol</button>
+                </div>
+                <div id="facilitiesList" class="facility-list">
+                    <p class="muted-note">Loading nearby facilities...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- API SERVER MODAL -->
+<div id="apiModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3>Routing Service Settings</h3>
+        <p>
+        Route requests use the SMART FEST backend when available. API keys stay on the server.
+        Leave blank when served by Node, or enter your server URL (e.g. <code>http://localhost:3000</code>).
+        </p>
+        <input id="apiUrlInput" class="input-field" type="url" placeholder="http://localhost:3000">
+        <div class="nav-actions-row" style="margin-top:14px;">
+            <button class="primary-btn" onclick="saveApiSettings()">Save & Refresh Routes</button>
+            <button class="secondary-btn" onclick="closeApiModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏠</span>Home</a>
+    <a href="explore.html" class="nav-item"><span>🔎</span>Explore</a>
+    <a href="itinerary.html" class="nav-item"><span>✨</span>AI Trip</a>
+    <a href="map.html" class="nav-item active"><span>🚦</span>Live Map</a>
+    <a href="trips.html" class="nav-item"><span>🧳</span>My Trips</a>
+</nav>
+
+<script src="js/pandal-data.js"></script>
+<script src="js/traffic-service.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    const DATA = window.SMART_FEST_DATA;
+    const TRAFFIC = window.SMART_FEST_TRAFFIC;
+
+    const state = {
+        config: null,
+        incidentsEnabled: true,
+        baseTheme: "liberty",
+        mapEngine: "maplibre",
+        map: null,
+        mapStyleReady: false,
+        activePopup: null,
+        googleMap: null,
+        geoData: {
+            routes: { type: "FeatureCollection", features: [] },
+            pandals: { type: "FeatureCollection", features: [] },
+            facilities: { type: "FeatureCollection", features: [] },
+            alerts: { type: "FeatureCollection", features: [] }
+        },
+        placeSearch: {
+            origin: { results: [], timer: null, requestId: 0 },
+            destination: { results: [], timer: null, requestId: 0 }
+        },
+        layers: {
+            userMarker: null,
+            destMarker: null
+        },
+        sheetSnap: "peek",
+        origin: { lat: 23.8315, lng: 91.2868, isGps: false, label: "Agartala Center" },
+        gpsPosition: null,
+        selectedPandal: null,
+        customDestination: null,
+        routes: [],
+        selectedRouteIdx: 0,
+        facilities: [],
+        facilityCategory: "all",
+        incidents: [],
+        verifiedAlerts: [],
+        navActive: false,
+        watchId: null,
+        currentStepIdx: 0,
+        locationReady: false,
+        rerouting: false,
+        lastRerouteAt: 0
+    };
+
+    function goBack() {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = "index.html";
+    }
+    window.goBack = goBack;
+
+    function setSheetSnap(snap) {
+        state.sheetSnap = snap;
+        const sheet = document.getElementById("bottomSheet");
+        const ctrls = document.getElementById("mapFloatingControls");
+        const toggleLabel = document.getElementById("sheetToggleLabel");
+        sheet.classList.remove("snap-half", "snap-full");
+        if (snap === "half") {
+            sheet.classList.add("snap-half");
+            if (ctrls) ctrls.style.bottom = "calc(50dvh + 12px)";
+            if (toggleLabel) toggleLabel.textContent = "More ▲";
+        } else if (snap === "full") {
+            sheet.classList.add("snap-full");
+            if (ctrls) ctrls.style.bottom = "calc(76dvh + 12px)";
+            if (toggleLabel) toggleLabel.textContent = "Map ▼";
+        } else {
+            if (ctrls) ctrls.style.bottom = "316px";
+            if (toggleLabel) toggleLabel.textContent = "Details ▲";
+        }
+        setTimeout(function () {
+            if (state.map && typeof state.map.resize === "function") state.map.resize();
+        }, 280);
+    }
+
+    window.cycleSheetSnap = function () {
+        if (state.sheetSnap === "peek") setSheetSnap("half");
+        else if (state.sheetSnap === "half") setSheetSnap("full");
+        else setSheetSnap("peek");
+    };
+
+    window.switchSheetTab = function (paneId, btn, expandIfPeek) {
+        document.querySelectorAll(".sheet-tab").forEach(function (t) { t.classList.remove("active"); });
+        document.querySelectorAll(".sheet-pane").forEach(function (p) { p.classList.remove("active"); });
+        if (btn) btn.classList.add("active");
+        const pane = document.getElementById(paneId);
+        if (pane) pane.classList.add("active");
+        if (expandIfPeek && state.sheetSnap === "peek") {
+            setSheetSnap("half");
+        }
+    };
+
+    function initSheetSwipe() {
+        const handle = document.getElementById("sheetHandleArea");
+        if (!handle) return;
+        let startY = 0;
+        handle.addEventListener("touchstart", function (e) {
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+        handle.addEventListener("touchend", function (e) {
+            const endY = e.changedTouches[0].clientY;
+            const dy = startY - endY;
+            if (dy > 35) {
+                setSheetSnap(state.sheetSnap === "peek" ? "half" : "full");
+            } else if (dy < -35) {
+                setSheetSnap(state.sheetSnap === "full" ? "half" : "peek");
+            }
+        }, { passive: true });
+    }
+
+    window.openSearchDrawer = function () {
+        document.getElementById("searchDrawer").classList.add("open");
+    };
+
+    window.closeSearchDrawer = function () {
+        document.getElementById("searchDrawer").classList.remove("open");
+    };
+
+    const OPENFREEMAP_STYLES = {
+        liberty: "https://tiles.openfreemap.org/styles/liberty",
+        dark: "https://tiles.openfreemap.org/styles/dark"
+    };
+
+    function closeActivePopup() {
+        if (state.activePopup) {
+            state.activePopup.remove();
+            state.activePopup = null;
+        }
+    }
+
+    function showMapPopup(lngLat, html) {
+        if (!state.map) return;
+        closeActivePopup();
+        state.activePopup = new maplibregl.Popup({ offset: 12, maxWidth: "240px" })
+            .setLngLat(lngLat)
+            .setHTML(html)
+            .addTo(state.map);
+    }
+
+    function syncMapLibreCustomLayers() {
+        if (!state.map) return;
+        state.mapStyleReady = true;
+
+        if (!state.map.getSource("festigo-routes")) {
+            state.map.addSource("festigo-routes", { type: "geojson", data: state.geoData.routes });
+            state.map.addLayer({
+                id: "festigo-routes-alt",
+                type: "line",
+                source: "festigo-routes",
+                filter: ["==", ["get", "routeKind"], "alt"],
+                layout: { "line-cap": "round", "line-join": "round" },
+                paint: {
+                    "line-color": ["coalesce", ["get", "color"], "#78716c"],
+                    "line-width": 4,
+                    "line-opacity": 0.48,
+                    "line-dasharray": [2, 1.5]
+                }
+            });
+            state.map.addLayer({
+                id: "festigo-routes-main-casing",
+                type: "line",
+                source: "festigo-routes",
+                filter: ["==", ["get", "routeKind"], "main"],
+                layout: { "line-cap": "round", "line-join": "round" },
+                paint: { "line-color": "#090806", "line-width": 10, "line-opacity": 0.85 }
+            });
+            state.map.addLayer({
+                id: "festigo-routes-main",
+                type: "line",
+                source: "festigo-routes",
+                filter: ["==", ["get", "routeKind"], "main"],
+                layout: { "line-cap": "round", "line-join": "round" },
+                paint: { "line-color": ["coalesce", ["get", "color"], "#38bdf8"], "line-width": 6.5, "line-opacity": 0.98 }
+            });
+        } else {
+            state.map.getSource("festigo-routes").setData(state.geoData.routes);
+        }
+
+        if (!state.map.getSource("festigo-pandals")) {
+            state.map.addSource("festigo-pandals", { type: "geojson", data: state.geoData.pandals });
+            state.map.addLayer({
+                id: "festigo-pandals-layer",
+                type: "circle",
+                source: "festigo-pandals",
+                paint: {
+                    "circle-radius": ["case", ["==", ["get", "selected"], true], 10, 6],
+                    "circle-color": ["coalesce", ["get", "fillColor"], "#b95b25"],
+                    "circle-stroke-color": ["case", ["==", ["get", "selected"], true], "#ffffff", "#f4ca70"],
+                    "circle-stroke-width": ["case", ["==", ["get", "selected"], true], 3, 1.5],
+                    "circle-opacity": 0.92
+                }
+            });
+        } else {
+            state.map.getSource("festigo-pandals").setData(state.geoData.pandals);
+        }
+
+        if (!state.map.getSource("festigo-facilities")) {
+            state.map.addSource("festigo-facilities", { type: "geojson", data: state.geoData.facilities });
+            state.map.addLayer({
+                id: "festigo-facilities-layer",
+                type: "circle",
+                source: "festigo-facilities",
+                paint: {
+                    "circle-radius": 6,
+                    "circle-color": ["coalesce", ["get", "fillColor"], "#f4ca70"],
+                    "circle-stroke-color": "#090806",
+                    "circle-stroke-width": 1.5,
+                    "circle-opacity": 0.92
+                }
+            });
+        } else {
+            state.map.getSource("festigo-facilities").setData(state.geoData.facilities);
+        }
+
+        if (!state.map.getSource("festigo-alerts")) {
+            state.map.addSource("festigo-alerts", { type: "geojson", data: state.geoData.alerts });
+            state.map.addLayer({
+                id: "festigo-alerts-layer",
+                type: "circle",
+                source: "festigo-alerts",
+                paint: {
+                    "circle-radius": 8,
+                    "circle-color": "#dc2626",
+                    "circle-stroke-color": "#ffffff",
+                    "circle-stroke-width": 2,
+                    "circle-opacity": 0.95
+                }
+            });
+        } else {
+            state.map.getSource("festigo-alerts").setData(state.geoData.alerts);
+        }
+    }
+
+    function bindMapLibreInteractions() {
+        if (!state.map) return;
+
+        state.map.on("click", "festigo-routes-alt", function (e) {
+            const feat = e.features && e.features[0];
+            if (feat && feat.properties && typeof feat.properties.routeIndex === "number") {
+                selectRoute(feat.properties.routeIndex);
+            }
+        });
+
+        state.map.on("click", "festigo-routes-main", function (e) {
+            const feat = e.features && e.features[0];
+            if (feat && feat.properties && typeof feat.properties.routeIndex === "number") {
+                selectRoute(feat.properties.routeIndex);
+            }
+        });
+
+        state.map.on("click", "festigo-pandals-layer", function (e) {
+            const feat = e.features && e.features[0];
+            if (!feat || !feat.properties) return;
+            const props = feat.properties;
+            const coords = feat.geometry && feat.geometry.coordinates ? feat.geometry.coordinates.slice() : null;
+            const gmapsDirUrl = coords
+                ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(coords[1] + "," + coords[0])
+                : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(props.name + ", Tripura");
+            const html =
+                "<strong>" + escapeHtml((props.categoryIcon || "卐") + " " + props.name) + "</strong>" +
+                "<div style='font-size:10px;color:#f4ca70;margin-top:2px;'>" + escapeHtml(props.categoryLabel || "Puja") + " • ✓ Verified</div>" +
+                "<div style='font-size:11px;color:#d6cfc7;margin-top:3px;line-height:1.35;'>" + escapeHtml(props.address || props.loc) + "</div>" +
+                "<div style='display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;'>" +
+                    "<button onclick=\"window.selectPandalFromMap('" + escapeHtml(props.id) + "')\" style='padding:5px 8px;border-radius:6px;border:none;background:#e4ad4c;color:#140c04;font-weight:700;cursor:pointer;font-size:11px;'>🧭 Navigate Here</button>" +
+                    "<a href='" + gmapsDirUrl + "' target='_blank' rel='noopener noreferrer' style='padding:5px 8px;border-radius:6px;border:1px solid rgba(228,173,76,0.45);background:#1c150f;color:#f4ca70;font-weight:700;text-decoration:none;font-size:11px;'>📍 Get Directions</a>" +
+                "</div>";
+            showMapPopup(coords, html);
+        });
+
+        state.map.on("click", "festigo-facilities-layer", function (e) {
+            const feat = e.features && e.features[0];
+            if (!feat || !feat.properties) return;
+            const props = feat.properties;
+            const html = "<strong>" + escapeHtml(props.icon || "📍") + " " + escapeHtml(props.name) + "</strong><br>" + escapeHtml(props.distanceText || "") + " away";
+            showMapPopup(feat.geometry.coordinates.slice(), html);
+        });
+
+        state.map.on("click", "festigo-alerts-layer", function (e) {
+            const feat = e.features && e.features[0];
+            if (!feat || !feat.properties) return;
+            const props = feat.properties;
+            showMapPopup(feat.geometry.coordinates.slice(), "<strong>🚧 " + escapeHtml(props.title) + "</strong><br>" + escapeHtml(props.message || ""));
+        });
+
+        ["festigo-routes-alt", "festigo-routes-main", "festigo-pandals-layer", "festigo-facilities-layer", "festigo-alerts-layer"].forEach(function (layerId) {
+            state.map.on("mouseenter", layerId, function () {
+                if (state.map) state.map.getCanvas().style.cursor = "pointer";
+            });
+            state.map.on("mouseleave", layerId, function () {
+                if (state.map) state.map.getCanvas().style.cursor = "";
+            });
+        });
+    }
+
+    function initMapLibreMap() {
+        const container = document.getElementById("mapLibreMap");
+        if (!container) {
+            showApiError("Map container #mapLibreMap is missing from the DOM.");
+            return;
+        }
+
+        if (window.location.protocol === "file:") {
+            container.innerHTML =
+                "<div style='height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#14100c;color:#f4ca70;font-size:13px;line-height:1.5;'>" +
+                "<div><strong>Open via Local HTTP Server</strong><br><span style='color:#d6cfc7;'>Map tiles cannot load over <code>file://</code>. Start the server (<code>npm start</code>) and open <code>http://localhost:3000/map.html</code>.</span></div></div>";
+            return;
+        }
+        if (typeof window.maplibregl === "undefined") {
+            showApiError("MapLibre GL JS failed to load. Check network access and reload http://localhost:3000/map.html.");
+            return;
+        }
+        if (typeof maplibregl.supported === "function" && !maplibregl.supported()) {
+            showApiError("WebGL is not supported or is disabled in this browser, so MapLibre GL JS cannot render the map.");
+            return;
+        }
+
+        try {
+            state.map = new maplibregl.Map({
+                container: "mapLibreMap",
+                style: OPENFREEMAP_STYLES.liberty,
+                center: [91.2868, 23.8315],
+                zoom: 13,
+                attributionControl: false
+            });
+        } catch (err) {
+            showApiError("MapLibre initialization failed: " + (err && err.message ? err.message : "WebGL context error"));
+            return;
+        }
+
+        state.map.addControl(new maplibregl.AttributionControl({
+            compact: false
+        }), "bottom-left");
+
+        state.map.on("load", function () {
+            if (state.map) state.map.resize();
+        });
+
+        state.map.on("style.load", function () {
+            syncMapLibreCustomLayers();
+            if (state.map) state.map.resize();
+        });
+
+        state.map.on("styleimagemissing", function (evt) {
+            if (!state.map || !evt || !evt.id || state.map.hasImage(evt.id)) return;
+            state.map.addImage(evt.id, { width: 1, height: 1, data: new Uint8Array(4) });
+        });
+
+        state.map.on("webglcontextlost", function () {
+            showApiError("WebGL context lost while rendering the map. Reload the page to restore the map.");
+        });
+
+        state.map.on("error", function (evt) {
+            const msg = evt && evt.error && evt.error.message ? evt.error.message : "";
+            if (!msg) return;
+            showApiError("OpenFreeMap loading error: " + msg);
+        });
+
+        bindMapLibreInteractions();
+        requestAnimationFrame(function () {
+            if (state.map) state.map.resize();
+        });
+        window.addEventListener("resize", function () {
+            if (state.map) state.map.resize();
+        });
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible" && state.map) state.map.resize();
+        });
+    }
+
+    function setBaseTileLayer(theme) {
+        const nextTheme = theme === "dark" ? "dark" : "liberty";
+        state.baseTheme = nextTheme;
+        if (!state.map) return;
+        state.mapStyleReady = false;
+        state.map.setStyle(OPENFREEMAP_STYLES[nextTheme]);
+    }
+
+    window.toggleBaseMap = function () {
+        setBaseTileLayer(state.baseTheme === "liberty" ? "dark" : "liberty");
+    };
+
+    window.zoomMap = function (delta) {
+        if (state.mapEngine === "google" && state.googleMap) {
+            state.googleMap.setZoom((state.googleMap.getZoom() || 13) + delta);
+        } else if (state.map) {
+            state.map.zoomTo(state.map.getZoom() + delta, { duration: 220 });
+        }
+    };
+
+    function setLoading(isLoading, text) {
+        const el = document.getElementById("loadingBar");
+        if (!el) return;
+        if (isLoading) {
+            el.textContent = text || "⏳ Updating road routes...";
+            el.classList.add("active");
+        } else {
+            el.classList.remove("active");
+        }
+    }
+
+    function showApiError(message) {
+        const banner = document.getElementById("apiErrorBanner");
+        const txt = document.getElementById("apiErrorText");
+        if (!banner || !txt || !message) return;
+        txt.textContent = "⚠️ " + message;
+        banner.classList.add("active");
+    }
+
+    window.dismissApiError = function () {
+        const banner = document.getElementById("apiErrorBanner");
+        if (banner) banner.classList.remove("active");
+    };
+
+    function loadGoogleMapsJsIfAvailable() {
+        if (!state.config || !state.config.googleMapsJsEnabled || !state.config.googleMapsPublicKey) return;
+        if (window.google && window.google.maps) {
+            activateGoogleMapsJs();
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(state.config.googleMapsPublicKey);
+        script.async = true;
+        script.defer = true;
+        script.onload = activateGoogleMapsJs;
+        script.onerror = function () { state.mapEngine = "maplibre"; };
+        document.head.appendChild(script);
+    }
+
+    function activateGoogleMapsJs() {
+        if (!(window.google && window.google.maps)) return;
+        document.getElementById("googleMap").style.display = "block";
+        document.getElementById("mapLibreMap").style.display = "none";
+        state.mapEngine = "google";
+        const center = state.selectedPandal
+            ? { lat: state.selectedPandal.lat, lng: state.selectedPandal.lng }
+            : { lat: state.origin.lat, lng: state.origin.lng };
+        state.googleMap = new window.google.maps.Map(document.getElementById("googleMap"), {
+            center: center,
+            zoom: 13,
+            disableDefaultUI: true
+        });
+        renderGoogleOverlays();
+    }
+
+    window.toggleIncidents = function () {
+        state.incidentsEnabled = !state.incidentsEnabled;
+        const btn = document.getElementById("incidentsToggleBtn");
+        if (btn) btn.classList.toggle("off", !state.incidentsEnabled);
+        renderAlerts();
+    };
+
+    function renderPlaceSearchResults(kind, message) {
+        const searchState = state.placeSearch[kind];
+        const panel = document.getElementById(kind + "PlaceResults");
+        if (message) {
+            panel.innerHTML = "<div class='place-search-message'>" + escapeHtml(message) + "</div>";
+            panel.classList.add("open");
+            return;
+        }
+        panel.innerHTML = searchState.results.map(function (place, index) {
+            return "<button class='place-search-result' type='button' role='option' onclick='window.selectMapPlace(" +
+                "&quot;" + kind + "&quot;," + index + ")'><strong>" + escapeHtml(place.name) +
+                "</strong><small>" + escapeHtml(place.address) + "</small></button>";
+        }).join("");
+        panel.classList.toggle("open", searchState.results.length > 0);
+    }
+
+    window.searchMapPlaces = function (kind) {
+        if (kind !== "origin" && kind !== "destination") return;
+        const searchState = state.placeSearch[kind];
+        const input = document.getElementById(kind + "PlaceSearch");
+        const query = input.value.trim();
+        searchState.requestId += 1;
+        const requestId = searchState.requestId;
+        clearTimeout(searchState.timer);
+
+        if (query.length < 2) {
+            searchState.results = [];
+            document.getElementById(kind + "PlaceResults").classList.remove("open");
+            return;
+        }
+
+        renderPlaceSearchResults(kind, "Searching TomTom places...");
+        searchState.timer = setTimeout(async function () {
+            const result = await TRAFFIC.searchPlaces(query, state.origin);
+            if (requestId !== searchState.requestId || input.value.trim() !== query) return;
+            if (!result.available) {
+                searchState.results = [];
+                renderPlaceSearchResults(kind, result.message || "TomTom place search is unavailable.");
+                return;
+            }
+            searchState.results = result.results || [];
+            renderPlaceSearchResults(kind, searchState.results.length ? "" : "No matching places found.");
+        }, 300);
+    };
+
+    window.selectMapPlace = function (kind, index) {
+        if (kind !== "origin" && kind !== "destination") return;
+        const place = state.placeSearch[kind].results[index];
+        if (!place) return;
+        const input = document.getElementById(kind + "PlaceSearch");
+        input.value = place.name;
+        state.placeSearch[kind].results = [];
+        document.getElementById(kind + "PlaceResults").classList.remove("open");
+
+        if (kind === "origin") {
+            state.origin = { lat: place.lat, lng: place.lng, isGps: false, label: place.name };
+            state.gpsPosition = null;
+            const originSelect = document.getElementById("originSelect");
+            let customOption = originSelect.querySelector("option[value='custom']");
+            if (!customOption) {
+                customOption = document.createElement("option");
+                customOption.value = "custom";
+                originSelect.appendChild(customOption);
+            }
+            customOption.textContent = "Start: " + place.name;
+            originSelect.value = "custom";
+            loadRoutesOnly();
+            return;
+        }
+
+        state.customDestination = {
+            id: "tomtom-" + (place.id || (place.lat + "," + place.lng)),
+            name: place.name,
+            loc: place.address,
+            lat: place.lat,
+            lng: place.lng
+        };
+        window.closeSearchDrawer();
+        loadDestinationData();
+    };
+
+    function populatePandalDropdown() {
+        const districtEl = document.getElementById("districtFilter");
+        const categoryEl = document.getElementById("categoryFilter");
+        const district = districtEl ? districtEl.value : "all";
+        const category = categoryEl ? categoryEl.value : "all";
+        const region = document.getElementById("regionFilter").value;
+        const query = document.getElementById("pandalSearch").value.trim().toLowerCase();
+        const select = document.getElementById("pandalSelect");
+
+        const verifiedList = typeof DATA.getVerifiedPandals === "function"
+            ? DATA.getVerifiedPandals()
+            : DATA.SMART_FEST_PANDALS.filter(function (p) { return p.verificationStatus === "verified"; });
+
+        const filtered = verifiedList.filter(function (p) {
+            const matchesDistrict = district === "all" || p.district === district;
+            const matchesCategory = category === "all" || p.type === category;
+            const matchesRegion = region === "all" || p.region === region;
+            const matchesQuery = !query ||
+                p.name.toLowerCase().includes(query) ||
+                (p.address || "").toLowerCase().includes(query) ||
+                (p.locality || "").toLowerCase().includes(query) ||
+                (p.districtLabel || "").toLowerCase().includes(query) ||
+                p.regionLabel.toLowerCase().includes(query);
+            return matchesDistrict && matchesCategory && matchesRegion && matchesQuery;
+        });
+
+        select.innerHTML = "";
+        if (!filtered.length) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "No matching verified Puja pandals found";
+            select.appendChild(opt);
+            return;
+        }
+
+        filtered.forEach(function (p) {
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = (p.categoryIcon || "卐") + " " + p.name + " (" + (p.districtLabel || p.regionLabel) + ")";
+            select.appendChild(opt);
+        });
+
+        if (state.selectedPandal && filtered.some(function (p) { return p.id === state.selectedPandal.id; })) {
+            select.value = state.selectedPandal.id;
+        } else {
+            select.value = filtered[0].id;
+            selectPandalById(filtered[0].id);
+        }
+    }
+    window.populatePandalDropdown = populatePandalDropdown;
+
+    window.onSelectPandal = function () {
+        const id = document.getElementById("pandalSelect").value;
+        if (id) {
+            state.customDestination = null;
+            selectPandalById(id);
+        }
+    };
+
+    function selectPandalById(id) {
+        const found = DATA.SMART_FEST_PANDALS.find(function (p) { return p.id === id; });
+        if (!found) return;
+        state.selectedPandal = found;
+        state.customDestination = null;
+        document.getElementById("pandalSelect").value = found.id;
+        state.selectedRouteIdx = 0;
+        if (state.locationReady) loadDestinationData();
+    }
+
+    function getActiveDestination() {
+        return state.customDestination || state.selectedPandal;
+    }
+
+    function renderPandalMarkers() {
+        const dest = getActiveDestination();
+        const verifiedList = typeof DATA.getVerifiedPandals === "function"
+            ? DATA.getVerifiedPandals()
+            : DATA.SMART_FEST_PANDALS.filter(function (p) { return p.verificationStatus === "verified"; });
+        const features = verifiedList.map(function (p) {
+            const isSelected = Boolean(dest && dest.id === p.id);
+            return {
+                type: "Feature",
+                geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+                properties: {
+                    id: p.id,
+                    name: p.name,
+                    loc: p.loc,
+                    address: p.address,
+                    categoryLabel: p.categoryLabel,
+                    categoryIcon: p.categoryIcon || "卐",
+                    selected: isSelected,
+                    fillColor: isSelected ? "#f4ca70" : "#b95b25"
+                }
+            };
+        });
+        state.geoData.pandals = { type: "FeatureCollection", features: features };
+        if (state.map && state.map.getSource("festigo-pandals")) {
+            state.map.getSource("festigo-pandals").setData(state.geoData.pandals);
+        }
+    }
+
+    window.selectPandalFromMap = function (id) {
+        selectPandalById(id);
+        closeActivePopup();
+    };
+
+    function renderUserAndDestMarkers() {
+        if (!state.map) return;
+        if (state.layers.userMarker) {
+            state.layers.userMarker.remove();
+            state.layers.userMarker = null;
+        }
+        if (state.layers.destMarker) {
+            state.layers.destMarker.remove();
+            state.layers.destMarker = null;
+        }
+
+        if (state.gpsPosition && Number.isFinite(state.gpsPosition.lat) && Number.isFinite(state.gpsPosition.lng)) {
+            const gpsPin = document.createElement("div");
+            gpsPin.title = "My Current Location";
+            gpsPin.style.width = "18px";
+            gpsPin.style.height = "18px";
+            gpsPin.style.borderRadius = "50%";
+            gpsPin.style.background = "#2563eb";
+            gpsPin.style.border = "3px solid #ffffff";
+            gpsPin.style.boxShadow = "0 0 0 6px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(37, 99, 235, 0.65)";
+            gpsPin.style.cursor = "pointer";
+
+            const accText = Number.isFinite(state.gpsPosition.accuracy)
+                ? "<br><span style='font-size:10px;color:#93c5fd;'>Accuracy: &plusmn;" + state.gpsPosition.accuracy + " m</span>"
+                : "";
+            const gpsPopup = new maplibregl.Popup({ offset: 12 }).setHTML(
+                "<strong>📍 My Current Location</strong><br>" +
+                "<span style='font-size:11px;color:#d6cfc7;'>Lat " + state.gpsPosition.lat.toFixed(5) + ", Lng " + state.gpsPosition.lng.toFixed(5) + "</span>" +
+                accText
+            );
+            state.layers.userMarker = new maplibregl.Marker({ element: gpsPin })
+                .setLngLat([state.gpsPosition.lng, state.gpsPosition.lat])
+                .setPopup(gpsPopup)
+                .addTo(state.map);
+        } else if (state.origin && !state.origin.isGps && Number.isFinite(state.origin.lat) && Number.isFinite(state.origin.lng)) {
+            const manualDot = document.createElement("div");
+            manualDot.style.width = "14px";
+            manualDot.style.height = "14px";
+            manualDot.style.borderRadius = "50%";
+            manualDot.style.background = "#f59e0b";
+            manualDot.style.border = "2px solid #ffffff";
+            manualDot.style.cursor = "pointer";
+
+            const manualPopup = new maplibregl.Popup({ offset: 10 }).setHTML(
+                "<strong>🚩 Manual Start</strong><br>" + escapeHtml(state.origin.label)
+            );
+            state.layers.userMarker = new maplibregl.Marker({ element: manualDot })
+                .setLngLat([state.origin.lng, state.origin.lat])
+                .setPopup(manualPopup)
+                .addTo(state.map);
+        }
+
+        const dest = getActiveDestination();
+        if (dest) {
+            const destPopup = new maplibregl.Popup({ offset: 24 }).setHTML(
+                "<strong>🎯 " + escapeHtml(dest.name) + "</strong><br>" + escapeHtml(dest.loc || dest.address || "")
+            );
+            state.layers.destMarker = new maplibregl.Marker({ color: "#e4ad4c" })
+                .setLngLat([dest.lng, dest.lat])
+                .setPopup(destPopup)
+                .addTo(state.map);
+        }
+    }
+
+    let googleOverlays = [];
+    function renderGoogleOverlays() {
+        if (state.mapEngine !== "google" || !state.googleMap) return;
+        googleOverlays.forEach(function (o) { o.setMap(null); });
+        googleOverlays = [];
+        googleOverlays.push(new window.google.maps.Marker({
+            position: { lat: state.origin.lat, lng: state.origin.lng },
+            map: state.googleMap,
+            title: "Starting location"
+        }));
+        const dest = getActiveDestination();
+        if (dest) {
+            googleOverlays.push(new window.google.maps.Marker({
+                position: { lat: dest.lat, lng: dest.lng },
+                map: state.googleMap,
+                title: dest.name
+            }));
+        }
+        state.routes.forEach(function (route, idx) {
+            if (!route || !route.coordinates || !route.coordinates.length) return;
+            const isSelected = idx === state.selectedRouteIdx;
+            googleOverlays.push(new window.google.maps.Polyline({
+                path: route.coordinates.map(function (c) { return { lat: c[0], lng: c[1] }; }),
+                strokeColor: getRouteLineColor(idx),
+                strokeWeight: isSelected ? 7 : 4,
+                strokeOpacity: isSelected ? 0.96 : 0.45,
+                zIndex: isSelected ? 2 : 1,
+                map: state.googleMap
+            }));
+        });
+    }
+
+    const ROUTE_PALETTE = ["#38bdf8", "#f4ca70", "#34d399", "#a78bfa"];
+
+    function getRouteChoiceIndexes() {
+        if (!state.routes.length) return null;
+        let fastestIndex = 0;
+        let shortestIndex = 0;
+        state.routes.forEach(function (route, idx) {
+            if (getRouteDurationSec(route) < getRouteDurationSec(state.routes[fastestIndex])) fastestIndex = idx;
+            const curDist = Number.isFinite(route.distanceMeters) && route.distanceMeters > 0 ? route.distanceMeters : Infinity;
+            const bestDist = Number.isFinite(state.routes[shortestIndex].distanceMeters) && state.routes[shortestIndex].distanceMeters > 0
+                ? state.routes[shortestIndex].distanceMeters
+                : Infinity;
+            if (curDist < bestDist || (curDist === bestDist && getRouteDurationSec(route) < getRouteDurationSec(state.routes[shortestIndex]))) {
+                shortestIndex = idx;
+            }
+        });
+        return { fastestIndex: fastestIndex, shortestIndex: shortestIndex };
+    }
+
+    function getRouteDurationSec(route) {
+        if (route && Number.isFinite(route.trafficDurationSec)) {
+            return route.trafficDurationSec;
+        }
+        return route && Number.isFinite(route.normalDurationSec) ? route.normalDurationSec : Infinity;
+    }
+
+    function formatShortApproxDuration(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return "--";
+        return TRAFFIC.formatDurationMinutes(seconds);
+    }
+
+    function getRouteLineColor(routeIndex) {
+        return ROUTE_PALETTE[routeIndex % ROUTE_PALETTE.length] || "#38bdf8";
+    }
+
+    function renderRoutesOnMap() {
+        const features = [];
+        state.routes.forEach(function (route, idx) {
+            if (!route.coordinates || route.coordinates.length < 2) return;
+            const isSelected = idx === state.selectedRouteIdx;
+            const color = getRouteLineColor(idx);
+            features.push({
+                type: "Feature",
+                geometry: {
+                    type: "LineString",
+                    coordinates: route.coordinates.map(function (c) { return [c[1], c[0]]; })
+                },
+                properties: {
+                    routeKind: isSelected ? "main" : "alt",
+                    routeIndex: idx,
+                    color: color
+                }
+            });
+        });
+        state.geoData.routes = { type: "FeatureCollection", features: features };
+        if (state.map && state.map.getSource("festigo-routes")) {
+            state.map.getSource("festigo-routes").setData(state.geoData.routes);
+        }
+        renderGoogleOverlays();
+    }
+
+    function fitRouteOnMap() {
+        const dest = getActiveDestination();
+        if (!dest) return;
+        const activeRoute = state.routes[state.selectedRouteIdx];
+        if (state.map) {
+            const bounds = new maplibregl.LngLatBounds();
+            if (activeRoute && activeRoute.coordinates && activeRoute.coordinates.length > 1) {
+                activeRoute.coordinates.forEach(function (c) { bounds.extend([c[1], c[0]]); });
+            } else {
+                bounds.extend([state.origin.lng, state.origin.lat]);
+                bounds.extend([dest.lng, dest.lat]);
+            }
+            state.map.fitBounds(bounds, {
+                padding: { top: 160, bottom: 200, left: 32, right: 32 },
+                maxZoom: 16,
+                duration: 500
+            });
+        }
+        if (state.mapEngine === "google" && state.googleMap) {
+            const bounds = new window.google.maps.LatLngBounds();
+            bounds.extend({ lat: state.origin.lat, lng: state.origin.lng });
+            bounds.extend({ lat: dest.lat, lng: dest.lng });
+            state.googleMap.fitBounds(bounds);
+        }
+    }
+    window.fitRouteOnMap = fitRouteOnMap;
+
+    window.recenterMap = function () {
+        const target = state.navActive
+            ? [state.origin.lat, state.origin.lng]
+            : (getActiveDestination() ? [getActiveDestination().lat, getActiveDestination().lng] : [state.origin.lat, state.origin.lng]);
+        if (state.map) state.map.flyTo({ center: [target[1], target[0]], zoom: state.navActive ? 16 : 14, duration: 450 });
+        if (state.googleMap) {
+            state.googleMap.setCenter({ lat: target[0], lng: target[1] });
+            state.googleMap.setZoom(state.navActive ? 16 : 14);
+        }
+    };
+
+    function updateTravelSummaryUI() {
+        const dest = getActiveDestination();
+        if (!dest) return;
+        document.getElementById("destName").textContent = dest.name;
+        document.getElementById("destLoc").textContent = "📍 " + (dest.loc || dest.address || "Tripura, India");
+        document.getElementById("topDestLabel").textContent = dest.name;
+        document.getElementById("routeOriginLabel").textContent = "From: " + state.origin.label;
+
+        const route = state.routes[state.selectedRouteIdx];
+        const durationSec = route ? getRouteDurationSec(route) : Infinity;
+        document.getElementById("metricDistance").textContent = route ? TRAFFIC.formatDistance(route.distanceMeters) : "--";
+        document.getElementById("metricJourneyTime").textContent = route
+            ? formatShortApproxDuration(durationSec)
+            : "--";
+        document.getElementById("metricArrival").textContent = route
+            ? ("~" + TRAFFIC.formatEta(durationSec) + "+")
+            : "--";
+
+        const activeBtn = document.getElementById("activeRouteSummaryBtn");
+        if (activeBtn) {
+            if (route) {
+                const choices = getRouteChoiceIndexes();
+                const isShortest = choices && choices.shortestIndex === state.selectedRouteIdx;
+                activeBtn.textContent = "Route " + (state.selectedRouteIdx + 1) +
+                    (isShortest ? " • Shortest Route" : "") +
+                    " (" + state.routes.length + ")";
+            } else {
+                activeBtn.textContent = "Route Options";
+            }
+        }
+    }
+
+    window.openRoutesTab = function () {
+        const routesTabBtn = document.querySelector(".sheet-tab[data-pane='routesPane']");
+        window.switchSheetTab("routesPane", routesTabBtn, true);
+        if (state.sheetSnap === "peek") setSheetSnap("half");
+    };
+
+    function renderRouteChoices() {
+        const container = document.getElementById("routeChoiceCards");
+        if (!state.routes.length) {
+            container.innerHTML = "";
+            const emptyStatus = document.createElement("div");
+            emptyStatus.id = "routeChoiceStatus";
+            emptyStatus.className = "route-choice-status";
+            emptyStatus.textContent = state.locationReady
+                ? "No road route is available for this destination and starting point."
+                : "Detecting your location and calculating route options...";
+            container.appendChild(emptyStatus);
+            return;
+        }
+
+        const choices = getRouteChoiceIndexes();
+        const cards = state.routes.map(function (route, idx) {
+            const color = getRouteLineColor(idx);
+            const durationSec = getRouteDurationSec(route);
+            const approxShort = formatShortApproxDuration(durationSec);
+            const distance = TRAFFIC.formatDistance(route.distanceMeters);
+            const isSelected = idx === state.selectedRouteIdx;
+            const isShortest = choices && idx === choices.shortestIndex;
+            const isFastest = choices && idx === choices.fastestIndex;
+            let badgeHtml = "";
+            if (isShortest) {
+                badgeHtml = "<span class='route-choice-badge shortest-tag'>Shortest</span>";
+            } else if (isFastest) {
+                badgeHtml = "<span class='route-choice-badge fastest-tag'>Fastest</span>";
+            }
+            return (
+                "<button type='button' class='route-choice-card" + (isSelected ? " selected" : "") + (state.routes.length === 1 ? " unavailable" : "") +
+                    "' data-route-index='" + idx + "' style='border-left-color:" + color + ";' onclick='window.selectRoute(" + idx + ")' aria-label='Select Route " + (idx + 1) + (isShortest ? " (Shortest Route)" : "") + "'>" +
+                    "<div class='route-choice-head'>" +
+                        "<span class='route-choice-title'><span class='route-color-dot' style='background:" + color + ";'></span>Route " + (idx + 1) + "</span>" +
+                        badgeHtml +
+                    "</div>" +
+                    "<strong>" + escapeHtml(approxShort) + "</strong>" +
+                    "<span class='route-choice-meta'>" + escapeHtml(distance) + " · " + escapeHtml(TRAFFIC.formatEstimatedEta(durationSec)) + "</span>" +
+                "</button>"
+            );
+        }).join("");
+        container.innerHTML = cards;
+    }
+
+    function renderRoutesList() {
+        const container = document.getElementById("routesList");
+        const countBadge = document.getElementById("routesCountBadge");
+        const choices = getRouteChoiceIndexes();
+
+        if (!state.routes.length) {
+            countBadge.textContent = "0 Routes";
+            container.innerHTML = "<p class='muted-note'>No road route available for this origin and destination.</p>";
+            return;
+        }
+
+        const shortestIdx = choices ? choices.shortestIndex : 0;
+        const shortestRoute = state.routes[shortestIdx];
+        const shortestApprox = TRAFFIC.formatApproxDuration(getRouteDurationSec(shortestRoute));
+        countBadge.textContent = state.routes.length + (state.routes.length === 1 ? " Route" : " Routes") +
+            " · Shortest: Route " + (shortestIdx + 1);
+
+        const shortestBanner =
+            "<button type='button' id='shortestRouteSummaryCard' class='shortest-summary-card' onclick='window.selectRoute(" + shortestIdx + ")'>" +
+                "<div>" +
+                    "<strong>🏆 Shortest Route: Route " + (shortestIdx + 1) + "</strong>" +
+                    "<span>" + TRAFFIC.formatDistance(shortestRoute.distanceMeters) + " · " + escapeHtml(shortestApprox) +
+                        (shortestRoute.summary ? " · via " + escapeHtml(shortestRoute.summary) : "") + "</span>" +
+                "</div>" +
+                "<span class='route-tag shortest'>" + (state.selectedRouteIdx === shortestIdx ? "Selected" : "Select") + "</span>" +
+            "</button>";
+
+        const routeCards = state.routes.map(function (route, idx) {
+            const color = getRouteLineColor(idx);
+            const isShortest = idx === shortestIdx;
+            const isFastest = choices && idx === choices.fastestIndex;
+            const isSelected = idx === state.selectedRouteIdx;
+            const duration = getRouteDurationSec(route);
+            const approxDurationText = TRAFFIC.formatApproxDuration(duration);
+
+            const badges = [];
+            if (isShortest) badges.push("<span class='route-tag shortest'>Shortest Route</span>");
+            if (isFastest && !isShortest) badges.push("<span class='route-tag fastest'>Fastest</span>");
+            if (!isShortest && !isFastest) badges.push("<span class='route-tag'>Alternative</span>");
+            if (isSelected) badges.push("<span class='route-tag'>Selected</span>");
+
+            return (
+                "<div class='route-option" + (isSelected ? " selected" : "") + "' data-route-index='" + idx + "' style='border-left-color:" + color + ";' onclick='window.selectRoute(" + idx + ")'>" +
+                    "<div class='route-opt-top'>" +
+                        "<div class='route-opt-title'>" +
+                            "<span class='route-color-dot' style='background:" + color + ";'></span>" +
+                            "<strong>Route " + (idx + 1) + "</strong>" +
+                        "</div>" +
+                        "<div class='route-tag-group'>" + badges.join("") + "</div>" +
+                    "</div>" +
+                    (route.summary ? "<div class='route-via'>via " + escapeHtml(route.summary) + "</div>" : "") +
+                    "<div class='route-opt-meta'>" +
+                        "<span>📏 " + TRAFFIC.formatDistance(route.distanceMeters) + "</span>" +
+                        "<span>⏱️ " + escapeHtml(approxDurationText) + "</span>" +
+                        "<span>🕒 " + escapeHtml(TRAFFIC.formatEstimatedEta(duration)) + "</span>" +
+                    "</div>" +
+                "</div>"
+            );
+        }).join("");
+
+        const note = state.routes.length < 3
+            ? "<p class='muted-note' style='margin-top:8px;'>Showing " + state.routes.length + " verified connecting road route" + (state.routes.length === 1 ? "" : "s") + " returned between this origin and destination.</p>"
+            : "";
+        const disclaimer = "<p class='route-time-disclaimer'>" + escapeHtml(TRAFFIC.ROUTE_TIME_DISCLAIMER || "Travel times indicate minimum estimates (+) and may increase depending on traffic, signals, and road conditions.") + "</p>";
+
+        container.innerHTML = shortestBanner + routeCards + note + disclaimer;
+    }
+
+    function selectRoute(idx) {
+        if (idx < 0 || idx >= state.routes.length) return;
+        state.selectedRouteIdx = idx;
+        state.currentStepIdx = 0;
+        updateTravelSummaryUI();
+        renderRouteChoices();
+        renderRoutesList();
+        renderDirectionsList();
+        renderRoutesOnMap();
+        fitRouteOnMap();
+        updateActiveNavigationBanner();
+    }
+    window.selectRoute = selectRoute;
+
+    function getManeuverIcon(maneuver) {
+        const m = String(maneuver || "").toUpperCase();
+        if (m.includes("LEFT")) return "⬅️";
+        if (m.includes("RIGHT")) return "➡️";
+        if (m.includes("UTURN")) return "↩️";
+        if (m.includes("ROUNDABOUT") || m.includes("ROTARY")) return "🔄";
+        if (m.includes("ARRIVE")) return "🎯";
+        return "⬆️";
+    }
+
+    function renderDirectionsList() {
+        const container = document.getElementById("directionsList");
+        const badge = document.getElementById("stepsCountBadge");
+        const route = state.routes[state.selectedRouteIdx];
+        const steps = (route && route.steps) || [];
+        badge.textContent = steps.length + " Steps";
+        if (!steps.length) {
+            container.innerHTML = "<p class='muted-note'>Turn-by-turn directions are unavailable for this route.</p>";
+            return;
+        }
+        container.innerHTML = steps.map(function (st, idx) {
+            return (
+                "<div class='step-row " + (state.navActive && idx === state.currentStepIdx ? "active-step" : "") + "'>" +
+                    "<div class='step-num'>" + (idx + 1) + "</div>" +
+                    "<div style='flex:1;min-width:0;'>" +
+                        "<div style='color:#fff;font-weight:600;'>" + getManeuverIcon(st.maneuver) + " " + escapeHtml(st.instruction) + "</div>" +
+                        "<div style='color:#8e867c;font-size:10px;margin-top:2px;'>" + TRAFFIC.formatDistance(st.distanceMeters) + "</div>" +
+                    "</div>" +
+                "</div>"
+            );
+        }).join("");
+    }
+
+    function updateActiveNavigationBanner() {
+        if (!state.navActive) return;
+        const route = state.routes[state.selectedRouteIdx];
+        const steps = (route && route.steps) || [];
+        const step = steps[state.currentStepIdx] || steps[0];
+        if (step) {
+            document.getElementById("navManeuverIcon").textContent = getManeuverIcon(step.maneuver);
+            document.getElementById("navStepDistance").textContent =
+                "In " + TRAFFIC.formatDistance(step.distanceMeters) + " • Step " + (state.currentStepIdx + 1) + "/" + steps.length;
+            document.getElementById("navStepInstruction").textContent = step.instruction;
+        }
+        const etaSec = route ? getRouteDurationSec(route) : Infinity;
+        const etaText = Number.isFinite(etaSec)
+            ? TRAFFIC.formatEstimatedEta(etaSec) + " (" + TRAFFIC.formatDurationMinutes(etaSec) + ")"
+            : "--";
+        document.getElementById("navEtaText").textContent = etaText;
+    }
+
+    window.startNavigation = function () {
+        if (!state.routes.length) {
+            alert("Route is not ready yet. Please select a Puja Pandal first.");
+            return;
+        }
+        state.navActive = true;
+        state.currentStepIdx = 0;
+        document.getElementById("activeNavBanner").classList.add("active");
+        document.getElementById("startNavBtn").textContent = "🧭 Navigation Active";
+        setSheetSnap("peek");
+        updateActiveNavigationBanner();
+        renderDirectionsList();
+        window.recenterMap();
+
+        if ("geolocation" in navigator && state.watchId === null) {
+            state.watchId = navigator.geolocation.watchPosition(
+                function (pos) {
+                    state.gpsPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    if (document.getElementById("originSelect").value === "gps") {
+                        state.origin = {
+                            lat: pos.coords.latitude,
+                            lng: pos.coords.longitude,
+                            isGps: true,
+                            label: "GPS (" + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4) + ")"
+                        };
+                        renderUserAndDestMarkers();
+                        advanceNavigationStep();
+                        updateActiveNavigationBanner();
+                        if (isOffRoute(state.origin)) {
+                            const now = Date.now();
+                            if (!state.rerouting && now - state.lastRerouteAt > 30000) {
+                                state.rerouting = true;
+                                state.lastRerouteAt = now;
+                                loadRoutesOnly().finally(function () {
+                                    state.rerouting = false;
+                                });
+                            }
+                        }
+                    }
+                },
+                function (err) {
+                    if (err && err.code === 1) {
+                        showApiError("Location permission was denied. Live navigation cannot update your position.");
+                    }
+                },
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+            );
+        }
+    };
+
+    window.stopNavigation = function () {
+        state.navActive = false;
+        document.getElementById("activeNavBanner").classList.remove("active");
+        document.getElementById("startNavBtn").textContent = "🧭 Start Navigation";
+        if (state.watchId !== null && "geolocation" in navigator) {
+            navigator.geolocation.clearWatch(state.watchId);
+            state.watchId = null;
+        }
+        renderDirectionsList();
+    };
+
+    function advanceNavigationStep() {
+        const route = state.routes[state.selectedRouteIdx];
+        const steps = (route && route.steps) || [];
+        if (state.currentStepIdx >= steps.length - 1) return;
+        const nextStep = steps[state.currentStepIdx + 1];
+        if (nextStep && nextStep.startLocation) {
+            const dist = TRAFFIC.haversineMeters(
+                state.origin.lat, state.origin.lng,
+                nextStep.startLocation.lat, nextStep.startLocation.lng
+            );
+            if (dist < 45) {
+                state.currentStepIdx += 1;
+                renderDirectionsList();
+            }
+        }
+    }
+
+    function isOffRoute(point) {
+        const route = state.routes[state.selectedRouteIdx];
+        const coords = route && route.coordinates;
+        if (!coords || coords.length < 2) return false;
+
+        const cosLat = Math.cos(point.lat * Math.PI / 180);
+        let minDistance = Infinity;
+        for (let i = 1; i < coords.length; i++) {
+            const prev = coords[i - 1];
+            const next = coords[i];
+            const ax = (prev[1] - point.lng) * 111320 * cosLat;
+            const ay = (prev[0] - point.lat) * 110540;
+            const bx = (next[1] - point.lng) * 111320 * cosLat;
+            const by = (next[0] - point.lat) * 110540;
+            const dx = bx - ax;
+            const dy = by - ay;
+            const lengthSquared = dx * dx + dy * dy;
+            const projection = lengthSquared ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSquared)) : 0;
+            minDistance = Math.min(minDistance, Math.hypot(ax + projection * dx, ay + projection * dy));
+        }
+        return minDistance > 75;
+    }
+
+    function renderAlerts() {
+        const container = document.getElementById("alertsList");
+        const items = [];
+        const alertFeatures = [];
+
+        const combined = state.incidentsEnabled ? [].concat(state.verifiedAlerts || [], state.incidents || []) : [];
+        combined.forEach(function (inc) {
+            items.push(
+                "<div class='alert-item " + (inc.severity === "severe" || inc.type === "road_closure" ? "warning" : "moderate") + "'>" +
+                    "<strong>🚧 " + escapeHtml(inc.title || "Road Advisory") + "</strong><br>" +
+                    escapeHtml(inc.message || "") +
+                    "<div style='font-size:9px;opacity:0.8;margin-top:3px;'>Verified: " + escapeHtml(inc.source || "Official Feed") + "</div>" +
+                "</div>"
+            );
+            if (typeof inc.lat === "number" && typeof inc.lng === "number") {
+                alertFeatures.push({
+                    type: "Feature",
+                    geometry: { type: "Point", coordinates: [inc.lng, inc.lat] },
+                    properties: { title: inc.title || "Road Advisory", message: inc.message || "" }
+                });
+            }
+        });
+
+        state.geoData.alerts = { type: "FeatureCollection", features: alertFeatures };
+        if (state.map && state.map.getSource("festigo-alerts")) {
+            state.map.getSource("festigo-alerts").setData(state.geoData.alerts);
+        }
+
+        if (!items.length) {
+            if (!state.incidentsEnabled) {
+                container.innerHTML = "<p class='muted-note'>Incident alerts are hidden. Tap 🚧 on the map to show incidents.</p>";
+                return;
+            }
+            container.innerHTML = "<p class='muted-note'>No verified road advisories were returned for this area.</p>";
+            return;
+        }
+        container.innerHTML = items.join("");
+    }
+
+    const FACILITY_ICONS = { parking: "🅿️", toilets: "🚻", hospital: "🏥", food: "🍽️", petrol: "⛽" };
+
+    function renderFacilities() {
+        const container = document.getElementById("facilitiesList");
+        const badge = document.getElementById("nearbyCountBadge");
+        const filtered = state.facilityCategory === "all"
+            ? state.facilities
+            : state.facilities.filter(function (f) { return f.category === state.facilityCategory; });
+        badge.textContent = filtered.length + " Found";
+
+        if (!filtered.length) {
+            state.geoData.facilities = { type: "FeatureCollection", features: [] };
+            if (state.map && state.map.getSource("festigo-facilities")) {
+                state.map.getSource("festigo-facilities").setData(state.geoData.facilities);
+            }
+            container.innerHTML = "<p class='muted-note'>No mapped facilities found in this category within 2.5 KM.</p>";
+            return;
+        }
+
+        const facilityFeatures = filtered.slice(0, 25).map(function (f) {
+            return {
+                type: "Feature",
+                geometry: { type: "Point", coordinates: [f.lng, f.lat] },
+                properties: {
+                    id: f.id,
+                    icon: FACILITY_ICONS[f.category] || "📍",
+                    name: f.name,
+                    distanceText: TRAFFIC.formatDistance(f.distanceMeters),
+                    fillColor: f.category === "hospital" ? "#ef4444" : f.category === "parking" ? "#38bdf8" : "#f4ca70"
+                }
+            };
+        });
+        state.geoData.facilities = { type: "FeatureCollection", features: facilityFeatures };
+        if (state.map && state.map.getSource("festigo-facilities")) {
+            state.map.getSource("festigo-facilities").setData(state.geoData.facilities);
+        }
+
+        container.innerHTML = filtered.slice(0, 25).map(function (f) {
+            return (
+                "<div class='facility-item'>" +
+                    "<div class='facility-info'>" +
+                        "<strong>" + (FACILITY_ICONS[f.category] || "📍") + " " + escapeHtml(f.name) + "</strong>" +
+                        "<small>" + TRAFFIC.formatDistance(f.distanceMeters) + " • " + escapeHtml(f.address) + "</small>" +
+                    "</div>" +
+                    "<button class='mini-nav-btn' onclick='window.navigateToFacility(\"" + escapeHtml(f.id) + "\")'>Route</button>" +
+                "</div>"
+            );
+        }).join("");
+    }
+
+    window.filterFacilities = function (category, btn) {
+        state.facilityCategory = category;
+        document.querySelectorAll("#facilityChips .filter-chip").forEach(function (el) { el.classList.remove("active"); });
+        if (btn) btn.classList.add("active");
+        renderFacilities();
+    };
+
+    window.navigateToFacility = function (facilityId) {
+        const f = state.facilities.find(function (item) { return item.id === facilityId; });
+        if (!f) return;
+        state.customDestination = { id: f.id, name: (FACILITY_ICONS[f.category] || "") + " " + f.name, loc: f.address, lat: f.lat, lng: f.lng };
+        setSheetSnap("peek");
+        loadRoutesOnly();
+    };
+
+    async function loadRoutesOnly(options) {
+        const opts = options || {};
+        const dest = getActiveDestination();
+        if (!dest) return;
+        state.routes = [];
+        state.selectedRouteIdx = 0;
+        renderPandalMarkers();
+        renderUserAndDestMarkers();
+        document.getElementById("routesList").innerHTML = "<p class='muted-note'>Calculating routes...</p>";
+        renderRouteChoices();
+        updateTravelSummaryUI();
+        renderRoutesOnMap();
+
+        setLoading(true, "⏳ Calculating routes...");
+        const travelModeEl = document.getElementById("mapTravelMode");
+        let routeRes;
+        try {
+            routeRes = await TRAFFIC.fetchRoutes(
+                { lat: state.origin.lat, lng: state.origin.lng },
+                { lat: dest.lat, lng: dest.lng },
+                {
+                    travelMode: travelModeEl ? travelModeEl.value : "DRIVE"
+                }
+            );
+        } catch (err) {
+            setLoading(false);
+            state.routes = [];
+            state.selectedRouteIdx = 0;
+            renderRoutesOnMap();
+            updateTravelSummaryUI();
+            renderRouteChoices();
+            renderRoutesList();
+            renderDirectionsList();
+            showApiError(err && err.message ? err.message : "Unable to calculate a road route.");
+            return;
+        }
+        setLoading(false);
+
+        state.routes = routeRes.routes || [];
+        if (state.routes.length) {
+            const choices = getRouteChoiceIndexes();
+            state.selectedRouteIdx = choices ? choices.shortestIndex : 0;
+        } else {
+            state.selectedRouteIdx = 0;
+            showApiError(routeRes.error || "No road route was returned for this destination.");
+        }
+
+        updateTravelSummaryUI();
+        renderRouteChoices();
+        renderRoutesList();
+        renderDirectionsList();
+        renderRoutesOnMap();
+        if (!opts.skipFitBounds) {
+            fitRouteOnMap();
+        }
+        updateActiveNavigationBanner();
+        document.getElementById("lastUpdatedText").textContent =
+            "Updated " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    }
+    window.loadRoutesOnly = loadRoutesOnly;
+
+    async function loadDestinationData() {
+        const dest = getActiveDestination();
+        if (!dest) return;
+        await loadRoutesOnly();
+
+        const [incRes, nearbyRes] = await Promise.all([
+            TRAFFIC.fetchIncidents({
+                minLat: Math.min(state.origin.lat, dest.lat) - 0.15,
+                minLng: Math.min(state.origin.lng, dest.lng) - 0.15,
+                maxLat: Math.max(state.origin.lat, dest.lat) + 0.15,
+                maxLng: Math.max(state.origin.lng, dest.lng) + 0.15
+            }),
+            TRAFFIC.fetchNearbyFacilities(dest.lat, dest.lng, "all", 2500)
+        ]);
+
+        state.incidents = incRes.incidents || [];
+        state.verifiedAlerts = incRes.verifiedAlerts || [];
+        state.facilities = nearbyRes.facilities || [];
+        if (state.config && state.config.liveTrafficAvailable && incRes.errorCode) {
+            showApiError(incRes.errorMessage || "Unable to load live road advisories.");
+        }
+
+        renderPandalMarkers();
+        renderAlerts();
+        renderFacilities();
+    }
+
+    async function refreshRouteData() {
+        setLoading(true, "⏳ Refreshing road routes...");
+        window.dismissApiError();
+        try {
+            await loadDestinationData();
+        } catch (err) {
+            showApiError(err && err.message ? err.message : "Unable to refresh route information.");
+        } finally {
+            setLoading(false);
+        }
+    }
+    window.refreshRouteData = refreshRouteData;
+
+    function getLocationErrorMessage(err) {
+        if (!("geolocation" in navigator)) {
+            return "GPS geolocation is not supported. Select a starting region manually.";
+        }
+        if (err && err.code === 1) {
+            return "Location permission was denied. Allow location access or select a starting region manually.";
+        }
+        if (err && err.code === 2) {
+            return "Your current location is unavailable. Check GPS or select a starting region manually.";
+        }
+        if (err && err.code === 3) {
+            return "GPS location timed out. Try again or select a starting region manually.";
+        }
+        return "Unable to detect your current location. Select a starting region manually.";
+    }
+
+    function detectUserLocation(triggerReload) {
+        const isExplicitAction = Boolean(triggerReload);
+        if (!("geolocation" in navigator)) {
+            state.gpsPosition = null;
+            if (!isExplicitAction) fallbackToRegionCenter(false);
+            showApiError(getLocationErrorMessage());
+            renderUserAndDestMarkers();
+            return Promise.resolve(false);
+        }
+
+        if (isExplicitAction) {
+            try { localStorage.removeItem("festigoManualOrigin"); } catch (e) {}
+            setLoading(true, "📡 Detecting your current GPS location...");
+        }
+
+        return new Promise(function (resolve) {
+            try {
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        const accuracy = Math.round(pos.coords.accuracy || 0);
+                        state.gpsPosition = { lat: lat, lng: lng, accuracy: accuracy };
+                        state.origin = {
+                            lat: lat,
+                            lng: lng,
+                            isGps: true,
+                            label: "My Current Location (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")"
+                        };
+                        document.getElementById("originSelect").value = "gps";
+                        window.dismissApiError();
+                        if (isExplicitAction) setLoading(false);
+
+                        renderUserAndDestMarkers();
+                        if (state.map) {
+                            state.map.flyTo({ center: [lng, lat], zoom: 15, duration: 550 });
+                        }
+                        if (state.mapEngine === "google" && state.googleMap) {
+                            state.googleMap.setCenter({ lat: lat, lng: lng });
+                            state.googleMap.setZoom(15);
+                        }
+
+                        if (isExplicitAction) {
+                            loadRoutesOnly({ skipFitBounds: true }).then(function () { resolve(true); });
+                        } else {
+                            resolve(true);
+                        }
+                    },
+                    function (err) {
+                        state.gpsPosition = null;
+                        if (isExplicitAction) {
+                            setLoading(false);
+                            showApiError(getLocationErrorMessage(err));
+                        } else {
+                            fallbackToRegionCenter(false);
+                            showApiError(getLocationErrorMessage(err));
+                        }
+                        renderUserAndDestMarkers();
+                        resolve(false);
+                    },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: isExplicitAction ? 0 : 5000 }
+                );
+            } catch (err) {
+                state.gpsPosition = null;
+                if (isExplicitAction) setLoading(false);
+                else fallbackToRegionCenter(false);
+                showApiError(getLocationErrorMessage(err));
+                renderUserAndDestMarkers();
+                resolve(false);
+            }
+        });
+    }
+    window.detectUserLocation = detectUserLocation;
+
+    function fallbackToRegionCenter(triggerReload) {
+        const regionKey = (state.selectedPandal && state.selectedPandal.region) || "agartala";
+        const reg = DATA.TRIPURA_REGIONS[regionKey] || DATA.TRIPURA_REGIONS.agartala;
+        state.origin = { lat: reg.lat, lng: reg.lng, isGps: false, label: reg.label + " Center" };
+        state.gpsPosition = null;
+        if (document.getElementById("originSelect").querySelector("option[value='" + regionKey + "']")) {
+            document.getElementById("originSelect").value = regionKey;
+        }
+        if (triggerReload) loadRoutesOnly();
+    }
+
+    window.onOriginChange = function () {
+        const val = document.getElementById("originSelect").value;
+        if (val === "custom") return;
+        if (val === "gps") {
+            detectUserLocation(true);
+            return;
+        }
+        const reg = DATA.TRIPURA_REGIONS[val];
+        if (reg) {
+            state.origin = { lat: reg.lat, lng: reg.lng, isGps: false, label: reg.label + " Center" };
+            loadRoutesOnly();
+        }
+    };
+
+    window.onTravelModeChange = function () {
+        loadRoutesOnly();
+    };
+
+    window.openExternalMaps = function () {
+        const dest = getActiveDestination();
+        if (!dest) return;
+        window.open("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest.lat + "," + dest.lng), "_blank", "noopener,noreferrer");
+    };
+
+    window.openApiModal = function () {
+        document.getElementById("apiUrlInput").value = TRAFFIC.getApiBase();
+        document.getElementById("apiModal").classList.add("open");
+    };
+
+    window.closeApiModal = function () {
+        document.getElementById("apiModal").classList.remove("open");
+    };
+
+    window.saveApiSettings = function () {
+        TRAFFIC.setApiBase(document.getElementById("apiUrlInput").value);
+        window.closeApiModal();
+        refreshRouteData();
+    };
+
+    function handleQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const pandalParam = params.get("pandal");
+        const roadmapParam = params.get("roadmap");
+
+        if (roadmapParam) {
+            const parts = roadmapParam.split(":");
+            const region = parts[0];
+            const type = parts[1] || "durga";
+            const stops = DATA.SMART_FEST_PANDALS.filter(function (p) { return p.region === region && p.type === type; });
+            if (stops.length) {
+                document.getElementById("roadmapBar").classList.add("active");
+                document.getElementById("roadmapBarTitle").textContent =
+                    (DATA.TRIPURA_REGIONS[region] ? DATA.TRIPURA_REGIONS[region].label : region) + " (" + stops.length + " Stops)";
+                document.getElementById("roadmapStopPills").innerHTML = stops.map(function (s, idx) {
+                    return "<button class='filter-chip' onclick=\"window.selectPandalFromMap('" + s.id + "')\">" + (idx + 1) + ". " + escapeHtml(s.name) + "</button>";
+                }).join("");
+                document.getElementById("regionFilter").value = region;
+                populatePandalDropdown();
+                selectPandalById(stops[0].id);
+                return;
+            }
+        }
+
+        if (pandalParam) {
+            const lower = pandalParam.trim().toLowerCase();
+            const match = DATA.SMART_FEST_PANDALS.find(function (p) {
+                return p.id.toLowerCase() === lower || p.name.toLowerCase() === lower || p.name.toLowerCase().includes(lower);
+            });
+            if (match) {
+                document.getElementById("regionFilter").value = match.region;
+                populatePandalDropdown();
+                selectPandalById(match.id);
+                return;
+            }
+        }
+
+        populatePandalDropdown();
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
+        if (window.location.protocol === "file:") {
+            showApiError("Do not load map tiles via file://. Start the local server ('npm start') and open http://localhost:3000/map.html.");
+        }
+        initMapLibreMap();
+        initSheetSwipe();
+        setSheetSnap("peek");
+        const configPromise = TRAFFIC.getConfig();
+        handleQueryParams();
+        setLoading(true, "⏳ Detecting your current location...");
+        await detectUserLocation(false);
+        state.locationReady = true;
+        state.config = await configPromise;
+        loadGoogleMapsJsIfAvailable();
+        await loadDestinationData();
+        setLoading(false);
+    });
+})();
+</script>
+</body>
+</html>

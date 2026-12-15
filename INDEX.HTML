@@ -1,0 +1,3644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080a14">
+<meta name="application-name" content="SMART FEST">
+<meta name="description" content="SMART FEST - Your smart guide to Puja hopping across Tripura.">
+<title>SMART FEST</title>
+
+<style>
+/* =========================================================
+   SMART FEST
+   Premium Single File Web Application
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root{
+    --bg:#070914;
+    --bg2:#0d1020;
+    --card:rgba(255,255,255,.065);
+    --card2:rgba(255,255,255,.095);
+    --line:rgba(255,255,255,.12);
+    --text:#f8f8ff;
+    --muted:#a9afc3;
+    --primary:#8b5cf6;
+    --primary2:#ec4899;
+    --gold:#f5c86a;
+    --cyan:#38bdf8;
+    --green:#34d399;
+    --danger:#fb7185;
+    --shadow:0 25px 80px rgba(0,0,0,.45);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 10% 5%,rgba(139,92,246,.18),transparent 28%),
+        radial-gradient(circle at 90% 10%,rgba(236,72,153,.14),transparent 25%),
+        radial-gradient(circle at 50% 90%,rgba(56,189,248,.10),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+}
+
+body:before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.16;
+    background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:linear-gradient(to bottom,black,transparent);
+}
+
+a{
+    color:inherit;
+    text-decoration:none;
+}
+
+button,
+input,
+select{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    height:76px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background:rgba(7,9,20,.72);
+    backdrop-filter:blur(22px);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.brand-logo{
+    width:44px;
+    height:44px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    font-size:22px;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 10px 35px rgba(139,92,246,.35);
+}
+
+.brand-text{
+    line-height:1;
+}
+
+.brand-text strong{
+    display:block;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:-.4px;
+}
+
+.brand-text span{
+    display:block;
+    margin-top:5px;
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+}
+
+.nav{
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.nav a{
+    color:#c5c9d8;
+    font-size:13px;
+    font-weight:600;
+    transition:.25s;
+}
+
+.nav a:hover{
+    color:white;
+}
+
+.nav-btn{
+    padding:10px 17px;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;
+    background:rgba(255,255,255,.05);
+}
+
+.mobile-menu{
+    display:none;
+    border:0;
+    color:white;
+    background:none;
+    font-size:24px;
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.hero{
+    position:relative;
+    min-height:650px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:100px 20px 90px;
+    overflow:hidden;
+}
+
+.hero-glow{
+    position:absolute;
+    width:min(520px, 100vw);
+    height:min(520px, 100vw);
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(139,92,246,.26),transparent 68%);
+    filter:blur(10px);
+    left:50%;
+    top:40%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+    max-width:1000px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 14px;
+    margin-bottom:25px;
+    border:1px solid rgba(255,255,255,.13);
+    border-radius:999px;
+    background:rgba(255,255,255,.055);
+    color:#d8d4ff;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    backdrop-filter:blur(12px);
+}
+
+.badge i{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 14px var(--green);
+}
+
+.hero h1{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(55px,9vw,110px);
+    line-height:.92;
+    letter-spacing:-5px;
+    margin-bottom:30px;
+    background:linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #dcd4ff 35%,
+        #f5b7d8 70%,
+        #ffffff 100%
+    );
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.hero h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,#a78bfa,#f472b6);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.hero p{
+    max-width:720px;
+    margin:auto;
+    color:#aeb3c7;
+    line-height:1.8;
+    font-size:16px;
+}
+
+.hero-actions{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:35px;
+    flex-wrap:wrap;
+}
+
+.primary-btn,
+.secondary-btn{
+    border:0;
+    border-radius:14px;
+    padding:15px 23px;
+    font-weight:800;
+    transition:.25s;
+}
+
+.primary-btn{
+    color:white;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 12px 35px rgba(139,92,246,.3);
+}
+
+.primary-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 18px 45px rgba(139,92,246,.42);
+}
+
+.secondary-btn{
+    color:white;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.06);
+}
+
+.secondary-btn:hover{
+    background:rgba(255,255,255,.11);
+    transform:translateY(-2px);
+}
+
+/* =========================================================
+   STATS
+   ========================================================= */
+
+.stats{
+    position:relative;
+    z-index:3;
+    width:min(1100px,90%);
+    margin:-35px auto 70px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--line);
+    border-radius:22px;
+    background:rgba(255,255,255,.055);
+    backdrop-filter:blur(25px);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+}
+
+.stat{
+    padding:25px;
+    text-align:center;
+    border-right:1px solid var(--line);
+}
+
+.stat:last-child{
+    border-right:0;
+}
+
+.stat strong{
+    display:block;
+    font-size:28px;
+    font-weight:800;
+}
+
+.stat span{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+/* =========================================================
+   COMMON SECTION
+   ========================================================= */
+
+.section{
+    width:min(1180px,90%);
+    margin:0 auto 100px;
+}
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.kicker{
+    color:#a78bfa;
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-bottom:10px;
+}
+
+.section-title{
+    font-family:'Playfair Display',serif;
+    font-size:42px;
+    letter-spacing:-1px;
+}
+
+.section-description{
+    max-width:550px;
+    color:var(--muted);
+    line-height:1.7;
+    font-size:14px;
+}
+
+/* =========================================================
+   SEARCH PANEL
+   ========================================================= */
+
+.search-panel{
+    border:1px solid var(--line);
+    border-radius:25px;
+    padding:24px;
+    background:
+        linear-gradient(135deg,rgba(139,92,246,.10),rgba(236,72,153,.05)),
+        rgba(255,255,255,.045);
+    box-shadow:var(--shadow);
+}
+
+.search-row{
+    display:grid;
+    grid-template-columns:1fr 190px 150px;
+    gap:12px;
+}
+
+.input-wrap{
+    position:relative;
+}
+
+.input-wrap span{
+    position:absolute;
+    left:17px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#8e94aa;
+    font-size:18px;
+}
+
+.search-input,
+.filter-select{
+    width:100%;
+    height:54px;
+    color:white;
+    border:1px solid rgba(255,255,255,.11);
+    border-radius:14px;
+    outline:none;
+    background:rgba(0,0,0,.22);
+}
+
+.search-input{
+    padding:0 18px 0 48px;
+}
+
+.filter-select{
+    padding:0 15px;
+}
+
+.search-input::placeholder{
+    color:#73798e;
+}
+
+.search-input:focus,
+.filter-select:focus{
+    border-color:rgba(167,139,250,.65);
+    box-shadow:0 0 0 4px rgba(139,92,246,.08);
+}
+
+.search-btn{
+    height:54px;
+    border:0;
+    border-radius:14px;
+    color:white;
+    font-weight:800;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+}
+
+.search-results{
+    display:none;
+    margin-top:18px;
+}
+
+.search-results.active{
+    display:block;
+}
+
+.result-info{
+    color:#999fb3;
+    font-size:12px;
+    margin-bottom:13px;
+}
+
+.result-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    padding:17px;
+    margin-bottom:9px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;
+    background:rgba(255,255,255,.035);
+}
+
+.result-item:hover{
+    background:rgba(255,255,255,.065);
+}
+
+.result-left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.result-icon{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:rgba(139,92,246,.13);
+}
+
+.result-name{
+    font-size:14px;
+    font-weight:800;
+}
+
+.result-meta{
+    color:#8f95aa;
+    font-size:11px;
+    margin-top:4px;
+}
+
+.map-btn{
+    border:1px solid rgba(56,189,248,.22);
+    border-radius:10px;
+    padding:9px 13px;
+    color:#7dd3fc;
+    background:rgba(56,189,248,.07);
+    font-size:11px;
+    font-weight:800;
+}
+
+/* =========================================================
+   FEATURE CARDS
+   ========================================================= */
+
+.feature-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.feature{
+    position:relative;
+    min-height:220px;
+    padding:28px;
+    border:1px solid var(--line);
+    border-radius:23px;
+    background:rgba(255,255,255,.045);
+    overflow:hidden;
+    transition:.3s;
+}
+
+.feature:before{
+    content:"";
+    position:absolute;
+    width:130px;
+    height:130px;
+    right:-50px;
+    top:-50px;
+    border-radius:50%;
+    background:rgba(139,92,246,.12);
+}
+
+.feature:hover{
+    transform:translateY(-5px);
+    border-color:rgba(167,139,250,.3);
+}
+
+.feature-icon{
+    width:50px;
+    height:50px;
+    display:grid;
+    place-items:center;
+    border-radius:15px;
+    background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(236,72,153,.12));
+    font-size:22px;
+    margin-bottom:23px;
+}
+
+.feature h3{
+    font-size:17px;
+    margin-bottom:10px;
+}
+
+.feature p{
+    color:#979db2;
+    line-height:1.7;
+    font-size:13px;
+}
+
+/* =========================================================
+   REGION FILTERS
+   ========================================================= */
+
+.region-tabs{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.region-tab{
+    padding:10px 15px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    color:#a9afc2;
+    background:rgba(255,255,255,.04);
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.region-tab.active,
+.region-tab:hover{
+    color:white;
+    border-color:rgba(167,139,250,.4);
+    background:rgba(139,92,246,.16);
+}
+
+/* =========================================================
+   PUJA CARDS
+   ========================================================= */
+
+.puja-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.puja-card{
+    position:relative;
+    padding:22px;
+    min-height:255px;
+    border:1px solid var(--line);
+    border-radius:22px;
+    background:
+        linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+    transition:.3s;
+    overflow:hidden;
+}
+
+.puja-card:after{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    right:-100px;
+    bottom:-100px;
+    border-radius:50%;
+    background:rgba(236,72,153,.09);
+}
+
+.puja-card:hover{
+    transform:translateY(-5px);
+    border-color:rgba(167,139,250,.35);
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+
+.puja-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:start;
+}
+
+.puja-number{
+    width:38px;
+    height:38px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    color:#d9ceff;
+    background:rgba(139,92,246,.14);
+    font-weight:800;
+}
+
+.type-badge{
+    padding:6px 9px;
+    border-radius:8px;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    background:rgba(245,200,106,.09);
+    color:#f5d889;
+}
+
+.puja-card h3{
+    margin:22px 0 7px;
+    font-size:16px;
+    line-height:1.35;
+}
+
+.puja-location{
+    color:#8f95aa;
+    font-size:11px;
+    line-height:1.6;
+}
+
+.puja-description{
+    color:#a8adbe;
+    font-size:12px;
+    line-height:1.6;
+    margin:15px 0;
+}
+
+.card-actions{
+    display:flex;
+    gap:8px;
+    margin-top:16px;
+}
+
+.card-actions button{
+    flex:1;
+    border-radius:10px;
+    padding:10px;
+    border:1px solid var(--line);
+    color:#d8dbe7;
+    background:rgba(255,255,255,.04);
+    font-size:10px;
+    font-weight:800;
+}
+
+.card-actions button:first-child{
+    border-color:rgba(56,189,248,.2);
+    color:#7dd3fc;
+}
+
+/* =========================================================
+   ROADMAP
+   ========================================================= */
+
+.roadmap-box{
+    position:relative;
+    padding:30px;
+    border:1px solid var(--line);
+    border-radius:28px;
+    background:
+        radial-gradient(circle at 90% 10%,rgba(236,72,153,.10),transparent 25%),
+        radial-gradient(circle at 5% 90%,rgba(139,92,246,.10),transparent 25%),
+        rgba(255,255,255,.045);
+    box-shadow:var(--shadow);
+}
+
+.roadmap-control{
+    display:grid;
+    grid-template-columns:1fr 200px 160px;
+    gap:10px;
+    margin-bottom:30px;
+}
+
+.roadmap-list{
+    position:relative;
+}
+
+.roadmap-list:before{
+    content:"";
+    position:absolute;
+    left:24px;
+    top:25px;
+    bottom:25px;
+    width:2px;
+    background:linear-gradient(to bottom,var(--primary),var(--primary2),transparent);
+}
+
+.road-step{
+    position:relative;
+    display:grid;
+    grid-template-columns:50px 1fr;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.step-number{
+    position:relative;
+    z-index:2;
+    width:50px;
+    height:50px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    color:white;
+    font-weight:800;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    box-shadow:0 8px 25px rgba(139,92,246,.3);
+}
+
+.step-card{
+    padding:20px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;
+    background:rgba(255,255,255,.04);
+}
+
+.step-head{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+}
+
+.step-title{
+    font-size:15px;
+    font-weight:800;
+}
+
+.distance{
+    color:#67e8f9;
+    font-size:10px;
+    font-weight:800;
+}
+
+.step-location{
+    margin-top:6px;
+    color:#9096aa;
+    font-size:11px;
+}
+
+.step-note{
+    margin-top:12px;
+    color:#aeb3c2;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.step-buttons{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+}
+
+.step-buttons button{
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    color:#cbd0df;
+    background:rgba(255,255,255,.04);
+    font-size:10px;
+    font-weight:800;
+}
+
+/* =========================================================
+   MAP / LOCATION
+   ========================================================= */
+
+.map-section{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.map-preview{
+    min-height:350px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:25px;
+    background:
+        radial-gradient(circle at 50% 45%,rgba(139,92,246,.18),transparent 30%),
+        linear-gradient(135deg,#10152a,#080b16);
+}
+
+.map-grid{
+    position:absolute;
+    inset:0;
+    opacity:.25;
+    background-image:
+        linear-gradient(45deg,rgba(255,255,255,.07) 1px,transparent 1px),
+        linear-gradient(-45deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:40px 40px;
+}
+
+.map-pin{
+    position:relative;
+    z-index:2;
+    width:70px;
+    height:70px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:rgba(139,92,246,.16);
+    border:1px solid rgba(167,139,250,.3);
+    box-shadow:0 0 70px rgba(139,92,246,.35);
+    font-size:28px;
+}
+
+.map-info{
+    padding:30px;
+    border:1px solid var(--line);
+    border-radius:25px;
+    background:rgba(255,255,255,.045);
+}
+
+.map-info h3{
+    font-family:'Playfair Display',serif;
+    font-size:31px;
+    margin-bottom:13px;
+}
+
+.map-info p{
+    color:#9ea4b8;
+    line-height:1.8;
+    font-size:13px;
+}
+
+.map-list{
+    margin-top:20px;
+    display:grid;
+    gap:8px;
+}
+
+.map-list div{
+    padding:12px;
+    border-radius:11px;
+    background:rgba(255,255,255,.04);
+    color:#c8ccda;
+    font-size:11px;
+}
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.72);
+    backdrop-filter:blur(12px);
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-card{
+    width:min(600px,100%);
+    max-height:90vh;
+    overflow:auto;
+    border:1px solid var(--line);
+    border-radius:25px;
+    background:#0d1020;
+    box-shadow:0 40px 100px rgba(0,0,0,.6);
+}
+
+.modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 24px;
+    border-bottom:1px solid var(--line);
+}
+
+.modal-head h3{
+    font-size:17px;
+}
+
+.close{
+    width:35px;
+    height:35px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:white;
+    background:rgba(255,255,255,.05);
+}
+
+.modal-body{
+    padding:24px;
+}
+
+.detail-row{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    padding:14px 0;
+    border-bottom:1px solid rgba(255,255,255,.07);
+}
+
+.detail-row:last-child{
+    border-bottom:0;
+}
+
+.detail-label{
+    color:#777e95;
+    font-size:11px;
+}
+
+.detail-value{
+    color:#e5e7ef;
+    font-size:12px;
+    text-align:right;
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+
+.toast{
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    z-index:3000;
+    max-width:350px;
+    padding:14px 17px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:#15192b;
+    box-shadow:0 15px 50px rgba(0,0,0,.4);
+    color:#e8eaf2;
+    font-size:12px;
+    transform:translateY(130px);
+    opacity:0;
+    transition:.3s;
+}
+
+.toast.show{
+    transform:translateY(0);
+    opacity:1;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.footer{
+    margin-top:120px;
+    padding:60px 5% 35px;
+    border-top:1px solid var(--line);
+    background:rgba(0,0,0,.2);
+}
+
+.footer-inner{
+    width:min(1180px,100%);
+    margin:auto;
+    display:grid;
+    grid-template-columns:1.5fr 1fr 1fr 1fr;
+    gap:40px;
+}
+
+.footer-brand p{
+    color:#858b9f;
+    font-size:12px;
+    line-height:1.8;
+    max-width:330px;
+    margin-top:15px;
+}
+
+.footer h4{
+    margin-bottom:15px;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.footer a,
+.footer li{
+    color:#858b9f;
+    font-size:11px;
+    margin-bottom:9px;
+}
+
+.footer ul{
+    list-style:none;
+}
+
+.footer-bottom{
+    width:min(1180px,100%);
+    margin:45px auto 0;
+    padding-top:20px;
+    border-top:1px solid rgba(255,255,255,.07);
+    display:flex;
+    justify-content:space-between;
+    color:#656b7e;
+    font-size:10px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media(max-width:900px){
+
+    .nav{
+        display:none;
+    }
+
+    .mobile-menu{
+        display:block;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .stat:nth-child(2){
+        border-right:0;
+    }
+
+    .stat:nth-child(-n+2){
+        border-bottom:1px solid var(--line);
+    }
+
+    .feature-grid,
+    .puja-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .search-row,
+    .roadmap-control{
+        grid-template-columns:1fr;
+    }
+
+    .map-section{
+        grid-template-columns:1fr;
+    }
+
+    .footer-inner{
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:600px){
+
+    .header{
+        padding:0 18px;
+    }
+
+    .brand-text strong{
+        font-size:14px;
+    }
+
+    .hero{
+        min-height:580px;
+        padding-top:80px;
+    }
+
+    .hero h1{
+        font-size:57px;
+        letter-spacing:-3px;
+    }
+
+    .hero p{
+        font-size:13px;
+    }
+
+    .stats{
+        width:92%;
+    }
+
+    .stat{
+        padding:20px 10px;
+    }
+
+    .stat strong{
+        font-size:23px;
+    }
+
+    .section{
+        width:92%;
+    }
+
+    .section-title{
+        font-size:32px;
+    }
+
+    .feature-grid,
+    .puja-grid{
+        grid-template-columns:1fr;
+    }
+
+    .roadmap-box{
+        padding:18px;
+    }
+
+    .roadmap-list:before{
+        left:20px;
+    }
+
+    .road-step{
+        grid-template-columns:40px 1fr;
+        gap:12px;
+    }
+
+    .step-number{
+        width:40px;
+        height:40px;
+        font-size:12px;
+    }
+
+    .footer-inner{
+        grid-template-columns:1fr;
+    }
+
+    .footer-bottom{
+        flex-direction:column;
+        gap:8px;
+    }
+}
+
+@media(max-width:767px){
+    #explore,
+    #regions{
+        width:100%;
+        padding:0 14px;
+        margin:0 auto 56px;
+    }
+
+    #explore .section-head,
+    #regions .section-head{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:10px;
+        margin-bottom:18px;
+    }
+
+    #explore .section-title,
+    #regions .section-title{
+        font-size:26px;
+        line-height:1.2;
+    }
+
+    #explore .section-description,
+    #regions .section-description{
+        max-width:100%;
+        font-size:13px;
+    }
+
+    #explore .search-panel{
+        padding:14px;
+        border-radius:16px;
+    }
+
+    #explore .search-row{
+        grid-template-columns:1fr;
+        gap:10px;
+    }
+
+    #explore .search-input,
+    #explore .filter-select,
+    #explore .search-btn{
+        width:100%;
+        height:44px;
+        font-size:14px;
+    }
+
+    #explore .result-item{
+        flex-direction:column;
+        align-items:stretch;
+        gap:12px;
+        padding:14px;
+    }
+
+    #explore .map-btn{
+        width:100%;
+        min-height:42px;
+        text-align:center;
+    }
+
+    #regions .region-tabs{
+        gap:6px;
+        margin-bottom:16px;
+    }
+
+    #regions .region-tab{
+        padding:8px 12px;
+        font-size:11px;
+    }
+
+    #regions .puja-grid{
+        grid-template-columns:1fr;
+        gap:14px;
+    }
+
+    #regions .puja-card{
+        min-height:auto;
+        padding:16px;
+    }
+
+    #regions .card-actions{
+        flex-direction:column;
+        gap:8px;
+    }
+
+    #regions .card-actions button{
+        width:100%;
+        min-height:42px;
+        font-size:12px;
+    }
+}
+
+@media(max-width:359px){
+    .schedule-timer-box{
+        min-width:0;
+        padding:8px 4px;
+    }
+    .schedule-timer-val{
+        font-size:20px;
+    }
+}
+
+/* =========================================================
+   PUJA SCHEDULE & LIVE COUNTDOWN
+   ========================================================= */
+
+.schedule-hero-card{
+    background:
+        radial-gradient(circle at 85% 15%,rgba(236,72,153,.15),transparent 40%),
+        radial-gradient(circle at 15% 85%,rgba(139,92,246,.18),transparent 45%),
+        linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+    border:1px solid rgba(245,200,106,.25);
+    border-radius:26px;
+    padding:30px;
+    box-shadow:var(--shadow);
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+}
+
+.schedule-hero-card:before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),var(--primary2),transparent);
+}
+
+.schedule-top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.live-countdown-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 14px;
+    border-radius:30px;
+    background:rgba(245,200,106,.12);
+    border:1px solid rgba(245,200,106,.3);
+    color:var(--gold);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+}
+
+.live-dot-glow{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#34d399;
+    box-shadow:0 0 10px #34d399;
+    animation:pulse-dot 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse-dot{
+    0%,100%{opacity:1;transform:scale(1);}
+    50%{opacity:.35;transform:scale(.8);}
+}
+
+.schedule-timer-display{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin:22px 0 25px;
+    max-width:540px;
+}
+
+.schedule-timer-box{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(245,200,106,.22);
+    border-radius:18px;
+    padding:14px 10px;
+    text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.schedule-timer-val{
+    display:block;
+    font-size:32px;
+    font-weight:800;
+    color:var(--gold);
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+}
+
+.schedule-timer-unit{
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    margin-top:6px;
+}
+
+.schedule-next-event{
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+}
+
+.schedule-next-info h4{
+    font-size:18px;
+    color:#fff;
+    margin-bottom:5px;
+}
+
+.schedule-next-info p{
+    font-size:13px;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.schedule-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.schedule-item-card{
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:20px;
+    transition:.3s;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.schedule-item-card:hover{
+    border-color:rgba(245,200,106,.4);
+    transform:translateY(-3px);
+    background:rgba(255,255,255,.05);
+}
+
+.schedule-item-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:12px;
+}
+
+.schedule-item-tag{
+    font-size:10px;
+    font-weight:700;
+    color:var(--gold);
+    background:rgba(245,200,106,.12);
+    border:1px solid rgba(245,200,106,.25);
+    padding:3px 9px;
+    border-radius:20px;
+}
+
+.schedule-item-card h4{
+    font-size:16px;
+    color:#fff;
+    margin-bottom:6px;
+}
+
+.schedule-item-card .ritual-desc{
+    font-size:13px;
+    color:var(--cyan);
+    margin-bottom:12px;
+}
+
+.schedule-item-meta{
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    margin-bottom:15px;
+}
+
+.schedule-action-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:20px;
+    flex-wrap:wrap;
+    gap:14px;
+}
+
+@media (max-width: 900px){
+    .schedule-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media (max-width: 600px){
+    .schedule-grid{
+        grid-template-columns:1fr;
+    }
+    .schedule-timer-display{
+        grid-template-columns:repeat(4,1fr);
+        gap:8px;
+    }
+    .schedule-timer-val{
+        font-size:22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+
+<header class="header">
+
+    <a href="#home" class="brand">
+        <div class="brand-logo" style="color:#e4ad4c;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;">卐</div>
+
+        <div class="brand-text">
+            <strong>SMART FEST</strong>
+            <span>Your Puja Companion</span>
+        </div>
+    </a>
+
+    <nav class="nav">
+        <a href="#explore">Explore</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#regions">Regions</a>
+        <a href="#features">Features</a>
+
+        <a href="#explore" class="nav-btn">
+            Explore Pujas
+        </a>
+    </nav>
+
+    <button class="mobile-menu" onclick="scrollToSection('explore')">
+        ☰
+    </button>
+
+</header>
+
+
+<!-- =========================================================
+     HERO
+     ========================================================= -->
+
+<section class="hero" id="home">
+
+    <div class="hero-glow"></div>
+
+    <div class="hero-content">
+
+        <div class="badge">
+            <i></i>
+            Tripura's Smart Puja Guide
+        </div>
+
+        <h1>
+            Explore<br>
+            <em>Tripura.</em>
+        </h1>
+
+        <p>
+            Discover iconic Durga Puja and Kali Puja destinations,
+            plan your pandal-hopping journey, explore nearby celebrations
+            and open every location directly in Google Maps.
+        </p>
+
+        <div class="hero-actions">
+
+            <button
+                class="primary-btn"
+                onclick="scrollToSection('explore')">
+                Explore Puja Locations →
+            </button>
+
+            <button
+                class="secondary-btn"
+                onclick="scrollToSection('roadmap')">
+                Build My Roadmap
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     STATS
+     ========================================================= -->
+
+<section class="stats">
+
+    <div class="stat">
+        <strong id="totalCount">30+</strong>
+        <span>Featured Pujas</span>
+    </div>
+
+    <div class="stat">
+        <strong>4</strong>
+        <span>Major Regions</span>
+    </div>
+
+    <div class="stat">
+        <strong>2</strong>
+        <span>Festival Types</span>
+    </div>
+
+    <div class="stat">
+        <strong>∞</strong>
+        <span>Routes</span>
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     PUJA SCHEDULE & LIVE COUNTDOWN
+     ========================================================= -->
+
+<section class="section" id="schedule">
+
+    <div class="section-head">
+        <div>
+            <div class="kicker">Live Festival Itinerary</div>
+            <h2 class="section-title">
+                Puja Schedule & Activities
+            </h2>
+        </div>
+
+        <p class="section-description">
+            Complete timings for Pushpanjali, Sandhya Aarti, Maha Bhog distribution, and Bisorjon across Tripura.
+        </p>
+    </div>
+
+    <!-- MAIN COUNTDOWN HERO CARD -->
+    <div class="schedule-hero-card">
+
+        <div class="schedule-top-row">
+            <div class="live-countdown-badge">
+                <span class="live-dot-glow"></span>
+                Next Upcoming Puja Ritual
+            </div>
+
+            <div style="font-size: 13px; color: var(--gold);">
+                <span style="color:#e4ad4c;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;">卐</span> Tripura Durga & Kali Puja 2026
+            </div>
+        </div>
+
+        <div class="schedule-next-event">
+            <div class="schedule-next-info">
+                <h4 id="rootNextPujaTitle">Maha Sasthi Bodhon & Aarti</h4>
+                <p>
+                    <span id="rootNextPujaName" style="color: #fff; font-weight: 700;">Subhas Sangha Club</span>
+                    <span id="rootNextPujaTime">📅 09 Oct 2026 • ⏰ 06:30 PM</span>
+                    <span id="rootNextPujaLoc">📍 Kumarghat, Unakoti, Tripura</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="schedule-timer-display">
+            <div class="schedule-timer-box">
+                <span class="schedule-timer-val" id="rootCdDays">00</span>
+                <span class="schedule-timer-unit">Days</span>
+            </div>
+            <div class="schedule-timer-box">
+                <span class="schedule-timer-val" id="rootCdHours">00</span>
+                <span class="schedule-timer-unit">Hours</span>
+            </div>
+            <div class="schedule-timer-box">
+                <span class="schedule-timer-val" id="rootCdMins">00</span>
+                <span class="schedule-timer-unit">Minutes</span>
+            </div>
+            <div class="schedule-timer-box">
+                <span class="schedule-timer-val" id="rootCdSecs">00</span>
+                <span class="schedule-timer-unit">Seconds</span>
+            </div>
+        </div>
+
+        <div class="schedule-action-bar">
+            <span style="font-size: 13px; color: var(--muted);">Live countdown updates automatically every second</span>
+            <button class="nav-btn" onclick="openRootFullSchedule()" style="background: linear-gradient(135deg, var(--gold), var(--primary2)); border: none; padding: 12px 24px; border-radius: 12px; color: #fff; font-weight: 700; cursor: pointer;">
+                📅 View Full Puja Schedule (All Days) →
+            </button>
+        </div>
+
+    </div>
+
+    <!-- UPCOMING ACTIVITIES CARDS GRID -->
+    <div class="schedule-grid" id="rootScheduleGrid">
+        <!-- Day 1 -->
+        <article class="schedule-item-card">
+            <div>
+                <div class="schedule-item-header">
+                    <span class="schedule-item-tag">Maha Sasthi</span>
+                    <span style="color:#e4ad4c;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;">卐</span>
+                </div>
+                <h4>Subhas Sangha Club</h4>
+                <div class="ritual-desc">Maha Sasthi Bodhon & Sandhya Aarti</div>
+                <div class="schedule-item-meta">
+                    <span>📅 Date: 09 October 2026</span>
+                    <span>⏰ Time: 06:30 PM - 08:30 PM</span>
+                    <span>📍 Kumarghat, Unakoti, Tripura</span>
+                </div>
+            </div>
+            <button class="nav-btn" onclick="scrollToSection('explore')" style="width: 100%; text-align: center;">View Location →</button>
+        </article>
+
+        <!-- Day 2 -->
+        <article class="schedule-item-card">
+            <div>
+                <div class="schedule-item-header">
+                    <span class="schedule-item-tag">Maha Saptami</span>
+                    <span>🛕</span>
+                </div>
+                <h4>Ramkrishna Mission</h4>
+                <div class="ritual-desc">Nabapatrika Snan & Morning Pushpanjali</div>
+                <div class="schedule-item-meta">
+                    <span>📅 Date: 10 October 2026</span>
+                    <span>⏰ Time: 08:30 AM - 11:30 AM</span>
+                    <span>📍 Agartala, West Tripura</span>
+                </div>
+            </div>
+            <button class="nav-btn" onclick="scrollToSection('explore')" style="width: 100%; text-align: center;">View Location →</button>
+        </article>
+
+        <!-- Day 3 -->
+        <article class="schedule-item-card">
+            <div>
+                <div class="schedule-item-header">
+                    <span class="schedule-item-tag">Maha Ashtami</span>
+                    <span>🌸</span>
+                </div>
+                <h4>Bharat Sevashram Sangha</h4>
+                <div class="ritual-desc">Sandhi Puja & 108 Deepam Maha Aarti</div>
+                <div class="schedule-item-meta">
+                    <span>📅 Date: 11 October 2026</span>
+                    <span>⏰ Time: 10:15 AM - 11:03 AM</span>
+                    <span>📍 Agartala, West Tripura</span>
+                </div>
+            </div>
+            <button class="nav-btn" onclick="scrollToSection('explore')" style="width: 100%; text-align: center;">View Location →</button>
+        </article>
+
+        <!-- Day 4 -->
+        <article class="schedule-item-card">
+            <div>
+                <div class="schedule-item-header">
+                    <span class="schedule-item-tag">Maha Navami</span>
+                    <span>🥁</span>
+                </div>
+                <h4>Youth Club</h4>
+                <div class="ritual-desc">Maha Bhog & Dhunuchi Dance Competition</div>
+                <div class="schedule-item-meta">
+                    <span>📅 Date: 12 October 2026</span>
+                    <span>⏰ Time: 01:00 PM & 07:00 PM</span>
+                    <span>📍 Kumarghat, Unakoti, Tripura</span>
+                </div>
+            </div>
+            <button class="nav-btn" onclick="scrollToSection('explore')" style="width: 100%; text-align: center;">View Location →</button>
+        </article>
+
+        <!-- Day 5 -->
+        <article class="schedule-item-card">
+            <div>
+                <div class="schedule-item-header">
+                    <span class="schedule-item-tag">Vijaya Dashami</span>
+                    <span>✨</span>
+                </div>
+                <h4>Central Road Puja Samiti</h4>
+                <div class="ritual-desc">Darpan Visarjan, Sindoor Khela & Shobhayatra</div>
+                <div class="schedule-item-meta">
+                    <span>📅 Date: 13 October 2026</span>
+                    <span>⏰ Time: 02:30 PM - 05:00 PM</span>
+                    <span>📍 Agartala, West Tripura</span>
+                </div>
+            </div>
+            <button class="nav-btn" onclick="scrollToSection('explore')" style="width: 100%; text-align: center;">View Location →</button>
+        </article>
+
+        <!-- Day 6 -->
+        <article class="schedule-item-card">
+            <div>
+                <div class="schedule-item-header">
+                    <span class="schedule-item-tag">Kali Puja</span>
+                    <span>🏮</span>
+                </div>
+                <h4>Tripura Sundari Matabari</h4>
+                <div class="ritual-desc">Maha Deepavali Deepotsav & Midnight Aarti</div>
+                <div class="schedule-item-meta">
+                    <span>📅 Date: 01 November 2026</span>
+                    <span>⏰ Time: 06:00 PM - 12:00 AM</span>
+                    <span>📍 Udaipur, Gomati, Tripura</span>
+                </div>
+            </div>
+            <button class="nav-btn" onclick="scrollToSection('explore')" style="width: 100%; text-align: center;">View Location →</button>
+        </article>
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     EXPLORE SEARCH
+     ========================================================= -->
+
+<section class="section" id="explore">
+
+    <div class="section-head">
+
+        <div>
+            <div class="kicker">Discover</div>
+            <h2 class="section-title">
+                Explore Puja Locations
+            </h2>
+        </div>
+
+        <p class="section-description">
+            Search by club, puja, city, district or festival.
+            Select any result and open its location in Google Maps.
+        </p>
+
+    </div>
+
+
+    <div class="search-panel">
+
+        <div class="search-row">
+
+            <div class="input-wrap">
+
+                <span>⌕</span>
+
+                <input
+                    id="searchInput"
+                    class="search-input"
+                    type="text"
+                    placeholder="Search puja, club, city or district..."
+                    autocomplete="off"
+                    oninput="handleSearch()">
+
+            </div>
+
+            <select
+                id="festivalFilter"
+                class="filter-select"
+                onchange="handleSearch()">
+
+                <option value="all">
+                    All Festivals
+                </option>
+
+                <option value="Durga Puja">
+                    Durga Puja
+                </option>
+
+                <option value="Kali Puja">
+                    Kali Puja
+                </option>
+
+            </select>
+
+            <button
+                class="search-btn"
+                onclick="handleSearch()">
+                Search
+            </button>
+
+        </div>
+
+
+        <div id="searchResults" class="search-results">
+
+            <div id="resultInfo" class="result-info"></div>
+
+            <div id="resultList"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     FEATURES
+     ========================================================= -->
+
+<section class="section" id="features">
+
+    <div class="section-head">
+
+        <div>
+            <div class="kicker">Why SMART FEST</div>
+            <h2 class="section-title">
+                Everything for a Better Puja Night
+            </h2>
+        </div>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+        <article class="feature">
+
+            <div class="feature-icon">
+                🗺️
+            </div>
+
+            <h3>
+                Smart Roadmaps
+            </h3>
+
+            <p>
+                Get an ordered list of nearby Pujas so you can
+                enjoy more pandals with less unnecessary travel.
+            </p>
+
+        </article>
+
+
+        <article class="feature">
+
+            <div class="feature-icon">
+                📍
+            </div>
+
+            <h3>
+                Google Maps Access
+            </h3>
+
+            <p>
+                Search any Puja and instantly open its location
+                through Google Maps.
+            </p>
+
+        </article>
+
+
+        <article class="feature">
+
+            <div class="feature-icon">
+                🔎
+            </div>
+
+            <h3>
+                Powerful Search
+            </h3>
+
+            <p>
+                Search by club name, city, district, Puja type
+                or locality.
+            </p>
+
+        </article>
+
+
+        <article class="feature">
+
+            <div class="feature-icon">
+                🎯
+            </div>
+
+            <h3>
+                Area Based Routes
+            </h3>
+
+            <p>
+                Explore Agartala, Kumarghat, Dharmanagar,
+                Kailashahar and other Tripura regions.
+            </p>
+
+        </article>
+
+
+        <article class="feature">
+
+            <div class="feature-icon">
+                🌙
+            </div>
+
+            <h3>
+                Night Friendly UI
+            </h3>
+
+            <p>
+                Designed with a premium dark interface for
+                comfortable festival-night browsing.
+            </p>
+
+        </article>
+
+
+        <article class="feature">
+
+            <div class="feature-icon">
+                📱
+            </div>
+
+            <h3>
+                Mobile Ready
+            </h3>
+
+            <p>
+                Responsive layout works smoothly on phones,
+                tablets and laptops.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     REGIONS
+     ========================================================= -->
+
+<section class="section" id="regions">
+
+    <div class="section-head">
+
+        <div>
+            <div class="kicker">Tripura</div>
+            <h2 class="section-title">
+                Explore By Region
+            </h2>
+        </div>
+
+        <p class="section-description">
+            Choose a region and discover its featured Puja
+            destinations.
+        </p>
+
+    </div>
+
+
+    <div class="region-tabs">
+
+        <button
+            class="region-tab active"
+            onclick="filterRegion('all',this)">
+            All Tripura
+        </button>
+
+        <button
+            class="region-tab"
+            onclick="filterRegion('Agartala',this)">
+            Agartala
+        </button>
+
+        <button
+            class="region-tab"
+            onclick="filterRegion('Kumarghat',this)">
+            Kumarghat
+        </button>
+
+        <button
+            class="region-tab"
+            onclick="filterRegion('Dharmanagar',this)">
+            Dharmanagar
+        </button>
+
+        <button
+            class="region-tab"
+            onclick="filterRegion('Kailashahar',this)">
+            Kailashahar
+        </button>
+
+    </div>
+
+
+    <div id="pujaGrid" class="puja-grid"></div>
+
+</section>
+
+
+<!-- =========================================================
+     ROADMAP
+     ========================================================= -->
+
+<section class="section" id="roadmap">
+
+    <div class="section-head">
+
+        <div>
+            <div class="kicker">Plan Your Journey</div>
+
+            <h2 class="section-title">
+                Build My Roadmap
+            </h2>
+
+        </div>
+
+        <p class="section-description">
+            Select a region and create a practical Puja-hopping
+            sequence.
+        </p>
+
+    </div>
+
+
+    <div class="roadmap-box">
+
+        <div class="roadmap-control">
+
+            <select
+                id="roadRegion"
+                class="filter-select">
+
+                <option value="Agartala">
+                    Agartala Route
+                </option>
+
+                <option value="Kumarghat">
+                    Kumarghat Route
+                </option>
+
+                <option value="Dharmanagar">
+                    Dharmanagar Route
+                </option>
+
+                <option value="Kailashahar">
+                    Kailashahar Route
+                </option>
+
+            </select>
+
+
+            <select
+                id="roadType"
+                class="filter-select">
+
+                <option value="all">
+                    All Festivals
+                </option>
+
+                <option value="Durga Puja">
+                    Durga Puja
+                </option>
+
+                <option value="Kali Puja">
+                    Kali Puja
+                </option>
+
+            </select>
+
+
+            <button
+                class="primary-btn"
+                onclick="buildRoadmap()">
+                Build Roadmap
+            </button>
+
+        </div>
+
+
+        <div
+            id="roadmapList"
+            class="roadmap-list">
+
+            <div
+                style="
+                    color:#8f95aa;
+                    text-align:center;
+                    padding:30px;
+                    font-size:13px;
+                ">
+
+                Select a region and click
+                <strong>Build Roadmap</strong>.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     MAP SECTION
+     ========================================================= -->
+
+<section class="section">
+
+    <div class="section-head">
+
+        <div>
+            <div class="kicker">Navigate</div>
+
+            <h2 class="section-title">
+                Find Your Next Stop
+            </h2>
+        </div>
+
+    </div>
+
+
+    <div class="map-section">
+
+        <div class="map-preview">
+
+            <div class="map-grid"></div>
+
+            <div class="map-pin">
+                📍
+            </div>
+
+        </div>
+
+
+        <div class="map-info">
+
+            <div class="kicker">
+                Google Maps Integration
+            </div>
+
+            <h3>
+                One Tap Navigation
+            </h3>
+
+            <p>
+                SMART FEST creates a Google Maps search
+                link from the selected Puja name and locality.
+                No API key is required for this basic navigation
+                feature.
+            </p>
+
+
+            <div class="map-list">
+
+                <div>
+                    ✓ Search Puja
+                </div>
+
+                <div>
+                    ✓ Select Location
+                </div>
+
+                <div>
+                    ✓ Open Google Maps
+                </div>
+
+                <div>
+                    ✓ Follow Your Roadmap
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+
+<footer class="footer">
+
+    <div class="footer-inner">
+
+        <div class="footer-brand">
+
+            <div class="brand">
+
+                <div class="brand-logo" style="color:#e4ad4c;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;">
+                    卐
+                </div>
+
+                <div class="brand-text">
+                    <strong>
+                        SMART FEST
+                    </strong>
+
+                    <span>
+                        Your Puja Companion
+                    </span>
+                </div>
+
+            </div>
+
+            <p>
+                A digital Puja discovery and route planning
+                concept designed to make Puja hopping across
+                Tripura easier, smarter and more enjoyable.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h4>
+                Explore
+            </h4>
+
+            <ul>
+
+                <li>
+                    <a href="#explore">
+                        Puja Search
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#roadmap">
+                        Roadmap
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#regions">
+                        Regions
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h4>
+                Regions
+            </h4>
+
+            <ul>
+
+                <li>
+                    Agartala
+                </li>
+
+                <li>
+                    Kumarghat
+                </li>
+
+                <li>
+                    Dharmanagar
+                </li>
+
+                <li>
+                    Kailashahar
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h4>
+                Project
+            </h4>
+
+            <ul>
+
+                <li>
+                    Major Project
+                </li>
+
+                <li>
+                    Smart Routing
+                </li>
+
+                <li>
+                    Google Maps
+                </li>
+
+                <li>
+                    Responsive UI
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+
+        <span>
+            © 2026 SMART FEST
+        </span>
+
+        <span>
+            Built as a College Major Project
+        </span>
+
+    </div>
+
+</footer>
+
+
+<!-- =========================================================
+     MODAL
+     ========================================================= -->
+
+<div
+    id="detailModal"
+    class="modal"
+    onclick="closeModalOutside(event)">
+
+    <div class="modal-card">
+
+        <div class="modal-head">
+
+            <h3 id="modalTitle">
+                Puja Details
+            </h3>
+
+            <button
+                class="close"
+                onclick="closeModal()">
+                ×
+            </button>
+
+        </div>
+
+        <div
+            id="modalBody"
+            class="modal-body">
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     TOAST
+     ========================================================= -->
+
+<div
+    id="toast"
+    class="toast">
+</div>
+
+
+<script>
+
+/* =========================================================
+   PUJA DATABASE
+   ========================================================= */
+
+const pujas = [
+
+/* ================= AGARTALA ================= */
+
+{
+    id:1,
+    name:"Sanghati Club",
+    city:"Agartala",
+    area:"Krishna Nagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:1,
+    distance:0,
+    description:"A well-known Agartala Puja destination in the Krishna Nagar area.",
+    search:"Sanghati Club, Krishna Nagar, Agartala, Tripura"
+},
+
+{
+    id:2,
+    name:"Magnet Club",
+    city:"Agartala",
+    area:"Krishna Nagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:2,
+    distance:0.7,
+    description:"Popular Krishna Nagar Puja destination.",
+    search:"Magnet Club, Krishna Nagar, Agartala, Tripura"
+},
+
+{
+    id:3,
+    name:"Skylark Club",
+    city:"Agartala",
+    area:"Krishna Nagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:3,
+    distance:0.9,
+    description:"A traditional Puja destination in the Krishna Nagar circuit.",
+    search:"Skylark Club, Krishna Nagar, Agartala, Tripura"
+},
+
+{
+    id:4,
+    name:"Cosmopolitan Club",
+    city:"Agartala",
+    area:"Krishna Nagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:4,
+    distance:0.8,
+    description:"Popular local Puja stop.",
+    search:"Cosmopolitan Club, Krishna Nagar, Agartala, Tripura"
+},
+
+{
+    id:5,
+    name:"Vidyasagar Play Society",
+    city:"Agartala",
+    area:"Jogendragar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:5,
+    distance:2.4,
+    description:"Featured Agartala Puja destination.",
+    search:"Vidyasagar Play Society, Jogendragar, Agartala, Tripura"
+},
+
+{
+    id:6,
+    name:"Ramthakur Sangha",
+    city:"Agartala",
+    area:"Shibnagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:6,
+    distance:1.8,
+    description:"Popular Puja stop in the Shibnagar area.",
+    search:"Ramthakur Sangha, Shibnagar, Agartala, Tripura"
+},
+
+{
+    id:7,
+    name:"Modern Club",
+    city:"Agartala",
+    area:"Shibnagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:7,
+    distance:0.8,
+    description:"A popular stop for Puja hopping.",
+    search:"Modern Club, Shibnagar, Agartala, Tripura"
+},
+
+{
+    id:8,
+    name:"Flowers Club",
+    city:"Agartala",
+    area:"Shibnagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:8,
+    distance:0.5,
+    description:"Nearby Puja destination in the Shibnagar circuit.",
+    search:"Flowers Club, Shibnagar, Agartala, Tripura"
+},
+
+{
+    id:9,
+    name:"Grandiose Club",
+    city:"Agartala",
+    area:"Central Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:9,
+    distance:1.5,
+    description:"Popular central Agartala Puja stop.",
+    search:"Grandiose Club, Agartala, Tripura"
+},
+
+{
+    id:10,
+    name:"Netaji Play Forum",
+    city:"Agartala",
+    area:"Central Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:10,
+    distance:0.6,
+    description:"A convenient stop in the central Puja circuit.",
+    search:"Netaji Play Forum, Agartala, Tripura"
+},
+
+{
+    id:11,
+    name:"Chatra Bandhu Club",
+    city:"Agartala",
+    area:"Central Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:11,
+    distance:1.2,
+    description:"Popular Agartala Puja destination.",
+    search:"Chatra Bandhu Club, Agartala, Tripura"
+},
+
+{
+    id:12,
+    name:"Yuba Samaj",
+    city:"Agartala",
+    area:"Joynagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:12,
+    distance:2.1,
+    description:"Known Puja destination around Joynagar.",
+    search:"Yuba Samaj, Joynagar, Agartala, Tripura"
+},
+
+{
+    id:13,
+    name:"Nabadiganta Club",
+    city:"Agartala",
+    area:"Joynagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:13,
+    distance:0.7,
+    description:"Joynagar Puja circuit stop.",
+    search:"Nabadiganta Club, Joynagar, Agartala, Tripura"
+},
+
+{
+    id:14,
+    name:"Dashami Ghat Area Puja",
+    city:"Agartala",
+    area:"Joynagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:14,
+    distance:0.8,
+    description:"Puja hopping stop near the Dashami Ghat area.",
+    search:"Dashami Ghat, Joynagar, Agartala, Tripura"
+},
+
+{
+    id:15,
+    name:"Paradise Club",
+    city:"Agartala",
+    area:"Paradise Chowmuhani",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:15,
+    distance:2.7,
+    description:"Popular Puja destination around Paradise Chowmuhani.",
+    search:"Paradise Club, Paradise Chowmuhani, Agartala, Tripura"
+},
+
+{
+    id:16,
+    name:"Pole Star Club",
+    city:"Agartala",
+    area:"Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:16,
+    distance:2.5,
+    description:"Well-known Puja destination.",
+    search:"Pole Star Club, Agartala, Tripura"
+},
+
+{
+    id:17,
+    name:"Lal Bahadur Club",
+    city:"Agartala",
+    area:"Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:17,
+    distance:2.0,
+    description:"Popular community Puja.",
+    search:"Lal Bahadur Club, Agartala, Tripura"
+},
+
+{
+    id:18,
+    name:"Blood Mouth Club",
+    city:"Agartala",
+    area:"Ramnagar",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:18,
+    distance:2.8,
+    description:"Known for creative Puja themes.",
+    search:"Blood Mouth Club, Ramnagar, Agartala, Tripura"
+},
+
+{
+    id:19,
+    name:"Bhatri Sangha Club",
+    city:"Agartala",
+    area:"Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:19,
+    distance:2.2,
+    description:"Historic social organization known for cultural celebrations.",
+    search:"Bhatri Sangha Club, Agartala, Tripura"
+},
+
+{
+    id:20,
+    name:"Chittaranjan Club",
+    city:"Agartala",
+    area:"Agartala",
+    region:"Agartala",
+    type:"Durga Puja",
+    rank:20,
+    distance:1.9,
+    description:"Traditional Agartala Puja destination.",
+    search:"Chittaranjan Club, Agartala, Tripura"
+},
+
+/* ================= KUMARGHAT ================= */
+
+{
+    id:21,
+    name:"Subhash Sangha Club",
+    city:"Kumarghat",
+    area:"Kumarghat Town",
+    region:"Kumarghat",
+    type:"Durga Puja",
+    rank:1,
+    distance:0,
+    description:"One of the major Kumarghat Puja destinations.",
+    search:"Subhash Sangha Club, Kumarghat, Tripura"
+},
+
+{
+    id:22,
+    name:"Youth Club",
+    city:"Kumarghat",
+    area:"Kumarghat Town",
+    region:"Kumarghat",
+    type:"Durga Puja",
+    rank:2,
+    distance:0.9,
+    description:"Major community Puja destination in Kumarghat.",
+    search:"Youth Club, Kumarghat, Tripura"
+},
+
+{
+    id:23,
+    name:"Deshbandhu Chittaranjan Club",
+    city:"Kumarghat",
+    area:"Kumarghat Town",
+    region:"Kumarghat",
+    type:"Durga Puja",
+    rank:3,
+    distance:1.2,
+    description:"A major Kumarghat Puja organizer known for large-scale celebrations.",
+    search:"Deshbandhu Chittaranjan Club, Kumarghat, Tripura"
+},
+
+{
+    id:24,
+    name:"Kumarghat Community Puja",
+    city:"Kumarghat",
+    area:"Kumarghat",
+    region:"Kumarghat",
+    type:"Durga Puja",
+    rank:4,
+    distance:1.7,
+    description:"Community Puja stop in the Kumarghat circuit.",
+    search:"Durga Puja, Kumarghat, Tripura"
+},
+
+{
+    id:25,
+    name:"Kumarghat Kali Puja",
+    city:"Kumarghat",
+    area:"Kumarghat",
+    region:"Kumarghat",
+    type:"Kali Puja",
+    rank:5,
+    distance:1.9,
+    description:"Kali Puja destination in Kumarghat.",
+    search:"Kali Puja, Kumarghat, Tripura"
+},
+
+/* ================= DHARMANAGAR ================= */
+
+{
+    id:26,
+    name:"Padmapur Club",
+    city:"Dharmanagar",
+    area:"Padmapur",
+    region:"Dharmanagar",
+    type:"Durga Puja",
+    rank:1,
+    distance:0,
+    description:"Long-running Dharmanagar Durga Puja organizer.",
+    search:"Padmapur Club, Dharmanagar, Tripura"
+},
+
+{
+    id:27,
+    name:"Jail Road Sarbojanin Durga Puja Committee",
+    city:"Dharmanagar",
+    area:"Jail Road",
+    region:"Dharmanagar",
+    type:"Durga Puja",
+    rank:2,
+    distance:1.1,
+    description:"Traditional Jail Road Durga Puja destination.",
+    search:"Jail Road Sarbojanin Durga Puja Committee, Dharmanagar, Tripura"
+},
+
+{
+    id:28,
+    name:"Nayapara Club",
+    city:"Dharmanagar",
+    area:"Nayapara",
+    region:"Dharmanagar",
+    type:"Durga Puja",
+    rank:3,
+    distance:1.4,
+    description:"Popular Dharmanagar Puja destination.",
+    search:"Nayapara Club, Dharmanagar, Tripura"
+},
+
+{
+    id:29,
+    name:"Dharmanagar Kalibari",
+    city:"Dharmanagar",
+    area:"Dharmanagar Town",
+    region:"Dharmanagar",
+    type:"Kali Puja",
+    rank:4,
+    distance:1.6,
+    description:"Historic Kali temple and festival destination.",
+    search:"Kalibari Temple, Dharmanagar, Tripura"
+},
+
+{
+    id:30,
+    name:"Dharmanagar Town Kali Puja",
+    city:"Dharmanagar",
+    area:"Dharmanagar Town",
+    region:"Dharmanagar",
+    type:"Kali Puja",
+    rank:5,
+    distance:0.8,
+    description:"Kali Puja destination around Dharmanagar town.",
+    search:"Kali Puja, Dharmanagar, Tripura"
+},
+
+/* ================= KAILASHAHAR ================= */
+
+{
+    id:31,
+    name:"Laxmi Narayan Mandir Puja",
+    city:"Kailashahar",
+    area:"Bhagaban Nagar",
+    region:"Kailashahar",
+    type:"Durga Puja",
+    rank:1,
+    distance:0,
+    description:"Historic temple destination where Durga Puja is observed.",
+    search:"Laxmi Narayan Mandir, Bhagaban Nagar, Kailashahar, Tripura"
+},
+
+{
+    id:32,
+    name:"Kailashahar Town Durga Puja",
+    city:"Kailashahar",
+    area:"Kailashahar",
+    region:"Kailashahar",
+    type:"Durga Puja",
+    rank:2,
+    distance:1.8,
+    description:"Town-area Durga Puja destination.",
+    search:"Durga Puja, Kailashahar, Tripura"
+},
+
+{
+    id:33,
+    name:"Kailashahar Kali Puja",
+    city:"Kailashahar",
+    area:"Kailashahar",
+    region:"Kailashahar",
+    type:"Kali Puja",
+    rank:3,
+    distance:2.1,
+    description:"Kali Puja destination in Kailashahar.",
+    search:"Kali Puja, Kailashahar, Tripura"
+}
+
+];
+
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded",function(){
+
+    renderPujas("all");
+
+    document.getElementById("totalCount").textContent =
+        pujas.length + "+";
+
+});
+
+
+/* =========================================================
+   RENDER PUJA CARDS
+   ========================================================= */
+
+function renderPujas(region){
+
+    const grid =
+        document.getElementById("pujaGrid");
+
+    let list = pujas;
+
+    if(region !== "all"){
+        list =
+            pujas.filter(
+                p => p.region === region
+            );
+    }
+
+    grid.innerHTML = "";
+
+    list.forEach((p,index)=>{
+
+        const card =
+            document.createElement("article");
+
+        card.className = "puja-card";
+
+        card.innerHTML = `
+
+            <div class="puja-top">
+
+                <div class="puja-number">
+                    ${String(index+1).padStart(2,"0")}
+                </div>
+
+                <div class="type-badge">
+                    ${p.type}
+                </div>
+
+            </div>
+
+            <h3>
+                ${p.name}
+            </h3>
+
+            <div class="puja-location">
+                📍 ${p.area}, ${p.city}
+            </div>
+
+            <div class="puja-description">
+                ${p.description}
+            </div>
+
+            <div class="card-actions">
+
+                <button onclick="openMap('${escapeQuotes(p.search)}')">
+                    📍 Explore Location
+                </button>
+
+                <button onclick="showDetails(${p.id})">
+                    View Details
+                </button>
+
+            </div>
+        `;
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+function handleSearch(){
+
+    const input =
+        document
+        .getElementById("searchInput")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const festival =
+        document
+        .getElementById("festivalFilter")
+        .value;
+
+    const results =
+        pujas.filter(p=>{
+
+            const searchable = (
+                p.name + " " +
+                p.city + " " +
+                p.area + " " +
+                p.region + " " +
+                p.type
+            ).toLowerCase();
+
+            const textMatch =
+                !input ||
+                searchable.includes(input);
+
+            const typeMatch =
+                festival === "all" ||
+                p.type === festival;
+
+            return textMatch && typeMatch;
+
+        });
+
+
+    const resultBox =
+        document.getElementById("searchResults");
+
+    const resultList =
+        document.getElementById("resultList");
+
+    const resultInfo =
+        document.getElementById("resultInfo");
+
+
+    resultBox.classList.add("active");
+
+    resultInfo.textContent =
+        results.length +
+        " matching Puja location" +
+        (results.length !== 1 ? "s" : "") +
+        " found";
+
+
+    resultList.innerHTML = "";
+
+
+    if(results.length === 0){
+
+        resultList.innerHTML = `
+
+            <div
+                style="
+                    padding:25px;
+                    text-align:center;
+                    color:#8e94a9;
+                ">
+
+                No Puja found.
+                Try another club, city or area.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    results
+        .sort((a,b)=>a.rank-b.rank)
+        .forEach(p=>{
+
+            const item =
+                document.createElement("div");
+
+            item.className = "result-item";
+
+            item.innerHTML = `
+
+                <div class="result-left">
+
+                    <div class="result-icon" style="color:#e4ad4c;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;">
+                        卐
+                    </div>
+
+                    <div>
+
+                        <div class="result-name">
+                            ${p.name}
+                        </div>
+
+                        <div class="result-meta">
+                            ${p.type}
+                            •
+                            ${p.area}, ${p.city}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button
+                    class="map-btn"
+                    onclick="openMap('${escapeQuotes(p.search)}')">
+
+                    Open Maps →
+
+                </button>
+
+            `;
+
+            resultList.appendChild(item);
+
+        });
+
+}
+
+
+/* =========================================================
+   REGION FILTER
+   ========================================================= */
+
+function filterRegion(region,button){
+
+    document
+        .querySelectorAll(".region-tab")
+        .forEach(btn=>{
+            btn.classList.remove("active");
+        });
+
+    button.classList.add("active");
+
+    renderPujas(region);
+
+    document
+        .getElementById("regions")
+        .scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        });
+
+}
+
+
+/* =========================================================
+   ROADMAP BUILDER
+   ========================================================= */
+
+function buildRoadmap(){
+
+    const region =
+        document
+        .getElementById("roadRegion")
+        .value;
+
+    const type =
+        document
+        .getElementById("roadType")
+        .value;
+
+
+    let route =
+        pujas.filter(
+            p => p.region === region
+        );
+
+
+    if(type !== "all"){
+
+        route =
+            route.filter(
+                p => p.type === type
+            );
+
+    }
+
+
+    route =
+        route.sort(
+            (a,b)=>a.rank-b.rank
+        );
+
+
+    const container =
+        document
+        .getElementById("roadmapList");
+
+
+    if(route.length === 0){
+
+        container.innerHTML = `
+
+            <div
+                style="
+                    text-align:center;
+                    padding:35px;
+                    color:#8f95aa;
+                ">
+
+                No locations available for this route.
+
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    container.innerHTML = "";
+
+
+    route.forEach((p,index)=>{
+
+        const previous =
+            index === 0
+            ? 0
+            : p.distance;
+
+
+        const step =
+            document.createElement("div");
+
+        step.className = "road-step";
+
+
+        step.innerHTML = `
+
+            <div class="step-number">
+                ${index+1}
+            </div>
+
+            <div class="step-card">
+
+                <div class="step-head">
+
+                    <div class="step-title">
+                        ${p.name}
+                    </div>
+
+                    <div class="distance">
+                        ${
+                            index === 0
+                            ? "START"
+                            : "≈ " + previous + " km"
+                        }
+                    </div>
+
+                </div>
+
+                <div class="step-location">
+                    📍 ${p.area}, ${p.city}
+                </div>
+
+                <div class="step-note">
+
+                    Stop ${index+1}:
+                    Visit this location before moving
+                    to the next nearby Puja.
+
+                </div>
+
+                <div class="step-buttons">
+
+                    <button
+                        onclick="openMap('${escapeQuotes(p.search)}')">
+
+                        📍 Open Location
+
+                    </button>
+
+                    <button
+                        onclick="showDetails(${p.id})">
+
+                        Details
+
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+        container.appendChild(step);
+
+    });
+
+
+    showToast(
+        "Roadmap created: " +
+        route.length +
+        " Puja stops in " +
+        region
+    );
+
+}
+
+
+/* =========================================================
+   GOOGLE MAPS
+   ========================================================= */
+
+function openMap(search){
+
+    const url =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(search);
+
+    window.open(
+        url,
+        "_blank",
+        "noopener,noreferrer"
+    );
+
+}
+
+
+/* =========================================================
+   PUJA DETAILS
+   ========================================================= */
+
+function showDetails(id){
+
+    const p =
+        pujas.find(
+            item => item.id === id
+        );
+
+    if(!p){
+        return;
+    }
+
+
+    document
+        .getElementById("modalTitle")
+        .textContent = p.name;
+
+
+    document
+        .getElementById("modalBody")
+        .innerHTML = `
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Festival
+                </span>
+
+                <span class="detail-value">
+                    ${p.type}
+                </span>
+
+            </div>
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Region
+                </span>
+
+                <span class="detail-value">
+                    ${p.region}
+                </span>
+
+            </div>
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    City
+                </span>
+
+                <span class="detail-value">
+                    ${p.city}
+                </span>
+
+            </div>
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Area
+                </span>
+
+                <span class="detail-value">
+                    ${p.area}
+                </span>
+
+            </div>
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Route Position
+                </span>
+
+                <span class="detail-value">
+                    Stop ${p.rank}
+                </span>
+
+            </div>
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Description
+                </span>
+
+                <span class="detail-value">
+                    ${p.description}
+                </span>
+
+            </div>
+
+            <button
+                class="primary-btn"
+                style="
+                    width:100%;
+                    margin-top:20px;
+                "
+                onclick="openMap('${escapeQuotes(p.search)}')">
+
+                Open in Google Maps →
+
+            </button>
+        `;
+
+
+    document
+        .getElementById("detailModal")
+        .classList.add("show");
+
+}
+
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+
+function closeModal(){
+
+    document
+        .getElementById("detailModal")
+        .classList.remove("show");
+
+}
+
+
+function closeModalOutside(event){
+
+    if(event.target.id === "detailModal"){
+        closeModal();
+    }
+
+}
+
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+
+let toastTimer;
+
+
+function showToast(message){
+
+    const toast =
+        document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+
+    clearTimeout(toastTimer);
+
+
+    toastTimer =
+        setTimeout(()=>{
+
+            toast.classList.remove("show");
+
+        },3000);
+
+}
+
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+
+function scrollToSection(id){
+
+    const element =
+        document.getElementById(id);
+
+    if(element){
+
+        element.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        });
+
+    }
+
+}
+
+
+function escapeQuotes(text){
+
+    return text
+        .replace(/\\/g,"\\\\")
+        .replace(/'/g,"\\'");
+
+}
+
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+   ========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event){
+
+        if(event.key === "Escape"){
+            closeModal();
+        }
+
+        if(
+            event.key === "/" &&
+            document.activeElement.tagName !== "INPUT"
+        ){
+
+            event.preventDefault();
+
+            document
+                .getElementById("searchInput")
+                .focus();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   ENTER KEY SEARCH
+   ========================================================= */
+
+document
+    .getElementById("searchInput")
+    .addEventListener(
+        "keydown",
+        function(event){
+
+            if(event.key === "Enter"){
+                handleSearch();
+            }
+
+        }
+    );
+
+
+/* =========================================================
+   DEMO QUICK SEARCH
+   ========================================================= */
+
+function quickSearch(term){
+
+    const input =
+        document.getElementById("searchInput");
+
+    input.value = term;
+
+    handleSearch();
+
+    scrollToSection("explore");
+
+}
+
+
+/* =========================================================
+   PUJA SCHEDULE & LIVE COUNTDOWN
+   ========================================================= */
+
+function updateRootCountdown() {
+    const targetMs = new Date("2026-10-09T18:30:00+05:30").getTime();
+    let diff = targetMs - Date.now();
+    if (diff < 0) {
+        const rollover = new Date("2026-10-09T18:30:00+05:30");
+        rollover.setFullYear(new Date().getFullYear() + 1);
+        diff = Math.max(0, rollover.getTime() - Date.now());
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    const dEl = document.getElementById("rootCdDays");
+    const hEl = document.getElementById("rootCdHours");
+    const mEl = document.getElementById("rootCdMins");
+    const sEl = document.getElementById("rootCdSecs");
+
+    if (dEl) dEl.textContent = pad(days);
+    if (hEl) hEl.textContent = pad(hours);
+    if (mEl) mEl.textContent = pad(mins);
+    if (sEl) sEl.textContent = pad(secs);
+}
+
+function openRootFullSchedule() {
+    window.location.href = "www/schedule.html";
+}
+
+updateRootCountdown();
+setInterval(updateRootCountdown, 1000);
+
+
+/* =========================================================
+   END OF APPLICATION
+   ========================================================= */
+
+</script>
+
+</body>
+</html>

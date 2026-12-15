@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0806">
+<meta name="application-name" content="SMART FEST">
+<title>Explore Nearby | SMART FEST</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --bg: #090806;
+    --surface: #12100d;
+    --surface-2: #18130e;
+    --surface-3: #20170f;
+    --gold: #e4ad4c;
+    --gold-light: #f4ca70;
+    --saffron: #b95b25;
+    --red: #7d241b;
+    --text: #ffffff;
+    --muted: #918a82;
+    --muted-light: #b8afa5;
+    --border: rgba(228, 173, 76, 0.17);
+    --border-light: rgba(255, 255, 255, 0.06);
+}
+
+html {
+    scroll-behavior: smooth;
+    background: #050505;
+}
+
+body {
+    background:
+        radial-gradient(
+            circle at 50% -10%,
+            rgba(185, 91, 37, 0.18),
+            transparent 35%
+        ),
+        #050505;
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* =====================================================
+   MOBILE APP SHELL (Identical to Home Page)
+===================================================== */
+.app {
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background:
+        linear-gradient(
+            180deg,
+            #15100b 0%,
+            #0d0a08 45%,
+            #090806 100%
+        );
+    padding-bottom: 168px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* HEADER */
+.header {
+    width: 100%;
+    min-width: 0;
+    background: rgba(15, 11, 8, 0.94);
+    border-bottom: 1px solid rgba(228, 173, 76, 0.14);
+    padding: 16px 16px 13px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    backdrop-filter: blur(12px);
+}
+
+.top-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1;
+}
+
+.back-btn, .profile-pill {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--gold-light);
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.back-btn:hover, .profile-pill:hover {
+    background: rgba(228, 173, 76, 0.08);
+}
+
+.brand-text {
+    min-width: 0;
+}
+
+.brand-text h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f4d18a;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.brand-text p {
+    font-size: 10px;
+    color: #827a72;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* PAGE HEADER */
+.page-header {
+    padding: 16px 16px 8px;
+}
+
+.page-header small {
+    color: #d7a34a;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+}
+
+.page-header h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    margin-top: 4px;
+    color: #fff;
+}
+
+.page-header p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 5px;
+}
+
+/* LOCATION BAR */
+.location-bar {
+    margin: 8px 16px 0;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(228, 173, 76, 0.08);
+    border: 1px solid rgba(228, 173, 76, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.location-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--gold-light);
+}
+
+.location-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mini-select, .gps-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #14100c;
+    color: #fff;
+    font-size: 12px;
+    padding: 8px 11px;
+    outline: none;
+}
+
+.gps-btn {
+    border-color: rgba(228, 173, 76, 0.45);
+    background: rgba(228, 173, 76, 0.15);
+    color: var(--gold-light);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* SEARCH & FILTERS */
+.search-section {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.search-row, .filter-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-width: 0;
+}
+
+.search-box, .region-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #14110e;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+}
+
+.search-box::placeholder {
+    color: #777;
+}
+
+.region-select {
+    color: var(--gold-light);
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.filter-chip {
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #c8bfb5;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.filter-chip.active {
+    border-color: rgba(228, 173, 76, 0.7);
+    background: rgba(228, 173, 76, 0.18);
+    color: var(--gold-light);
+}
+
+/* SUMMARY */
+.directory-summary {
+    margin: 10px 16px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    color: var(--muted-light);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.45;
+}
+
+/* MAP BANNER */
+.live-map-banner {
+    margin: 10px 16px 0;
+    padding: 13px 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #24190e, #120d09);
+    border: 1px solid rgba(228, 173, 76, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    color: #fff;
+    min-width: 0;
+}
+
+.live-map-banner strong {
+    display: block;
+    font-size: 13px;
+    color: var(--gold-light);
+}
+
+.live-map-banner span {
+    display: block;
+    font-size: 11px;
+    color: #a39a91;
+    margin-top: 2px;
+    line-height: 1.4;
+}
+
+/* PUJA CARDS */
+.cards-container {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+}
+
+.puja-card {
+    width: 100%;
+    min-width: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #21170e, #110d09);
+    border: 1px solid rgba(228, 173, 76, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+
+.puja-card.pending-card {
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.puja-card.selected-trip {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+}
+
+.puja-photo {
+    width: 100%;
+    min-height: 98px;
+    padding: 11px 12px;
+    position: relative;
+    overflow: hidden;
+    background: #14100c;
+    border-bottom: 1px solid rgba(228, 173, 76, 0.16);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 7px;
+}
+
+.swastik-cover {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--gold);
+    user-select: none;
+}
+
+.swastik-inline {
+    font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+    color: #e4ad4c;
+    font-weight: 400;
+    line-height: 1;
+    display: inline-block;
+}
+
+.verify-pill, .distance-pill, .category-pill {
+    z-index: 2;
+    max-width: 100%;
+}
+
+.verify-pill {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    padding: 4px 8px;
+    border-radius: 99px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.verify-pill.verified {
+    background: rgba(20, 83, 45, 0.88);
+    border: 1px solid rgba(34, 197, 94, 0.55);
+    color: #bbf7d0;
+}
+
+.verify-pill.pending {
+    background: rgba(120, 53, 15, 0.88);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fde68a;
+}
+
+.distance-pill {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(9, 8, 6, 0.85);
+    border: 1px solid rgba(228, 173, 76, 0.45);
+    color: var(--gold-light);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.category-pill {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(185, 91, 37, 0.85);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.puja-body {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.puja-card h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.puja-card .loc-line {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #ffb84d;
+    overflow-wrap: anywhere;
+}
+
+.meta-line {
+    font-size: 11px;
+    color: #c8bfb5;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.desc-line {
+    font-size: 11px;
+    color: #a39a91;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.puja-card .hours-line {
+    font-size: 11px;
+    color: #9c938a;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.card-actions {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.map-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    background: rgba(255, 184, 77, 0.12);
+    border: 1px solid rgba(255, 184, 77, 0.5);
+    color: #ffcc66;
+    padding: 8px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+}
+
+.traffic-btn {
+    background: linear-gradient(135deg, rgba(228, 173, 76, 0.25), rgba(185, 91, 37, 0.28));
+    border-color: #e4ad4c;
+    color: #ffe29a;
+}
+
+.trip-add-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #e5dfd8;
+}
+
+.trip-add-btn.added {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: #22c55e;
+    color: #86efac;
+}
+
+/* FLOATING PLAN BAR */
+.floating-plan-bar {
+    display: none;
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 406px;
+    padding: 11px 13px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #251a0f, #140e09);
+    border: 1px solid rgba(228, 173, 76, 0.65);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+    z-index: 95;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.floating-plan-bar.visible {
+    display: flex;
+}
+
+.floating-plan-bar > div:last-child {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.floating-plan-bar .gps-btn,
+.floating-plan-bar .plan-go-btn {
+    width: auto;
+    min-height: 36px;
+    padding: 8px 11px;
+    font-size: 11px;
+}
+
+.plan-go-btn {
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, #e4ad4c, #b95b25);
+    color: #160c04;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* BOTTOM NAVIGATION (Identical to Home Page) */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 64px;
+    padding: 5px 8px;
+    background: rgba(12, 10, 8, 0.96);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(228, 173, 76, 0.13);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+}
+
+.nav-item {
+    width: 62px;
+    height: 58px;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    color: #69635d;
+    font-size: 9px;
+    cursor: pointer;
+    transition: 0.2s;
+    text-decoration: none;
+}
+
+.nav-item span {
+    font-size: 19px;
+    line-height: 20px;
+}
+
+.nav-item.active {
+    color: var(--gold-light);
+    background: rgba(228, 173, 76, 0.075);
+}
+
+.nav-item.active span {
+    filter: drop-shadow(0 2px 6px rgba(228, 173, 76, 0.2));
+}
+
+/* DESKTOP FRAME SHADOW (Matches Home Page) */
+@media (min-width: 431px) {
+    .app {
+        box-shadow: 0 0 80px rgba(0, 0, 0, 0.65);
+    }
+}
+
+/* SMALL MOBILE (<= 360px) */
+@media (max-width: 360px) {
+    .header {
+        padding: 13px 12px 10px;
+    }
+
+    .brand-text h1 {
+        font-size: 14px;
+    }
+
+    .back-btn, .profile-pill {
+        width: 37px;
+        height: 37px;
+    }
+
+    .page-header {
+        padding: 12px 12px 6px;
+    }
+
+    .page-header h2 {
+        font-size: 19px;
+    }
+
+    .location-bar,
+    .directory-summary,
+    .live-map-banner {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .search-section,
+    .cards-container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .puja-photo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .puja-photo .distance-pill {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    .puja-photo .swastik-cover {
+        grid-row: 3;
+    }
+
+    .puja-photo .category-pill {
+        grid-row: 4;
+    }
+
+    .card-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .floating-plan-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .floating-plan-bar > div:last-child {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+    <div class="top-row">
+        <button class="back-btn" onclick="window.location.href='index.html'" aria-label="Back">←</button>
+        <div class="brand-text">
+            <h1><span style="color:#e4ad4c;-webkit-text-fill-color:#e4ad4c;">卐</span> SMART FEST</h1>
+            <p>Tripura Puja Directory • All 8 Districts</p>
+        </div>
+    </div>
+    <a href="profile.html" class="profile-pill" aria-label="Profile">👤</a>
+</header>
+
+<div class="page-header">
+    <small>TRIPURA PUJA DIRECTORY</small>
+    <h2>Explore Nearby &amp; All Pujas</h2>
+    <p id="resultsSubtitle">Discover Durga, Kali, Jagadhatri, Saraswati, Lakshmi, Vishwakarma, Ganesh, Kartik &amp; local community pujas across all 8 districts of Tripura.</p>
+</div>
+
+<div class="location-bar">
+    <div class="location-top">
+        <span id="gpsStatusLabel">📍 Detecting GPS location...</span>
+        <span id="pandalCountLabel" style="color:#a89f96;">--</span>
+    </div>
+    <div class="location-controls">
+        <select id="manualOriginSelect" class="mini-select" onchange="onManualOriginChange()">
+            <option value="gps">📍 Use Current GPS Location</option>
+            <option value="agartala">Start in Agartala (West Tripura)</option>
+            <option value="udaipur">Start in Udaipur (Gomati)</option>
+            <option value="bishalgarh">Start in Bishalgarh (Sepahijala)</option>
+            <option value="belonia">Start in Belonia (South Tripura)</option>
+            <option value="khowai">Start in Khowai (Khowai)</option>
+            <option value="ambassa">Start in Ambassa (Dhalai)</option>
+            <option value="kailashahar">Start in Kailashahar (Unakoti)</option>
+            <option value="kumarghat">Start in Kumarghat (Unakoti)</option>
+            <option value="dharmanagar">Start in Dharmanagar (North Tripura)</option>
+            <option value="ranirbazar">Start in Ranirbazar (West Tripura)</option>
+            <option value="jirania">Start in Jirania (West Tripura)</option>
+        </select>
+        <button class="gps-btn" onclick="detectGps()">Detect GPS</button>
+    </div>
+</div>
+
+<div class="search-section">
+    <div class="search-row">
+        <input type="text" class="search-box" placeholder="Search by puja name, address, locality or PIN code..." id="searchInput" oninput="renderPandals()">
+    </div>
+
+    <div class="filter-grid">
+        <select id="districtSelect" class="region-select" onchange="onDistrictChange()" aria-label="Filter by District">
+            <option value="all">All 8 Districts</option>
+            <option value="west-tripura">West Tripura</option>
+            <option value="gomati">Gomati</option>
+            <option value="sepahijala">Sepahijala</option>
+            <option value="south-tripura">South Tripura</option>
+            <option value="khowai">Khowai</option>
+            <option value="dhalai">Dhalai</option>
+            <option value="unakoti">Unakoti</option>
+            <option value="north-tripura">North Tripura</option>
+        </select>
+
+        <select id="localitySelect" class="region-select" onchange="renderPandals()" aria-label="Filter by Locality">
+            <option value="all">All Localities</option>
+        </select>
+
+        <select id="verificationSelect" class="region-select" onchange="renderPandals()" aria-label="Filter by Verification Status">
+            <option value="all">All Statuses</option>
+            <option value="verified">✓ Verified Only</option>
+            <option value="pending">⏳ Pending Only</option>
+        </select>
+    </div>
+
+    <div class="chip-row" id="categoryChips">
+        <button class="filter-chip active" data-cat="nearby" onclick="setCategory('nearby',this)">📍 Nearby First</button>
+        <button class="filter-chip" data-cat="all" onclick="setCategory('all',this)">All Pujas</button>
+        <button class="filter-chip" data-cat="durga" onclick="setCategory('durga',this)"><span class="swastik-inline">卐</span> Durga Puja</button>
+        <button class="filter-chip" data-cat="kali" onclick="setCategory('kali',this)">🔱 Kali Puja</button>
+        <button class="filter-chip" data-cat="jagadhatri" onclick="setCategory('jagadhatri',this)">🌺 Jagadhatri Puja</button>
+        <button class="filter-chip" data-cat="saraswati" onclick="setCategory('saraswati',this)">🎻 Saraswati Puja</button>
+        <button class="filter-chip" data-cat="lakshmi" onclick="setCategory('lakshmi',this)">🪷 Lakshmi Puja</button>
+        <button class="filter-chip" data-cat="vishwakarma" onclick="setCategory('vishwakarma',this)">⚙️ Vishwakarma Puja</button>
+        <button class="filter-chip" data-cat="ganesh" onclick="setCategory('ganesh',this)">🐘 Ganesh Puja</button>
+        <button class="filter-chip" data-cat="kartik" onclick="setCategory('kartik',this)">🦚 Kartik Puja</button>
+        <button class="filter-chip" data-cat="other" onclick="setCategory('other',this)">🛕 Local &amp; Traditional</button>
+    </div>
+</div>
+
+<div id="directorySummaryBar" class="directory-summary">
+    <span id="directoryStatsText">Loading Tripura Puja Directory...</span>
+    <span>Verified map pins vs area hubs awaiting exact mandap verification are clearly labeled.</span>
+</div>
+
+<a href="map.html" class="live-map-banner">
+    <div>
+        <strong>🧭 Smart Route Navigation Map</strong>
+        <span>Find fastest and shortest routes, ETA, turn-by-turn directions & facilities</span>
+    </div>
+    <span style="font-size:18px;color:#ffb84d;">→</span>
+</a>
+
+<div class="cards-container" id="pandalList"></div>
+
+</div>
+
+<div id="floatingPlanBar" class="floating-plan-bar">
+    <div>
+        <strong id="selectedCountText" style="font-size:12px;color:#f4ca70;display:block;">0 Selected</strong>
+        <span style="font-size:10px;color:#b8afa5;">Ready for AI shortest-route optimization</span>
+    </div>
+    <div>
+        <button class="gps-btn" onclick="clearTripSelection()">Clear</button>
+        <button class="plan-go-btn" onclick="openSelectedItinerary()">Optimize Trip →</button>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏠</span>Home</a>
+    <a href="explore.html" class="nav-item active"><span>🔎</span>Explore</a>
+    <a href="itinerary.html" class="nav-item"><span>✨</span>AI Trip</a>
+    <a href="map.html" class="nav-item"><span>🚦</span>Live Map</a>
+    <a href="trips.html" class="nav-item"><span>🧳</span>My Trips</a>
+</nav>
+
+<script src="js/pandal-data.js"></script>
+<script src="js/location-service.js"></script>
+<script src="js/itinerary-engine.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const DATA = window.SMART_FEST_DATA;
+    const LOC = window.FESTIGO_LOCATION;
+    const ITIN = window.FESTIGO_ITINERARY;
+
+    const state = {
+        origin: {
+            lat: 23.8315,
+            lng: 91.2868,
+            label: "Agartala Center",
+            source: "fallback"
+        },
+        activeFilter: "nearby"
+    };
+
+    function haversineKm(lat1,lng1,lat2,lng2) {
+        const R = 6371;
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2-lat1);
+        const dLng = toRad(lng2-lng1);
+
+        const a =
+            Math.sin(dLat/2) ** 2 +
+            Math.cos(toRad(lat1)) *
+            Math.cos(toRad(lat2)) *
+            Math.sin(dLng/2) ** 2;
+
+        return R * 2 * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g,"&amp;")
+            .replace(/</g,"&lt;")
+            .replace(/>/g,"&gt;")
+            .replace(/"/g,"&quot;")
+            .replace(/'/g,"&#39;");
+    }
+
+    async function detectGps() {
+        const lbl = document.getElementById("gpsStatusLabel");
+
+        lbl.textContent = "📡 Detecting your current GPS location...";
+
+        try {
+            if (!LOC || !LOC.getCurrentPosition) {
+                throw new Error("Location service is unavailable.");
+            }
+
+            const pos = await LOC.getCurrentPosition({
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            });
+
+            LOC.clearManualLocation();
+            state.origin = pos;
+
+            document.getElementById("manualOriginSelect").value = "gps";
+
+            lbl.textContent =
+                "📍 My Current Location: " +
+                pos.lat.toFixed(4) + ", " +
+                pos.lng.toFixed(4);
+
+        } catch(err) {
+            lbl.textContent =
+                "⚠️ " +
+                ((err && err.message) ||
+                "GPS unavailable. Choose a starting town manually.");
+        }
+
+        renderPandals();
+    }
+
+    window.detectGps = detectGps;
+
+    window.onManualOriginChange = function() {
+        const val = document.getElementById("manualOriginSelect").value;
+
+        if (val === "gps") {
+            detectGps();
+            return;
+        }
+
+        const reg = DATA.TRIPURA_REGIONS[val];
+
+        if (reg) {
+            state.origin = LOC.setManualLocation({
+                lat: reg.lat,
+                lng: reg.lng,
+                region: val,
+                label: reg.label + " Center"
+            });
+
+            document.getElementById("gpsStatusLabel").textContent =
+                "📍 Manual Start: " + reg.label + " Center";
+
+            renderPandals();
+        }
+    };
+
+    window.setCategory = function(cat,btn) {
+        state.activeFilter = cat;
+
+        document.querySelectorAll("#categoryChips .filter-chip")
+            .forEach(el => el.classList.remove("active"));
+
+        if (btn) btn.classList.add("active");
+
+        renderPandals();
+    };
+
+    window.toggleTripPick = function(id) {
+        ITIN.toggleSelectedPandal(id);
+        renderPandals();
+        updateFloatingBar();
+    };
+
+    window.clearTripSelection = function() {
+        ITIN.setSelectedPandalIds([]);
+        renderPandals();
+        updateFloatingBar();
+    };
+
+    window.openSelectedItinerary = function() {
+        window.location.href = "itinerary.html?mode=manual";
+    };
+
+    function updateFloatingBar() {
+        const selected = ITIN.getSelectedPandalIds();
+        const bar = document.getElementById("floatingPlanBar");
+
+        if (selected.length > 0) {
+            document.getElementById("selectedCountText").textContent =
+                selected.length +
+                (selected.length === 1
+                    ? " Pandal Selected"
+                    : " Pandals Selected");
+
+            bar.classList.add("visible");
+        } else {
+            bar.classList.remove("visible");
+        }
+    }
+
+    function populateLocalityOptions() {
+        const district = document.getElementById("districtSelect").value;
+        const localitySel = document.getElementById("localitySelect");
+        const prev = localitySel.value;
+        const seen = new Set();
+
+        DATA.SMART_FEST_PANDALS.forEach(p => {
+            if (district === "all" || p.district === district) {
+                if (p.locality) seen.add(p.locality);
+            }
+        });
+
+        const sorted = Array.from(seen).sort();
+
+        localitySel.innerHTML =
+            "<option value='all'>All Localities</option>" +
+            sorted.map(loc =>
+                "<option value='" + escapeHtml(loc) + "'>" +
+                escapeHtml(loc) +
+                "</option>"
+            ).join("");
+
+        localitySel.value = sorted.includes(prev) ? prev : "all";
+    }
+
+    window.onDistrictChange = function() {
+        populateLocalityOptions();
+        renderPandals();
+    };
+
+    function renderPandals() {
+        if (!DATA || !DATA.SMART_FEST_PANDALS || !ITIN) {
+            document.getElementById("pandalList").innerHTML =
+                "<div style='padding:20px;color:#ffb84d;text-align:center;'>Puja data could not be loaded. Please check your JavaScript files.</div>";
+            return;
+        }
+
+        const query =
+            document.getElementById("searchInput").value.trim().toLowerCase();
+
+        const district =
+            document.getElementById("districtSelect").value;
+
+        const locality =
+            document.getElementById("localitySelect").value;
+
+        const verification =
+            document.getElementById("verificationSelect").value;
+
+        const selectedIds = ITIN.getSelectedPandalIds();
+        const container = document.getElementById("pandalList");
+
+        let items = DATA.SMART_FEST_PANDALS.map(p =>
+            Object.assign({},p,{
+                distanceKm: haversineKm(
+                    state.origin.lat,
+                    state.origin.lng,
+                    p.lat,
+                    p.lng
+                )
+            })
+        );
+
+        items = items.filter(p => {
+            const matchDistrict =
+                district === "all" || p.district === district;
+
+            const matchLocality =
+                locality === "all" || p.locality === locality;
+
+            const matchVerify =
+                verification === "all" ||
+                p.verificationStatus === verification;
+
+            const matchCat =
+                state.activeFilter === "all" ||
+                state.activeFilter === "nearby" ||
+                p.type === state.activeFilter;
+
+            const matchQuery =
+                !query ||
+                String(p.name || "").toLowerCase().includes(query) ||
+                String(p.address || "").toLowerCase().includes(query) ||
+                String(p.locality || "").toLowerCase().includes(query) ||
+                String(p.districtLabel || "").toLowerCase().includes(query) ||
+                String(p.categoryLabel || "").toLowerCase().includes(query) ||
+                String(p.pinCode || "").toLowerCase().includes(query);
+
+            return matchDistrict &&
+                matchLocality &&
+                matchVerify &&
+                matchCat &&
+                matchQuery;
+        });
+
+        if (state.activeFilter === "nearby") {
+            items.sort((a,b) => a.distanceKm - b.distanceKm);
+        }
+
+        const verifiedCount =
+            items.filter(p => p.verificationStatus === "verified").length;
+
+        const pendingCount = items.length - verifiedCount;
+
+        document.getElementById("pandalCountLabel").textContent =
+            items.length + " Entries";
+
+        document.getElementById("directoryStatsText").textContent =
+            "Showing " + items.length +
+            " entries across Tripura (" +
+            verifiedCount + " verified locations, " +
+            pendingCount + " pending exact verification)";
+
+        if (!items.length) {
+            container.innerHTML =
+                "<div style='padding:26px;text-align:center;color:#918a82;font-size:13px;grid-column:1/-1;'>No Puja entries match your selected filters.</div>";
+            return;
+        }
+
+        container.innerHTML = items.map(p => {
+            const isAdded = selectedIds.includes(p.id);
+            const isVerified = p.verificationStatus === "verified";
+
+            const gmapsDirectionsUrl = isVerified
+                ? "https://www.google.com/maps/dir/?api=1&destination=" +
+                  encodeURIComponent(p.lat + "," + p.lng)
+                : (p.googleMapsUrl || "https://www.google.com/maps");
+
+            const coordsText = isVerified
+                ? p.lat.toFixed(4) + ", " + p.lng.toFixed(4)
+                : "Area center only (Exact mandap coords pending)";
+
+            const contactText = p.contactNumber
+                ? escapeHtml(p.contactNumber) +
+                  (p.contactNote
+                    ? " (" + escapeHtml(p.contactNote) + ")"
+                    : "")
+                : "Committee phone pending verification";
+
+            return (
+                "<div class='puja-card " +
+                (isAdded ? "selected-trip " : "") +
+                (!isVerified ? "pending-card" : "") + "'>" +
+
+                    "<div class='puja-photo'>" +
+                        "<span class='swastik-cover' aria-label='Traditional Hindu Swastik'>卐</span>" +
+
+                        "<span class='verify-pill " +
+                        (isVerified ? "verified" : "pending") + "'>" +
+                        (isVerified ? "✓ Verified" : "⏳ Pending Verification") +
+                        "</span>" +
+
+                        "<span class='distance-pill'>📏 " +
+                        p.distanceKm.toFixed(1) + " km away</span>" +
+
+                        "<span class='category-pill'>" +
+                        escapeHtml((p.categoryIcon || "卐") + " " + (p.categoryLabel || "Puja")) +
+                        "</span>" +
+                    "</div>" +
+
+                    "<div class='puja-body'>" +
+
+                        "<h3>" +
+                        "<span class='swastik-inline'>" + escapeHtml(p.categoryIcon || "卐") + "</span> " +
+                        escapeHtml(p.name) +
+                        "</h3>" +
+
+                        "<p class='loc-line'>📍 " +
+                        escapeHtml(p.address || "") +
+                        "</p>" +
+
+                        "<p class='meta-line'>🏛️ <strong>" +
+                        escapeHtml(p.districtLabel || "") +
+                        "</strong> • " +
+                        escapeHtml(p.locality || "") +
+                        (p.pinCode
+                            ? " • PIN " + escapeHtml(p.pinCode)
+                            : " • PIN Pending") +
+                        "</p>" +
+
+                        "<p class='meta-line'>🛰️ " +
+                        escapeHtml(coordsText) +
+                        " • 📞 " + contactText +
+                        "</p>" +
+
+                        "<p class='desc-line'>" +
+                        escapeHtml(p.description || "") +
+                        "</p>" +
+
+                        "<p class='hours-line'>🕒 " +
+                        escapeHtml(p.openingInfo || "Timing information unavailable") +
+                        "</p>" +
+
+                        "<div class='card-actions'>" +
+
+                            (isVerified
+                                ? "<button class='map-btn trip-add-btn " +
+                                  (isAdded ? "added" : "") +
+                                  "' onclick=\"window.toggleTripPick('" +
+                                  escapeHtml(p.id) + "')\">" +
+                                  (isAdded ? "✓ Added to Trip" : "+ Add to Trip") +
+                                  "</button>"
+                                : "") +
+
+                            (isVerified
+                                ? "<a href='map.html?pandal=" +
+                                  encodeURIComponent(p.id) +
+                                  "' class='map-btn traffic-btn'>🗺️ View on Map</a>"
+                                : "") +
+
+                            "<a href='" + escapeHtml(gmapsDirectionsUrl) +
+                            "' target='_blank' rel='noopener noreferrer' class='map-btn'>📍 Get Directions</a>" +
+
+                            "<a href='puja-details.html?id=" +
+                            encodeURIComponent(p.id) +
+                            "' class='map-btn'>Details</a>" +
+
+                        "</div>" +
+                    "</div>" +
+                "</div>"
+            );
+        }).join("");
+    }
+
+    window.renderPandals = renderPandals;
+
+    document.addEventListener("DOMContentLoaded",function() {
+        if (!DATA || !DATA.SMART_FEST_PANDALS) {
+            document.getElementById("pandalList").innerHTML =
+                "<div style='padding:20px;color:#ffb84d;text-align:center;'>Unable to load Puja data. Check js/pandal-data.js.</div>";
+            return;
+        }
+
+        populateLocalityOptions();
+
+        const params = new URLSearchParams(window.location.search);
+        const cat = params.get("category");
+        const district = params.get("district");
+
+        if (
+            district &&
+            document.getElementById("districtSelect")
+                .querySelector("option[value='" + district + "']")
+        ) {
+            document.getElementById("districtSelect").value = district;
+            populateLocalityOptions();
+        }
+
+        if (
+            cat &&
+            (DATA.PUJA_CATEGORIES[cat] ||
+             ["all","nearby"].includes(cat))
+        ) {
+            const btn = document.querySelector(
+                "#categoryChips .filter-chip[data-cat='" + cat + "']"
+            );
+
+            if (btn) setCategory(cat,btn);
+        }
+
+        updateFloatingBar();
+        renderPandals();
+        detectGps();
+    });
+
+})();
+</script>
+
+</body>
+</html>

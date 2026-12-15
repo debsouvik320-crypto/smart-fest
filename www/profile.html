@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="theme-color" content="#090806">
+
+<meta name="application-name" content="SMART FEST">
+<title>Profile | SMART FEST</title>
+
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    background: #050505;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+
+    background: #050505;
+
+    color: #fff;
+
+    display: flex;
+    justify-content: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+
+    background:
+        linear-gradient(
+            180deg,
+            #15100b,
+            #090806
+        );
+
+    padding-bottom: 92px;
+
+    position: relative;
+
+    overflow-x: hidden;
+
+    box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.8);
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.header {
+
+    background:
+        rgba(255, 255, 255, 0.03);
+
+    border-bottom:
+        1px solid rgba(255, 215, 0, 0.15);
+
+    padding: 18px;
+
+    backdrop-filter: blur(10px);
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 10;
+}
+
+.top-row {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+}
+
+.back-btn {
+
+    width: 40px;
+    height: 40px;
+
+    border:
+        1px solid rgba(255, 255, 255, 0.15);
+
+    border-radius: 12px;
+
+    background:
+        rgba(255, 255, 255, 0.08);
+
+    color: #ff9d00;
+
+    font-size: 20px;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    transition: 0.2s;
+}
+
+.back-btn:active {
+
+    transform: scale(0.92);
+
+    background:
+        rgba(255, 255, 255, 0.15);
+}
+
+.brand-text h1 {
+
+    font-size: 18px;
+
+    font-weight: 700;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #ffb347
+        );
+
+    -webkit-background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-text p {
+
+    font-size: 11px;
+
+    color: #827a72;
+
+    margin-top: 2px;
+}
+
+
+/* =========================================
+   TITLE
+========================================= */
+
+.page-header {
+
+    padding:
+        20px
+        18px
+        14px;
+}
+
+.page-header small {
+
+    color: #d7a34a;
+
+    font-size: 10px;
+
+    letter-spacing: 1.4px;
+
+    font-weight: 700;
+}
+
+.page-header h2 {
+
+    font-size: 26px;
+
+    margin-top: 6px;
+
+    font-weight: 700;
+
+    color: #ffffff;
+}
+
+.page-header p {
+
+    color: #918a82;
+
+    font-size: 12px;
+
+    margin-top: 6px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   USER CARD
+========================================= */
+
+.user-card {
+
+    margin: 0 16px;
+
+    padding: 18px;
+
+    border-radius: 18px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #21170e,
+            #110d09
+        );
+
+    border:
+        1px solid rgba(228, 173, 76, 0.2);
+}
+
+.user-avatar {
+
+    width: 54px;
+    height: 54px;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 26px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #e5b94f,
+            #9d4721
+        );
+
+    box-shadow:
+        0 0 10px
+        rgba(229, 185, 79, 0.3);
+}
+
+.user-details h3 {
+
+    font-size: 17px;
+
+    color: #ffffff;
+
+    font-weight: 700;
+}
+
+.user-details p {
+
+    color: #ffb84d;
+
+    font-size: 12px;
+
+    margin-top: 2px;
+}
+
+
+/* =========================================
+   SECTION
+========================================= */
+
+.section {
+
+    padding: 0 16px;
+
+    margin-top: 22px;
+}
+
+.section-title {
+
+    margin-bottom: 12px;
+}
+
+.section-title h3 {
+
+    font-size: 15px;
+
+    color: #f0c568;
+}
+
+
+/* =========================================
+   MENU
+========================================= */
+
+.menu {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+.menu-item {
+
+    min-height: 60px;
+
+    padding: 12px;
+
+    border-radius: 16px;
+
+    border:
+        1px solid rgba(255, 255, 255, 0.08);
+
+    background: #14110e;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.menu-item:active {
+
+    background: #1d1814;
+}
+
+.menu-icon {
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 12px;
+
+    background: #241a10;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 18px;
+}
+
+.menu-content {
+
+    flex: 1;
+}
+
+.menu-content strong {
+
+    display: block;
+
+    font-size: 13px;
+
+    color: #ffffff;
+}
+
+.menu-content p {
+
+    color: #888077;
+
+    font-size: 10px;
+
+    margin-top: 3px;
+}
+
+.menu-arrow {
+
+    color: #a78a55;
+
+    font-size: 18px;
+}
+
+
+/* =========================================
+   DETAILS BOX
+========================================= */
+
+.details-box {
+
+    margin-top: 6px;
+
+    background:
+        rgba(255, 255, 255, 0.03);
+
+    border:
+        1px dashed rgba(255, 184, 77, 0.3);
+
+    border-radius: 14px;
+
+    padding: 12px;
+
+    display: none;
+}
+
+.details-box.active {
+
+    display: block;
+}
+
+
+/* =========================================
+   HISTORY
+========================================= */
+
+.history-item {
+
+    position: relative;
+
+    padding: 12px 0;
+
+    border-bottom:
+        1px solid rgba(255, 255, 255, 0.06);
+}
+
+.history-item:last-child {
+
+    border-bottom: none;
+}
+
+.history-top {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+}
+
+.history-icon {
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #dcae4b,
+            #8e401e
+        );
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 17px;
+}
+
+.history-info {
+
+    flex: 1;
+
+    min-width: 0;
+}
+
+.history-info strong {
+
+    display: block;
+
+    color: #fff;
+
+    font-size: 12px;
+}
+
+.history-info p {
+
+    margin-top: 4px;
+
+    color: #aaa;
+
+    font-size: 10px;
+}
+
+.history-info small {
+
+    display: block;
+
+    margin-top: 5px;
+
+    color: #756d65;
+
+    font-size: 9px;
+}
+
+.history-delete {
+
+    border: none;
+
+    background:
+        rgba(255,70,70,.08);
+
+    color: #ff7777;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+}
+
+.history-delete:active {
+
+    transform: scale(.92);
+}
+
+.empty-history {
+
+    text-align: center;
+
+    padding: 18px 5px;
+}
+
+.empty-history-icon {
+
+    font-size: 27px;
+
+    margin-bottom: 7px;
+}
+
+.empty-history h4 {
+
+    font-size: 13px;
+
+    color: #eee;
+}
+
+.empty-history p {
+
+    margin-top: 5px;
+
+    color: #777;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+.clear-history-btn {
+
+    width: 100%;
+
+    margin-top: 10px;
+
+    height: 38px;
+
+    border-radius: 11px;
+
+    border:
+        1px solid rgba(255,100,100,.15);
+
+    background:
+        rgba(255,80,80,.06);
+
+    color: #ff8585;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* =========================================
+   EMERGENCY
+========================================= */
+
+.emergency-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 12px;
+}
+
+.emergency-title h3 {
+
+    font-size: 15px;
+
+    color: #ff6b6b;
+}
+
+.emergency-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 10px;
+}
+
+.emergency-card {
+
+    padding: 14px 12px;
+
+    border-radius: 16px;
+
+    border:
+        1px solid rgba(255, 255, 255, 0.08);
+
+    background: #14110e;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.emergency-card:active {
+
+    transform: scale(0.97);
+}
+
+.emergency-icon {
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 11px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #251910;
+
+    margin-bottom: 8px;
+
+    font-size: 18px;
+}
+
+.emergency-card h4 {
+
+    font-size: 12px;
+
+    color: #ffffff;
+}
+
+.emergency-card p {
+
+    color: #888077;
+
+    font-size: 9px;
+
+    margin-top: 3px;
+}
+
+
+/* =========================================
+   TRADITION
+========================================= */
+
+.tradition {
+
+    margin:
+        22px
+        16px
+        0;
+
+    padding:
+        20px
+        16px;
+
+    text-align: center;
+
+    border-radius: 18px;
+
+    border:
+        1px solid rgba(228, 173, 76, 0.15);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(228, 173, 76, 0.08),
+            transparent 65%
+        ),
+        #120d09;
+}
+
+.tradition div {
+
+    color: #d7a34a;
+
+    font-size: 18px;
+
+    margin-bottom: 6px;
+}
+
+.tradition h3 {
+
+    color: #e9c77d;
+
+    font-size: 15px;
+}
+
+.tradition p {
+
+    color: #888077;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+
+    margin-top: 6px;
+}
+
+
+/* =========================================
+   BOTTOM NAV
+========================================= */
+
+.bottom-nav {
+
+    position: fixed;
+
+    bottom: 0;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 100%;
+
+    max-width: 430px;
+
+    height: 64px;
+
+    background:
+        rgba(18, 18, 18, 0.95);
+
+    border-top:
+        1px solid rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(12px);
+
+    display: flex;
+
+    justify-content: space-around;
+
+    align-items: center;
+
+    z-index: 100;
+}
+
+.nav-item {
+
+    color: #777777;
+
+    text-align: center;
+
+    font-size: 9px;
+
+    padding: 5px 6px;
+
+    min-width: 54px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 3px;
+
+    text-decoration: none;
+}
+
+.nav-item.active {
+
+    color: #ffb84d;
+
+    font-weight: 700;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="top-row">
+
+            <button
+                class="back-btn"
+                onclick="goHome()"
+            >
+                ←
+            </button>
+
+            <div class="brand-text">
+
+                <h1>
+                    <span style="color:#e4ad4c;-webkit-text-fill-color:#e4ad4c;">卐</span> SMART FEST
+                </h1>
+
+                <p>
+                    Your Puja Discovery Guide
+                </p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- PAGE TITLE -->
+
+    <div class="page-header">
+
+        <small>
+            YOUR ACCOUNT
+        </small>
+
+        <h2>
+            My Profile
+        </h2>
+
+        <p>
+            Manage your account, journey and emergency assistance.
+        </p>
+
+    </div>
+
+
+    <!-- USER -->
+
+    <div class="user-card">
+
+        <div
+            class="user-avatar"
+            id="avatarLetter"
+        >
+            👤
+        </div>
+
+        <div class="user-details" style="flex:1;min-width:0;">
+
+            <h3 id="userNameDisplay">
+                Guest User
+            </h3>
+
+            <p id="userContactDisplay">
+                Logged in via Email / Guest
+            </p>
+
+            <div id="accountStatusRow" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACCOUNT -->
+
+    <section class="section">
+
+        <div class="section-title">
+
+            <h3>
+                My Account Settings
+            </h3>
+
+        </div>
+
+
+        <div class="menu">
+
+
+            <!-- ADDRESS -->
+
+            <div
+                class="menu-item"
+                onclick="toggleAddressBox()"
+            >
+
+                <div class="menu-icon">
+                    📍
+                </div>
+
+                <div class="menu-content">
+
+                    <strong>
+                        My Address
+                    </strong>
+
+                    <p id="savedAddressSub">
+                        Click to view detected location
+                    </p>
+
+                </div>
+
+                <div class="menu-arrow">
+                    ›
+                </div>
+
+            </div>
+
+
+            <div
+                id="addressDetailsBox"
+                class="details-box"
+            >
+
+                <p
+                    id="addressText"
+                    style="
+                    font-size:12px;
+                    color:#ffcc66;
+                    "
+                >
+                    Loading location...
+                </p>
+
+            </div>
+
+
+            <!-- HISTORY -->
+
+            <div
+                class="menu-item"
+                onclick="toggleHistoryBox()"
+            >
+
+                <div class="menu-icon">
+                    🕘
+                </div>
+
+                <div class="menu-content">
+
+                    <strong>
+                        My History
+                    </strong>
+
+                    <p>
+                        View saved Puja roadmap history
+                    </p>
+
+                </div>
+
+                <div class="menu-arrow">
+                    ›
+                </div>
+
+            </div>
+
+
+            <div
+                id="historyDetailsBox"
+                class="details-box"
+            >
+
+                <div id="historyListContent">
+
+                </div>
+
+            </div>
+
+
+            <!-- MY TRIPS -->
+
+            <div
+                class="menu-item"
+                onclick="window.location.href='trips.html'"
+            >
+
+                <div class="menu-icon">
+                    🧳
+                </div>
+
+                <div class="menu-content">
+
+                    <strong>
+                        My Saved Trips
+                    </strong>
+
+                    <p>
+                        View, edit, or reopen saved Puja itineraries
+                    </p>
+
+                </div>
+
+                <div class="menu-arrow">
+                    ›
+                </div>
+
+            </div>
+
+
+            <!-- LOGOUT / AUTH -->
+
+            <div
+                class="menu-item"
+                id="logoutMenuBtn"
+                onclick="handleProfileLogout()"
+            >
+
+                <div class="menu-icon">
+                    🚪
+                </div>
+
+                <div class="menu-content">
+
+                    <strong id="logoutBtnTitle">
+                        Sign Out
+                    </strong>
+
+                    <p id="logoutBtnSub">
+                        Switch account or sign in with email
+                    </p>
+
+                </div>
+
+                <div class="menu-arrow">
+                    ›
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- EMERGENCY -->
+
+    <section class="section">
+
+        <div class="emergency-title">
+
+            <span>
+                🆘
+            </span>
+
+            <h3>
+                Help & Emergency Assistance
+            </h3>
+
+        </div>
+
+
+        <div class="emergency-grid">
+
+
+            <div
+                class="emergency-card"
+                onclick="callNumber('100')"
+            >
+
+                <div class="emergency-icon">
+                    👮
+                </div>
+
+                <h4>
+                    Police
+                </h4>
+
+                <p>
+                    Call 100 Emergency
+                </p>
+
+            </div>
+
+
+            <div
+                class="emergency-card"
+                onclick="callNumber('101')"
+            >
+
+                <div class="emergency-icon">
+                    🚒
+                </div>
+
+                <h4>
+                    Fire Service
+                </h4>
+
+                <p>
+                    Call 101 Emergency
+                </p>
+
+            </div>
+
+
+            <div
+                class="emergency-card"
+                onclick="callNumber('108')"
+            >
+
+                <div class="emergency-icon">
+                    🚑
+                </div>
+
+                <h4>
+                    Ambulance
+                </h4>
+
+                <p>
+                    Call 108 Emergency
+                </p>
+
+            </div>
+
+
+            <div
+                class="emergency-card"
+                onclick="findHospital()"
+            >
+
+                <div class="emergency-icon">
+                    🏥
+                </div>
+
+                <h4>
+                    Nearby Hospital
+                </h4>
+
+                <p>
+                    Open in Google Maps
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- TRADITION -->
+
+    <div class="tradition">
+
+        <div style="color:#e4ad4c;font-size:22px;font-family:'Segoe UI Symbol','Nirmala UI',sans-serif;margin-bottom:8px;">
+            卐
+        </div>
+
+        <h3>
+            Faith • Tradition • Journey
+        </h3>
+
+        <p>
+            Your spiritual companion for discovering
+            the beautiful Puja traditions of Tripura.
+        </p>
+
+    </div>
+
+
+</div>
+
+
+<!-- BOTTOM NAV -->
+
+<nav class="bottom-nav">
+
+
+    <a
+        href="index.html"
+        class="nav-item"
+    >
+
+        <span>
+            🏠
+        </span>
+
+        Home
+
+    </a>
+
+
+    <a
+        href="explore.html"
+        class="nav-item"
+    >
+
+        <span>
+            🔍
+        </span>
+
+        Explore
+
+    </a>
+
+
+    <a
+        href="itinerary.html"
+        class="nav-item"
+    >
+
+        <span>
+            ✨
+        </span>
+
+        AI Trip
+
+    </a>
+
+
+    <a
+        href="map.html"
+        class="nav-item"
+    >
+
+        <span>
+            🚦
+        </span>
+
+        Live Map
+
+    </a>
+
+
+    <a
+        href="trips.html"
+        class="nav-item"
+    >
+
+        <span>
+            🧳
+        </span>
+
+        My Trips
+
+    </a>
+
+
+    <a
+        href="profile.html"
+        class="nav-item active"
+    >
+
+        <span>
+            👤
+        </span>
+
+        Profile
+
+    </a>
+
+
+</nav>
+
+
+<script src="js/auth-service.js"></script>
+<script src="js/location-service.js"></script>
+<script>
+
+
+/* =========================================
+   HOME
+========================================= */
+
+function goHome(){
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+/* =========================================
+   USER
+========================================= */
+
+function loadLoggedInUser(){
+
+    let userObj = null;
+
+    try{
+
+        userObj =
+            JSON.parse(
+                localStorage.getItem(
+                    "pujaLoggedInUser"
+                )
+            );
+
+    }catch(error){
+
+        userObj = null;
+
+    }
+
+
+    if(
+        userObj &&
+        userObj.name
+    ){
+
+        document
+            .getElementById("userNameDisplay")
+            .textContent =
+            userObj.name;
+
+
+        document
+            .getElementById("userContactDisplay")
+            .textContent =
+            userObj.isGuest
+                ? "Guest Mode (Sign in to save trips permanently)"
+                : (userObj.email || userObj.phone || "Registered SMART FEST Account");
+
+
+        document
+            .getElementById("avatarLetter")
+            .textContent =
+            userObj.name
+                .charAt(0)
+                .toUpperCase();
+
+        renderAccountStatus(userObj);
+
+    }
+
+    else{
+
+        /*
+           Existing default user
+        */
+
+        document
+            .getElementById("userNameDisplay")
+            .textContent =
+            "Guest Explorer";
+
+
+        document
+            .getElementById("userContactDisplay")
+            .textContent =
+            "Not signed in";
+
+
+        document
+            .getElementById("avatarLetter")
+            .textContent =
+            "G";
+
+        renderAccountStatus({ isGuest: true });
+
+    }
+
+}
+
+function renderAccountStatus(userObj){
+    const row = document.getElementById("accountStatusRow");
+    const logoutTitle = document.getElementById("logoutBtnTitle");
+    const logoutSub = document.getElementById("logoutBtnSub");
+    if(!row) return;
+
+    if(userObj && userObj.isGuest){
+        row.innerHTML =
+            "<span style='font-size:10px;padding:3px 8px;border-radius:99px;background:rgba(245,158,11,0.14);color:#fcd34d;font-weight:700;'>Guest Session</span>" +
+            "<button onclick=\"window.location.href='login.html?mode=register'\" style='font-size:10px;padding:3px 9px;border-radius:99px;border:1px solid #e4ad4c;background:rgba(228,173,76,0.15);color:#f4ca70;font-weight:700;cursor:pointer;'>Create Account</button>";
+        if(logoutTitle) logoutTitle.textContent = "Sign In / Register";
+        if(logoutSub) logoutSub.textContent = "Create an account to permanently save trips";
+    } else if(userObj && userObj.emailVerified){
+        row.innerHTML =
+            "<span style='font-size:10px;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,0.14);color:#86efac;font-weight:700;'>✓ Verified Email</span>";
+        if(logoutTitle) logoutTitle.textContent = "Logout";
+        if(logoutSub) logoutSub.textContent = "Sign out of your SMART FEST account";
+    } else {
+        row.innerHTML =
+            "<span style='font-size:10px;padding:3px 8px;border-radius:99px;background:rgba(249,115,22,0.14);color:#fed7aa;font-weight:700;'>Email Unverified</span>" +
+            "<button onclick=\"window.location.href='login.html'\" style='font-size:10px;padding:3px 9px;border-radius:99px;border:1px solid #e4ad4c;background:rgba(228,173,76,0.15);color:#f4ca70;font-weight:700;cursor:pointer;'>Verify / Switch</button>";
+        if(logoutTitle) logoutTitle.textContent = "Logout";
+        if(logoutSub) logoutSub.textContent = "Sign out of your SMART FEST account";
+    }
+}
+
+function handleProfileLogout(){
+    if(window.FESTIGO_AUTH){
+        window.FESTIGO_AUTH.logout("login.html");
+    } else {
+        localStorage.removeItem("tripuraLoggedIn");
+        window.location.replace("login.html");
+    }
+}
+
+
+/* =========================================
+   ADDRESS
+========================================= */
+
+function toggleAddressBox(){
+
+    const box =
+        document.getElementById(
+            "addressDetailsBox"
+        );
+
+
+    box.classList.toggle("active");
+
+
+    if(
+        box.classList.contains("active")
+    ){
+
+        fetchCurrentGPSAddress();
+
+    }
+
+}
+
+
+function fetchCurrentGPSAddress(){
+
+    const addressText =
+        document.getElementById(
+            "addressText"
+        );
+
+
+    addressText.innerHTML =
+        "Detecting current location... 📡";
+
+
+    if(
+        "geolocation" in navigator
+    ){
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position){
+
+                const lat =
+                    position.coords.latitude
+                        .toFixed(4);
+
+                const lng =
+                    position.coords.longitude
+                        .toFixed(4);
+
+
+                const locStr =
+                    `Current Location<br>
+                    Lat: ${lat}<br>
+                    Lng: ${lng}`;
+
+
+                addressText.innerHTML =
+                    "<b>Current Location:</b><br>" +
+                    locStr;
+
+
+                document
+                    .getElementById(
+                        "savedAddressSub"
+                    )
+                    .textContent =
+                    `Lat ${lat}, Lng ${lng}`;
+
+            },
+
+
+            function(error){
+
+                addressText.innerHTML =
+                    "📍 Agartala, West Tripura";
+
+
+                document
+                    .getElementById(
+                        "savedAddressSub"
+                    )
+                    .textContent =
+                    "Agartala, West Tripura";
+
+            }
+
+        );
+
+    }
+
+    else{
+
+        addressText.innerHTML =
+            "📍 Agartala, West Tripura";
+
+    }
+
+}
+
+
+/* =========================================
+   HISTORY BOX
+========================================= */
+
+function toggleHistoryBox(){
+
+    const box =
+        document.getElementById(
+            "historyDetailsBox"
+        );
+
+
+    box.classList.toggle("active");
+
+
+    if(
+        box.classList.contains("active")
+    ){
+
+        renderHistory();
+
+    }
+
+}
+
+
+/* =========================================
+   PUJA NAME
+========================================= */
+
+function getPujaName(type){
+
+    if(type === "durga"){
+        return "Durga Puja";
+    }
+
+    if(type === "kali"){
+        return "Kali Puja";
+    }
+
+    if(type === "jagaddhatri"){
+        return "Jagaddhatri Puja";
+    }
+
+    return "Puja";
+
+}
+
+
+/* =========================================
+   LOCATION NAME
+========================================= */
+
+function getLocationName(location){
+
+    const names = {
+
+        kumarghat:"Kumarghat",
+
+        agartala:"Agartala",
+
+        dharmanagar:"Dharmanagar",
+
+        kailashahar:"Kailashahar",
+
+        udaipur:"Udaipur",
+
+        belonia:"Belonia",
+
+        bishalgarh:"Bishalgarh",
+
+        ranirbazar:"Ranirbazar",
+
+        jirania:"Jirania",
+
+        ambassa:"Ambassa"
+
+    };
+
+
+    return names[location] ||
+        location ||
+        "Unknown Location";
+
+}
+
+
+/* =========================================
+   RENDER HISTORY
+========================================= */
+
+function renderHistory(){
+
+    const container =
+        document.getElementById(
+            "historyListContent"
+        );
+
+
+    let history = [];
+
+
+    try{
+
+        history =
+            JSON.parse(
+                localStorage.getItem(
+                    "pujaRoadmapHistory"
+                )
+            ) || [];
+
+    }catch(error){
+
+        history = [];
+
+    }
+
+
+    /*
+       No history
+    */
+
+    if(history.length === 0){
+
+        container.innerHTML = `
+
+            <div class="empty-history">
+
+                <div class="empty-history-icon">
+                    🗺️
+                </div>
+
+                <h4>
+                    No History Yet
+                </h4>
+
+                <p>
+                    Build a roadmap from the Roadmap
+                    page and it will appear here.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    let html = "";
+
+
+    history.forEach(function(item,index){
+
+        const pujaName =
+            getPujaName(
+                item.pujaType
+            );
+
+
+        const locationName =
+            getLocationName(
+                item.location
+            );
+
+
+        html += `
+
+            <div class="history-item">
+
+                <div class="history-top">
+
+                    <div class="history-icon">
+                        🗺️
+                    </div>
+
+
+                    <div class="history-info">
+
+                        <strong>
+                            ${pujaName}
+                        </strong>
+
+                        <p>
+                            📍 ${locationName}
+                        </p>
+
+                        <small>
+                            ${item.clubsCount || 0}
+                            ${(item.clubsCount === 1) ? "stop" : "stops"}
+                            &nbsp; • &nbsp;
+                            ${item.date || ""}
+                            ${item.time ? " • " + item.time : ""}
+                        </small>
+
+                    </div>
+
+
+                    <button
+                        class="history-delete"
+                        onclick="deleteHistory(${item.id})"
+                        title="Delete"
+                    >
+                        ✕
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+    });
+
+
+    html += `
+
+        <button
+            class="clear-history-btn"
+            onclick="clearAllHistory()"
+        >
+            🗑 Clear All History
+        </button>
+
+    `;
+
+
+    container.innerHTML = html;
+
+}
+
+
+/* =========================================
+   DELETE ONE HISTORY
+========================================= */
+
+function deleteHistory(id){
+
+    if(
+        !confirm(
+            "Delete this roadmap from your history?"
+        )
+    ){
+
+        return;
+
+    }
+
+
+    let history = [];
+
+
+    try{
+
+        history =
+            JSON.parse(
+                localStorage.getItem(
+                    "pujaRoadmapHistory"
+                )
+            ) || [];
+
+    }catch(error){
+
+        history = [];
+
+    }
+
+
+    history =
+        history.filter(
+            function(item){
+                return item.id !== id;
+            }
+        );
+
+
+    localStorage.setItem(
+        "pujaRoadmapHistory",
+        JSON.stringify(history)
+    );
+
+
+    renderHistory();
+
+}
+
+
+/* =========================================
+   CLEAR ALL
+========================================= */
+
+function clearAllHistory(){
+
+    if(
+        !confirm(
+            "Are you sure you want to clear all roadmap history?"
+        )
+    ){
+
+        return;
+
+    }
+
+
+    localStorage.removeItem(
+        "pujaRoadmapHistory"
+    );
+
+
+    renderHistory();
+
+}
+
+
+/* =========================================
+   EMERGENCY
+========================================= */
+
+function callNumber(number){
+
+    window.location.href =
+        "tel:" + number;
+
+}
+
+
+function findHospital(){
+
+    window.open(
+        "https://www.google.com/maps/search/hospitals+near+me",
+        "_blank"
+    );
+
+}
+
+
+/* =========================================
+   PAGE LOAD
+========================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function(){
+
+        loadLoggedInUser();
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>

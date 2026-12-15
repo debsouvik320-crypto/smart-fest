@@ -1,0 +1,20 @@
+{
+  "description": "Verified Tripura Puja crowd advisories, road closures, diversions, and vehicle restrictions. Add only verified official entries; never fake alerts.",
+  "schema": {
+    "id": "string",
+    "type": "road_closure | diversion | restricted_entry | high_crowd",
+    "severity": "moderate | heavy | severe",
+    "title": "string",
+    "message": "string",
+    "location": "string",
+    "pandalId": "optional string",
+    "lat": "number",
+    "lng": "number",
+    "radiusMeters": "number",
+    "source": "string",
+    "verified": true,
+    "reportedAt": "ISO-8601 timestamp",
+    "expiresAt": "ISO-8601 timestamp or null"
+  },
+  "alerts": []
+}

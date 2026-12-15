@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="application-name" content="SMART FEST">
+    <title>Puja Details | SMART FEST</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #090909;
+            color: #fff;
+        }
+
+        .app {
+            max-width: 680px;
+            margin: auto;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+
+        .top {
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid #40301d;
+            background: #15120f;
+            color: #e5b454;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .top h1 {
+            font-size: 20px;
+            color: #f0bd59;
+        }
+
+        .banner {
+            margin: 5px 18px 20px;
+            height: 132px;
+            border-radius: 18px;
+            background: #14100c;
+            border: 1px solid #30251b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .banner-swastik {
+            font-family: "Segoe UI Symbol", "Nirmala UI", "Noto Sans", sans-serif;
+            font-size: 40px;
+            line-height: 1;
+            color: #e4ad4c;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .status-badge.verified {
+            background: rgba(20, 83, 45, 0.5);
+            border: 1px solid rgba(34, 197, 94, 0.55);
+            color: #bbf7d0;
+        }
+
+        .status-badge.pending {
+            background: rgba(120, 53, 15, 0.5);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #fde68a;
+        }
+
+        .content {
+            padding: 0 20px;
+        }
+
+        .content h2 {
+            font-size: 24px;
+            color: #f0bd59;
+            margin-bottom: 6px;
+        }
+
+        .location {
+            color: #c8bfb5;
+            font-size: 13px;
+            margin-bottom: 16px;
+            line-height: 1.45;
+        }
+
+        .box {
+            background: #14110e;
+            border: 1px solid #30251b;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .box h3 {
+            color: #e5b454;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .box p {
+            color: #c0b7ad;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .meta-cell {
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .meta-cell small {
+            display: block;
+            font-size: 10px;
+            color: #8f877d;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .meta-cell strong {
+            font-size: 12px;
+            color: #fff;
+            word-break: break-word;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 13px 10px;
+            border-radius: 12px;
+            border: 1px solid #73501e;
+            background: #17120d;
+            color: #e5b454;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .primary {
+            background: linear-gradient(90deg, #d39a2c, #a95122);
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <div class="top">
+        <button class="back" onclick="history.back()" aria-label="Back">‹</button>
+        <h1>卐 Puja Directory Details</h1>
+    </div>
+
+    <div class="banner" id="pujaBanner"><span class="banner-swastik" aria-label="Traditional Hindu Swastik">卐</span></div>
+
+    <div class="content">
+        <span id="verifyBadge" class="status-badge verified">✓ Verified Location</span>
+        <h2 id="pujaName">Puja Location</h2>
+        <div class="location" id="pujaSubLocation">📍 Tripura, India</div>
+
+        <div class="box">
+            <h3>About This Puja</h3>
+            <p id="pujaDesc">Discover this Tripura Puja celebration, cultural traditions, and visitor details.</p>
+        </div>
+
+        <div class="box">
+            <h3>Directory Information</h3>
+            <p id="pujaFullAddress">Tripura, India</p>
+            <div class="meta-grid">
+                <div class="meta-cell"><small>Category</small><strong id="metaCategory">--</strong></div>
+                <div class="meta-cell"><small>District</small><strong id="metaDistrict">--</strong></div>
+                <div class="meta-cell"><small>Locality / Area</small><strong id="metaLocality">--</strong></div>
+                <div class="meta-cell"><small>PIN Code</small><strong id="metaPin">--</strong></div>
+                <div class="meta-cell"><small>GPS Coordinates</small><strong id="metaCoords">--</strong></div>
+                <div class="meta-cell"><small>Contact Number</small><strong id="metaContact">--</strong></div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn" onclick="addFavorite()">⭐ Favorite</button>
+            <a class="btn" id="googleDirLink" target="_blank" rel="noopener noreferrer">📍 Get Directions</a>
+            <button class="btn primary" id="smartRouteBtn" style="flex-basis:100%;" onclick="openLiveTrafficNav()">🧭 Navigate with Smart Routes</button>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/pandal-data.js"></script>
+<script>
+(function () {
+    "use strict";
+    const DATA = window.SMART_FEST_DATA;
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("id");
+    const nameParam = params.get("name");
+
+    const entry = DATA.SMART_FEST_PANDALS.find(function (p) {
+        if (idParam && p.id === idParam) return true;
+        if (nameParam && p.name.toLowerCase() === nameParam.trim().toLowerCase()) return true;
+        return false;
+    });
+
+    const displayName = entry ? entry.name : (nameParam || "Puja Location");
+    document.getElementById("pujaName").textContent = (entry && entry.categoryIcon ? entry.categoryIcon + " " : "") + displayName;
+
+    const verifyBadge = document.getElementById("verifyBadge");
+    if (entry) {
+        const isVerified = entry.verificationStatus === "verified";
+        verifyBadge.className = "status-badge " + (isVerified ? "verified" : "pending");
+        verifyBadge.textContent = isVerified
+            ? "✓ Verified Puja Location"
+            : "⏳ Area Hub / Pending Exact Verification";
+
+        const banner = document.getElementById("pujaBanner");
+        banner.innerHTML = "<span class='banner-swastik' aria-label='Traditional Hindu Swastik'>卐</span>";
+
+        document.getElementById("pujaSubLocation").textContent = "📍 " + entry.locality + ", " + entry.districtLabel + ", Tripura";
+        document.getElementById("pujaDesc").textContent = entry.description + " (" + entry.openingInfo + ")";
+        document.getElementById("pujaFullAddress").textContent = entry.address;
+        document.getElementById("metaCategory").textContent = entry.categoryLabel;
+        document.getElementById("metaDistrict").textContent = entry.districtLabel;
+        document.getElementById("metaLocality").textContent = entry.locality;
+        document.getElementById("metaPin").textContent = entry.pinCode || "Pending verification";
+        document.getElementById("metaCoords").textContent = isVerified
+            ? entry.lat.toFixed(5) + ", " + entry.lng.toFixed(5)
+            : "Pending exact mandap coordinates";
+        document.getElementById("metaContact").textContent = entry.contactNumber
+            ? entry.contactNumber + (entry.contactNote ? " (" + entry.contactNote + ")" : "")
+            : "Not listed (Pending verification)";
+
+        const gLink = document.getElementById("googleDirLink");
+        gLink.href = isVerified
+            ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(entry.lat + "," + entry.lng)
+            : entry.googleMapsUrl;
+
+        if (!isVerified) {
+            document.getElementById("smartRouteBtn").style.display = "none";
+        }
+    } else {
+        verifyBadge.className = "status-badge pending";
+        verifyBadge.textContent = "⏳ Pending Directory Entry";
+        document.getElementById("googleDirLink").href =
+            "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(displayName + ", Tripura, India");
+    }
+
+    window.addFavorite = function () {
+        const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+        if (!favorites.includes(displayName)) {
+            favorites.push(displayName);
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+        }
+        alert("Added to Favorites");
+    };
+
+    window.openLiveTrafficNav = function () {
+        window.location.href = "map.html?pandal=" + encodeURIComponent(entry ? entry.id : displayName);
+    };
+})();
+</script>
+
+</body>
+</html>

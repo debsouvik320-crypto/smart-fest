@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="theme-color" content="#090806">
+<meta name="application-name" content="SMART FEST">
+
+<title>Roadmap | SMART FEST</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html{
+    background:#050505;
+}
+
+body{
+    width:100%;
+    min-height:100vh;
+    background:#050505;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+}
+
+.app{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+
+    background:
+        radial-gradient(circle at top right,rgba(255,157,0,.08),transparent 35%),
+        linear-gradient(180deg,#15100b,#090806);
+
+    padding-bottom:95px;
+    position:relative;
+    overflow-x:hidden;
+
+    box-shadow:0 0 40px rgba(0,0,0,.8);
+}
+
+/* HEADER */
+
+.header{
+    position:sticky;
+    top:0;
+    z-index:50;
+
+    padding:18px;
+
+    background:rgba(15,11,8,.88);
+    border-bottom:1px solid rgba(255,215,0,.12);
+
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+}
+
+.top-row{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.back-btn{
+    width:41px;
+    height:41px;
+
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:13px;
+
+    background:rgba(255,255,255,.06);
+
+    color:#ffb84d;
+    font-size:21px;
+
+    cursor:pointer;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    transition:.2s;
+}
+
+.back-btn:active{
+    transform:scale(.93);
+}
+
+.brand-text h1{
+    font-size:17px;
+    font-weight:750;
+
+    background:linear-gradient(135deg,#fff,#ffbd61);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.brand-text p{
+    margin-top:3px;
+    color:#827a72;
+    font-size:10px;
+}
+
+/* PAGE HEADER */
+
+.page-header{
+    padding:24px 18px 16px;
+}
+
+.page-header small{
+    color:#d7a34a;
+    font-size:10px;
+    letter-spacing:1.6px;
+    font-weight:800;
+}
+
+.page-header h2{
+    margin-top:7px;
+
+    font-size:29px;
+    line-height:1.1;
+    font-weight:800;
+    letter-spacing:-.7px;
+}
+
+.page-header p{
+    margin-top:7px;
+
+    color:#918a82;
+    font-size:12px;
+    line-height:1.5;
+}
+
+/* BUILDER CARD */
+
+.builder-card{
+    margin:0 16px;
+
+    padding:18px;
+
+    border-radius:20px;
+
+    background:
+        linear-gradient(145deg,#24190e,#120d09);
+
+    border:1px solid rgba(228,173,76,.20);
+
+    box-shadow:0 15px 35px rgba(0,0,0,.25);
+}
+
+.builder-top{
+    display:flex;
+    align-items:center;
+    gap:11px;
+
+    margin-bottom:16px;
+}
+
+.builder-icon{
+    width:43px;
+    height:43px;
+
+    border-radius:14px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(135deg,#e4ad4c,#93431f);
+
+    font-size:21px;
+
+    box-shadow:0 6px 15px rgba(228,173,76,.15);
+}
+
+.builder-title h3{
+    font-size:15px;
+}
+
+.builder-title p{
+    margin-top:3px;
+    color:#8e867c;
+    font-size:10px;
+}
+
+.field{
+    margin-top:13px;
+}
+
+.field label{
+    display:block;
+
+    margin-bottom:7px;
+
+    color:#c7a96d;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.5px;
+}
+
+.select-wrap{
+    position:relative;
+}
+
+.select-wrap::after{
+    content:"⌄";
+
+    position:absolute;
+    right:13px;
+    top:50%;
+
+    transform:translateY(-55%);
+
+    color:#d7a34a;
+    pointer-events:none;
+}
+
+select{
+    width:100%;
+    height:48px;
+
+    padding:0 40px 0 13px;
+
+    border-radius:13px;
+
+    border:1px solid rgba(255,255,255,.09);
+
+    outline:none;
+
+    background:#17120e;
+    color:#fff;
+
+    font-size:12px;
+
+    appearance:none;
+    -webkit-appearance:none;
+
+    cursor:pointer;
+}
+
+select:focus{
+    border-color:rgba(255,184,77,.45);
+}
+
+.build-btn{
+    width:100%;
+
+    height:50px;
+
+    margin-top:16px;
+
+    border:0;
+    border-radius:14px;
+
+    background:linear-gradient(135deg,#f1bd55,#b85a24);
+
+    color:#160d05;
+
+    font-size:13px;
+    font-weight:800;
+
+    cursor:pointer;
+
+    box-shadow:0 8px 22px rgba(184,90,36,.22);
+
+    transition:.2s;
+}
+
+.build-btn:active{
+    transform:scale(.98);
+}
+
+/* RESULT */
+
+.result-section{
+    margin:25px 16px 0;
+}
+
+.result-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    margin-bottom:13px;
+}
+
+.result-header h3{
+    font-size:16px;
+}
+
+.route-count{
+    color:#b99657;
+
+    padding:5px 9px;
+
+    border-radius:20px;
+
+    background:rgba(228,173,76,.08);
+
+    font-size:9px;
+    font-weight:700;
+}
+
+/* ROADMAP */
+
+.roadmap-list{
+    position:relative;
+}
+
+.route-block{
+    position:relative;
+
+    padding:16px 14px 16px 17px;
+
+    margin-bottom:0;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    border-radius:17px;
+
+    background:#14110e;
+}
+
+.route-top{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+}
+
+.stop-number{
+    min-width:34px;
+    width:34px;
+    height:34px;
+
+    border-radius:11px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(135deg,#dcae4b,#8e401e);
+
+    color:#160d05;
+
+    font-size:12px;
+    font-weight:900;
+}
+
+.route-info{
+    flex:1;
+    min-width:0;
+}
+
+.route-info h4{
+    color:#fff;
+    font-size:13px;
+    line-height:1.35;
+}
+
+.route-info p{
+    margin-top:4px;
+
+    color:#898179;
+
+    font-size:10px;
+    line-height:1.4;
+}
+
+.map-link{
+    display:inline-flex;
+    align-items:center;
+
+    margin-top:11px;
+
+    padding:8px 10px;
+
+    border-radius:10px;
+
+    background:rgba(255,184,77,.08);
+
+    color:#ffbd61;
+
+    text-decoration:none;
+
+    font-size:9px;
+    font-weight:700;
+}
+
+.distance-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    min-height:38px;
+
+    color:#88775c;
+
+    font-size:9px;
+}
+
+.distance-row::before{
+    content:"↓";
+
+    margin-right:6px;
+
+    color:#d6a548;
+}
+
+.empty-state{
+    padding:30px 18px;
+
+    text-align:center;
+
+    border:1px dashed rgba(255,184,77,.20);
+
+    border-radius:17px;
+
+    background:rgba(255,255,255,.025);
+}
+
+.empty-icon{
+    font-size:30px;
+    margin-bottom:8px;
+}
+
+.empty-state h3{
+    font-size:14px;
+}
+
+.empty-state p{
+    margin-top:5px;
+
+    color:#777069;
+
+    font-size:10px;
+    line-height:1.5;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav{
+    position:fixed;
+    bottom:0;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    width:100%;
+    max-width:430px;
+
+    height:64px;
+
+    background:rgba(18,18,18,.96);
+
+    border-top:1px solid rgba(255,255,255,.08);
+
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+
+    z-index:100;
+
+    padding-bottom:env(safe-area-inset-bottom);
+}
+
+.nav-item{
+    min-width:58px;
+
+    color:#707070;
+
+    text-align:center;
+
+    font-size:10px;
+
+    padding:7px 6px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
+    gap:4px;
+
+    text-decoration:none;
+}
+
+.nav-item span{
+    font-size:18px;
+}
+
+.nav-item.active{
+    color:#ffb84d;
+    font-weight:700;
+}
+
+/* DESKTOP */
+
+@media(min-width:700px){
+
+    body{
+        padding:20px 0;
+    }
+
+    .app{
+        min-height:calc(100vh - 40px);
+        border-radius:25px;
+        overflow:hidden;
+    }
+
+    .bottom-nav{
+        bottom:20px;
+        border-radius:0 0 25px 25px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="top-row">
+
+            <button class="back-btn" onclick="goHome()">←</button>
+
+            <div class="brand-text">
+                <h1><span style="color:#e4ad4c;-webkit-text-fill-color:#e4ad4c;">卐</span> SMART FEST</h1>
+                <p>Your Puja Discovery Guide</p>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- PAGE HEADER -->
+
+    <section class="page-header">
+
+        <small>ROUTE PLANNER</small>
+
+        <h2>Puja Roadmap</h2>
+
+        <p>
+            Build your own Puja-hopping route and discover multiple
+            celebrations in one journey.
+        </p>
+
+    </section>
+
+
+    <!-- BUILDER -->
+
+    <section class="builder-card">
+
+        <div class="builder-top">
+
+            <div class="builder-icon">
+                🗺️
+            </div>
+
+            <div class="builder-title">
+
+                <h3>Build Your Route</h3>
+
+                <p>
+                    Choose a location and Puja type
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOCATION -->
+
+        <div class="field">
+
+            <label>SELECT LOCATION</label>
+
+            <div class="select-wrap">
+
+                <select id="locationSelect">
+
+                    <option value="kumarghat">
+                        Kumarghat
+                    </option>
+
+                    <option value="agartala">
+                        Agartala
+                    </option>
+
+                    <option value="dharmanagar">
+                        Dharmanagar
+                    </option>
+
+                    <option value="kailashahar">
+                        Kailashahar
+                    </option>
+
+                    <option value="udaipur">
+                        Udaipur
+                    </option>
+
+                    <option value="belonia">
+                        Belonia
+                    </option>
+
+                    <option value="bishalgarh">
+                        Bishalgarh
+                    </option>
+
+                    <option value="ranirbazar">
+                        Ranirbazar
+                    </option>
+
+                    <option value="jirania">
+                        Jirania
+                    </option>
+
+                    <option value="ambassa">
+                        Ambassa
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- PUJA -->
+
+        <div class="field">
+
+            <label>SELECT PUJA TYPE</label>
+
+            <div class="select-wrap">
+
+                <select id="pujaTypeSelect">
+
+                    <option value="durga">
+                        Durga Puja
+                    </option>
+
+                    <option value="kali">
+                        Kali Puja
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- BUILD -->
+
+        <button class="build-btn" onclick="buildRoadmap()">
+
+            🗺️ &nbsp; Build My Roadmap
+
+        </button>
+
+    </section>
+
+
+    <!-- RESULT -->
+
+    <section class="result-section">
+
+        <div class="result-header">
+
+            <h3>Your Route</h3>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button
+                    class="route-count"
+                    style="border:1px solid rgba(228,173,76,.35);cursor:pointer;"
+                    onclick="openRoadmapTrafficMap()"
+                >
+                    🚦 Live Traffic Map
+                </button>
+                <span class="route-count" id="routeCount">
+                    0 Stops
+                </span>
+            </div>
+
+        </div>
+
+
+        <div id="roadmapResult" class="roadmap-list">
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- BOTTOM NAV -->
+
+<nav class="bottom-nav">
+
+    <a href="index.html" class="nav-item">
+
+        <span>🏠</span>
+        Home
+
+    </a>
+
+
+    <a href="explore.html" class="nav-item">
+
+        <span>🔍</span>
+        Explore
+
+    </a>
+
+
+    <a href="itinerary.html" class="nav-item">
+
+        <span>✨</span>
+        AI Trip
+
+    </a>
+
+
+    <a href="map.html" class="nav-item">
+
+        <span>🚦</span>
+        Live Map
+
+    </a>
+
+
+    <a href="trips.html" class="nav-item">
+
+        <span>🧳</span>
+        My Trips
+
+    </a>
+
+</nav>
+
+
+<script>
+
+/* =========================================
+   HOME
+========================================= */
+
+function goHome(){
+
+    window.location.href = "index.html";
+
+}
+
+
+/* =========================================
+   ROADMAP DATABASE
+========================================= */
+
+const db = {
+
+    kumarghat: {
+
+        durga: [
+
+            {
+                name:"Subhas Sangha Club",
+                loc:"Subhas Sangha, Kumarghat",
+                map:"Kumarghat Subhas Sangha ClubS, Tripura 799264",
+                distToNext:"600 meters"
+            },
+
+            {
+                name:"Deshbandhu Chittarangan Club",
+                loc:"Drachwai Road, Kumarghat",
+                map:"525Q+65P, Darchawi Rd, opp. Pabiacherra School Playground, Kumarghat, Tripura 799264",
+                distToNext:"850 meters"
+            },
+
+            {
+                name:"Youth Club",
+                loc:"Bus Stand Road, Kumarghat",
+                map:"527Q+XCX, NH108, Kumarghat, Pabiachhara part, Tripura 799264",
+                distToNext:"1.1 km"
+            },
+
+            {
+                name:"Nabarag Sangha",
+                loc:"Near Bhabatarini Mandir, Kumarghat",
+                map:"526R+VPH, Pabiacherra, Kumarghat, Tripura 799264",
+                distToNext:"1.5 km"
+            },
+
+            {
+                name:"Jacobin Club",
+                loc:"Near Town Hall, Kumarghat",
+                map:"528W+H4 Kumarghat, Tripura 799264",
+                distToNext:"3.2 km"
+            },
+
+            {
+                name:"Ami Hindhu Durga Puja Committee",
+                loc:"Fatikroy Class 12 School Ground, Kumarghat,Fatikroy",
+                map:"52H9+6VF, Fatikroy, Tripura 799290",
+                distToNext:"14 km"
+            },
+            
+            {
+                name:"India Club",
+                loc:"Kanchanbari market",
+                map:"4X5M+QPM, Kanchanbari, Tripura",
+            }
+
+        ]
+
+    },
+
+
+    agartala: {
+
+        durga: [
+
+            {
+                name:"Yuba Samaj Club",
+                loc:"Jaynagar,Agartala ",
+                map:"R7J9+F5R, Jay Nagar, Agartala, Tripura 799001",
+                distToNext:"1.2 km"
+            },
+
+            {
+                name:"Netaji Play Forum",
+                loc:"Dhaleswar, Agartala",
+                map:"R7GH+H9V, Dhaleswar, Agartala, Tripura 799001",
+                distToNext:"1.5 km"
+            },
+
+            {
+                name:"Pole Star Club",
+                loc:"Astabal Bus Stop,Abhay Nagar Agartala",
+                map:"R7RM+J7Q, Astabal Bus Stop, Abhay Nagar, Agartala, Tripura 799001",
+                distToNext:"900 meters"
+            },
+
+            {
+                name:"Deshapriya Club",
+                loc:"Banamalipur, Agartala",
+                map:"Deshapriya Club Agartala",
+                distToNext:"1.1 km"
+            },
+
+            {
+                name:"Aikatan Yuba Sanstha",
+                loc:"Santipara, Agartala",
+                map:"R7HM+VG3, Santipara, Dhaleswar, Agartala, Tripura 799001",
+                distToNext:"2.3 km"
+            },
+
+            {
+                name:"Lal Bahadur Club",
+                loc:"Jail Ashram Road, Banamalipur Agartala",
+                map:"Jail Ashram Rd, Banamalipur, Indranagar, Agartala, Tripura 799001",
+                distToNext:"1.4 km"
+            },
+
+            {
+                name:"Deshbandhu Chittaranjan Club ",
+                loc:"C.R. Road,Shibnagar,Dhaleshwar Agartala",
+                map:"CR Rd, Shibnagar, Dhaleswar, Agartala, Tripura 799001"
+            },
+
+            {
+                name:"Flowers Club",
+                loc:"Shiv Nagar,Indranagar,Agartala",
+                map:"R7JR+F45, Shiv Nagar, Indranagar, Agartala, Tripura 799001"
+            },
+
+            
+            {
+                name:"Santikami Sangha",
+                loc:"Buddhamandir,Agartala",
+                map:"R7WM+P84, VIP Rd, Radha Nagar, Agartala, Tripura 799001"
+            },
+            
+            {
+                name:"Baharat ratna Sangha",
+                loc:"Uaha Bazar,Agartala",
+                map:"V7M2+HPP, Usha Bazar, Agartala, Tripura 799009"
+            },
+            
+            {
+                name:"Kunjaban Sporting Union",
+                loc:"Kunjaban,Agartala",
+                map:"V74J+9R4, Gorkhabasti, Nandan Nagar, Agartala, Tripura 799006"
+            },
+            
+            {
+                name:"Sanghati Club",
+                loc:"Main Road,Krihna NagarAgartala",
+                map:"R7QC+9VP, Main Road, Krishna Nagar, Agartala, Tripura 799001"
+            },
+            
+            {
+                name:"Ram Thakur Sangha",
+                loc:"Pratapghar,Agartala",
+                map:"R7FP+R69, Pratapgarh, Agartala, Tripura 799001"
+            },
+            
+            {
+                name:"Modern Club",
+                loc:"Shibnagar,Agartala",
+                map:"R7F9+XPX, Sardarpukur Par, Bhattapukur, Agartala, Tripura 799003"
+            }, 
+
+            {
+                name:"Amra Tarun Club",
+                loc:"Shiv Nagar,Agartala",
+                map:"Old College Rd, Shibnagar, Dhaleswar, Agartala, Tripura 799004"
+            },
+
+            {
+                name:"Tarun Sangha",
+                loc:"Ramnagar,Agartala",
+                map:"Ram Nagar, Agartala, Tripura 799002"
+            },
+
+            {
+                name:"Mouchak Club",
+                loc:"Bardowali,Agartala",
+                map:"R7CC+9JJ, Bardowali, Agartala, Tripura 799003"
+            }
+
+        
+        ],
+
+
+        kali: [
+
+            {
+                name:"Kasba Kalibari",
+                loc:"Kamalasagar, Agartala Outskirts",
+                map:"Kasba Kalibari",
+                distToNext:"15 km"
+            },
+
+            {
+                name:"Chatra Bandhu Kali Puja",
+                loc:"Field Office, Agartala",
+                map:"Chatra Bandhu Club Agartala",
+                distToNext:"2.0 km"
+            },
+
+            {
+                name:"Umesh Chandra Smriti Sangha",
+                loc:"Banamalipur, Agartala",
+                map:"Umesh Chandra Smriti Sangha Agartala"
+            }
+
+        ]
+
+    },
+
+
+    dharmanagar: {
+
+        durga: [
+
+            {
+                name:"PadmPapur Club",
+                loc:"Padmapur Road, Jurkalpat Dharmanagar",
+                map:"Padmapur Rd, jurkalpat, Dharmanagar, Tripura 799253",
+                distToNext:"800 meters"
+            },
+
+            {
+                name:"Club Concensus",
+                loc:"Jail Road, Algapur, Dharmanagar",
+                map:"95F4+Q2J, Jail Road, Algapur, Dharmanagar, Baruakandi, Tripura 799253",
+                distToNext:"1.0 km"
+            },
+
+            {
+                name:"NayaPara Club",
+                loc:"Nayapara, Dharmanagar",
+                map:"95P9+65C, Power House Quater Complex, Dharmanagar, Tripura 799250",
+                distToNext:"1.3 km"
+            },
+
+            {
+                name:"Apanjan Club",
+                loc:"Hostipal Road, Chandrapur, Dharmanagar",
+                map:"Hospital Road, Chandrapur, Dharmanagar, Baruakandi, Tripura 799251"
+            },
+           
+
+
+        ]
+
+    },
+
+
+    kailashahar: {
+
+        durga: [
+
+            {
+                name:"Govindapur Sarbajanin",
+                loc:"Govindapur, Kailashahar",
+                map:"Govindapur Kailashahar",
+                distToNext:"1.2 km"
+            },
+
+            {
+                name:"Paiturbazar Jubak Sangha",
+                loc:"Paiturbazar, Kailashahar",
+                map:"Paiturbazar Kailashahar",
+                distToNext:"1.5 km"
+            },
+
+            {
+                name:"Kailashahar Town Hall Club",
+                loc:"Town Hall Area, Kailashahar",
+                map:"Kailashahar Town Hall"
+            }
+
+        ]
+
+    },
+
+
+    udaipur: {
+
+        durga: [
+
+            {
+                name:"Jamjuri Sarbajanin",
+                loc:"Matabari Road, Udaipur",
+                map:"Jamjuri Udaipur",
+                distToNext:"2.1 km"
+            },
+
+            {
+                name:"Rameshwar Club",
+                loc:"Central Road, Udaipur",
+                map:"Rameshwar Club Udaipur",
+                distToNext:"1.0 km"
+            },
+
+            {
+                name:"Tepania Town Club",
+                loc:"Tepania, Udaipur",
+                map:"Tepania Udaipur"
+            }
+
+        ]
+
+    },
+
+
+    belonia: {
+
+        durga: [
+
+            {
+                name:"Belonia Town Hall Sarbajanin",
+                loc:"Town Hall, Belonia",
+                map:"Belonia Town Hall",
+                distToNext:"900 meters"
+            },
+
+            {
+                name:"Bidyasagar Club",
+                loc:"College Tilla, Belonia",
+                map:"Bidyasagar Club Belonia"
+            }
+
+        ]
+
+    },
+
+
+    bishalgarh: {
+
+        durga: [
+
+            {
+                name:"Bishalgarh Town Club",
+                loc:"Office Tilla, Bishalgarh",
+                map:"Bishalgarh Office Tilla",
+                distToNext:"1.1 km"
+            },
+
+            {
+                name:"Gakulnagar Sarbajanin",
+                loc:"Gakulnagar, Bishalgarh",
+                map:"Gakulnagar Bishalgarh"
+            }
+
+        ]
+
+    },
+
+
+    ranirbazar: {
+
+        durga: [
+
+            {
+                name:"Ranirbazar Town Club",
+                loc:"Main Road, Ranirbazar",
+                map:"Ranirbazar Town Club",
+                distToNext:"800 meters"
+            },
+
+            {
+                name:"Khayerpur Sarbajanin",
+                loc:"Khayerpur, Ranirbazar",
+                map:"Khayerpur Ranirbazar"
+            }
+
+        ]
+
+    },
+
+
+    jirania: {
+
+        durga: [
+
+            {
+                name:"Jirania Bazar Sarbajanin",
+                loc:"Jirania Market",
+                map:"Jirania Bazar",
+                distToNext:"1.4 km"
+            },
+
+            {
+                name:"NIT Agartala Campus Club",
+                loc:"Jirania, Tripura",
+                map:"NIT Agartala"
+            }
+
+        ]
+
+    },
+
+
+    ambassa: {
+
+        durga: [
+
+            {
+                name:"Ambassa Town Club",
+                loc:"Main Market, Ambassa",
+                map:"Ambassa Main Market",
+                distToNext:"1.0 km"
+            },
+
+            {
+                name:"Dalubari Sarbajanin",
+                loc:"Dalubari, Ambassa",
+                map:"Dalubari Ambassa"
+            }
+
+        ]
+
+    }
+
+};
+
+
+/* =========================================
+   GET ROADMAP
+========================================= */
+
+function getRoadmap(){
+
+    const location =
+        document.getElementById("locationSelect").value;
+
+    const puja =
+        document.getElementById("pujaTypeSelect").value;
+
+    if(
+        db[location] &&
+        db[location][puja]
+    ){
+
+        return db[location][puja];
+
+    }
+
+    return [];
+
+}
+
+
+/* =========================================
+   RENDER ROADMAP
+   IMPORTANT:
+   THIS DOES NOT SAVE HISTORY
+========================================= */
+
+function renderRoadmap(){
+
+    const list = getRoadmap();
+
+    const container =
+        document.getElementById("roadmapResult");
+
+    const count =
+        document.getElementById("routeCount");
+
+
+    if(!list.length){
+
+        count.textContent = "0 Stops";
+
+        container.innerHTML = `
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    🗺️
+                </div>
+
+                <h3>
+                    No Roadmap Available
+                </h3>
+
+                <p>
+                    Try another location or Puja type.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    count.textContent =
+        list.length +
+        (list.length === 1 ? " Stop" : " Stops");
+
+
+    let html = "";
+
+
+    list.forEach((item,index)=>{
+
+        const mapUrl =
+            "https://www.google.com/maps/search/?api=1&query=" +
+            encodeURIComponent(item.map);
+
+
+        html += `
+
+            <div class="route-block">
+
+                <div class="route-top">
+
+                    <div class="stop-number">
+                        ${index + 1}
+                    </div>
+
+                    <div class="route-info">
+
+                        <h4>
+                            ${item.name}
+                        </h4>
+
+                        <p>
+                            📍 ${item.loc}
+                        </p>
+
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;">
+                            <a
+                                class="map-link"
+                                style="margin-top:0;"
+                                href="${mapUrl}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                📍 Open in Google Maps
+                            </a>
+                            <a
+                                class="map-link"
+                                style="margin-top:0;border:1px solid rgba(228,173,76,.45);background:rgba(228,173,76,.16);"
+                                href="map.html?pandal=${encodeURIComponent(item.name)}"
+                            >
+                                🚦 Live Traffic & Navigate
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+
+        if(item.distToNext){
+
+            html += `
+
+                <div class="distance-row">
+                    ${item.distToNext} to next stop
+                </div>
+
+            `;
+
+        }
+
+    });
+
+
+    container.innerHTML = html;
+
+}
+
+
+/* =========================================
+   SAVE HISTORY
+   ONLY WHEN USER PRESSES BUILD BUTTON
+========================================= */
+
+function saveRoadmapHistory(){
+
+    const location =
+        document.getElementById("locationSelect").value;
+
+    const puja =
+        document.getElementById("pujaTypeSelect").value;
+
+    const list = getRoadmap();
+
+
+    if(!list.length){
+        return;
+    }
+
+
+    let history = [];
+
+
+    try{
+
+        history =
+            JSON.parse(
+                localStorage.getItem("pujaRoadmapHistory")
+            ) || [];
+
+    }catch(error){
+
+        history = [];
+
+    }
+
+
+    const now = new Date();
+
+
+    const historyItem = {
+
+        id: Date.now(),
+
+        location: location,
+
+        pujaType: puja,
+
+        clubsCount: list.length,
+
+        date: now.toLocaleDateString("en-IN"),
+
+        time: now.toLocaleTimeString(
+            "en-IN",
+            {
+                hour:"2-digit",
+                minute:"2-digit"
+            }
+        ),
+
+        createdAt: now.toISOString()
+
+    };
+
+
+    history.unshift(historyItem);
+
+
+    /*
+       Keep maximum 50 searches
+    */
+
+    if(history.length > 50){
+
+        history = history.slice(0,50);
+
+    }
+
+
+    try{
+
+        localStorage.setItem(
+            "pujaRoadmapHistory",
+            JSON.stringify(history)
+        );
+
+    }catch(error){
+
+        console.log(
+            "Unable to save roadmap history."
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   BUILD BUTTON
+========================================= */
+
+function buildRoadmap(){
+
+    /*
+       First render the selected roadmap
+    */
+
+    renderRoadmap();
+
+
+    /*
+       Then save this search
+    */
+
+    saveRoadmapHistory();
+
+
+    /*
+       Scroll to result
+    */
+
+    setTimeout(()=>{
+
+        document
+            .querySelector(".result-section")
+            .scrollIntoView({
+                behavior:"smooth",
+                block:"start"
+            });
+
+    },100);
+
+}
+
+
+function openRoadmapTrafficMap(){
+    const location = document.getElementById("locationSelect").value;
+    const puja = document.getElementById("pujaTypeSelect").value;
+    window.location.href = "map.html?roadmap=" + encodeURIComponent(location + ":" + puja);
+}
+
+/* =========================================
+   INITIAL PAGE LOAD
+========================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function(){
+
+        /*
+           Show default roadmap.
+
+           IMPORTANT:
+           We DO NOT save history here.
+        */
+
+        renderRoadmap();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
