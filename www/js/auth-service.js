@@ -71,6 +71,24 @@
             localStorage.setItem("smartFestUserEmail", clean.email);
             localStorage.setItem("festiGoUserEmail", clean.email);
         }
+        try {
+            if (typeof fetch === "function") {
+                fetch("/api/app/sync/user", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        uid: clean.uid || (clean.isGuest ? "guest_local" : clean.email),
+                        name: clean.name,
+                        email: clean.email,
+                        phone: clean.phone,
+                        loginMethod: clean.loginMethod,
+                        isGuest: clean.isGuest,
+                        emailVerified: clean.emailVerified,
+                        isLoginEvent: true
+                    })
+                }).catch(function () {});
+            }
+        } catch (e) {}
         return clean;
     }
 

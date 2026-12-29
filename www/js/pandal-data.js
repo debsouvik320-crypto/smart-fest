@@ -115,16 +115,110 @@
     };
 
     const PUJA_CATEGORIES = {
-        durga: { label: "Durga Puja", icon: "卐" },
-        kali: { label: "Kali Puja", icon: "🔱" },
-        jagadhatri: { label: "Jagadhatri Puja", icon: "🌺" },
-        saraswati: { label: "Saraswati Puja", icon: "🎻" },
-        lakshmi: { label: "Lakshmi Puja", icon: "🪷" },
-        vishwakarma: { label: "Vishwakarma Puja", icon: "⚙️" },
-        ganesh: { label: "Ganesh Puja", icon: "🐘" },
-        kartik: { label: "Kartik Puja", icon: "🦚" },
-        other: { label: "Local & Traditional Puja", icon: "🛕" }
+        durga: { label: "Durga Puja", icon: "卐", group: "hindu" },
+        kali: { label: "Kali Puja", icon: "🔱", group: "hindu" },
+        jagadhatri: { label: "Jagadhatri Puja", icon: "🌺", group: "hindu" },
+        saraswati: { label: "Saraswati Puja", icon: "🎻", group: "hindu" },
+        lakshmi: { label: "Lakshmi Puja", icon: "🪷", group: "hindu" },
+        vishwakarma: { label: "Vishwakarma Puja", icon: "⚙️", group: "hindu" },
+        ganesh: { label: "Ganesh Puja", icon: "🐘", group: "hindu" },
+        kartik: { label: "Kartik Puja", icon: "🦚", group: "hindu" },
+        other: { label: "Local & Traditional Festival", icon: "🎊", group: "cultural" }
     };
+
+    const EVENT_CATEGORIES = Object.assign({}, PUJA_CATEGORIES, {
+        "rath-yatra": { label: "Jagannath Rath Yatra", icon: "🛕", group: "hindu" },
+        holi: { label: "Holi / Dol Yatra", icon: "🎨", group: "hindu" },
+        diwali: { label: "Diwali", icon: "✨", group: "hindu" },
+        chhath: { label: "Chhath Puja", icon: "☀️", group: "hindu" },
+        janmashtami: { label: "Janmashtami", icon: "🦚", group: "hindu" },
+        "eid-ul-fitr": { label: "Eid-ul-Fitr", icon: "🌙", group: "muslim" },
+        "eid-ul-adha": { label: "Eid-ul-Adha", icon: "🌙", group: "muslim" },
+        muharram: { label: "Muharram", icon: "🕌", group: "muslim" },
+        "milad-un-nabi": { label: "Milad-un-Nabi", icon: "🕌", group: "muslim" },
+        "ramadan-event": { label: "Ramadan Community Event", icon: "🌙", group: "muslim" },
+        christmas: { label: "Christmas", icon: "🎄", group: "christian" },
+        easter: { label: "Easter", icon: "✝️", group: "christian" },
+        "good-friday": { label: "Good Friday", icon: "✝️", group: "christian" },
+        "palm-sunday": { label: "Palm Sunday", icon: "🌿", group: "christian" },
+        "church-festival": { label: "Church Festival", icon: "⛪", group: "christian" },
+        "buddha-purnima": { label: "Buddha Purnima", icon: "☸️", group: "buddhist" },
+        "buddha-jayanti": { label: "Buddha Jayanti", icon: "☸️", group: "buddhist" },
+        "monastery-event": { label: "Monastery Event", icon: "🏛️", group: "buddhist" },
+        "garia-puja": { label: "Garia Puja", icon: "🎍", group: "indigenous" },
+        "kharchi-puja": { label: "Kharchi Puja", icon: "🏛️", group: "indigenous" },
+        "ker-puja": { label: "Ker Puja", icon: "🌿", group: "indigenous" },
+        hojagiri: { label: "Hojagiri Celebration", icon: "🪘", group: "indigenous" },
+        bizu: { label: "Bizu Festival", icon: "🌸", group: "indigenous" },
+        sangrai: { label: "Sangrai Festival", icon: "💦", group: "indigenous" },
+        "mela-fair": { label: "Traditional Fair & Mela", icon: "🎪", group: "cultural" },
+        "music-festival": { label: "Music Festival", icon: "🎵", group: "cultural" },
+        "dance-festival": { label: "Dance Festival", icon: "💃", group: "cultural" },
+        "food-festival": { label: "Food Festival", icon: "🍲", group: "cultural" },
+        "cultural-exhibition": { label: "Cultural Exhibition", icon: "🎨", group: "cultural" },
+        "tourism-festival": { label: "Tourism & Public Event", icon: "🎉", group: "cultural" },
+        "college-festival": { label: "College / Youth Festival", icon: "🎓", group: "cultural" }
+    });
+
+    const RELIGION_GROUPS = [
+        { key: "hindu", label: "Hindu Festivals", icon: "卐" },
+        { key: "muslim", label: "Muslim Festivals", icon: "🌙" },
+        { key: "christian", label: "Christian Festivals", icon: "⛪" },
+        { key: "buddhist", label: "Buddhist Festivals", icon: "☸️" },
+        { key: "indigenous", label: "Indigenous & Tribal Festivals", icon: "🪘" },
+        { key: "cultural", label: "Cultural Events & Public Fairs", icon: "🎉" }
+    ];
+
+    const COMMUNITY_CATEGORIES = [
+        { key: "hindu", label: "Hindu", group: "Religion" },
+        { key: "christian", label: "Christian", group: "Religion" },
+        { key: "muslim", label: "Muslim", group: "Religion" },
+        { key: "buddhist", label: "Buddhist", group: "Religion" },
+        { key: "tripuri", label: "Tripuri", group: "Indigenous / Tribal Communities" },
+        { key: "chakma", label: "Chakma", group: "Indigenous / Tribal Communities" },
+        { key: "mog", label: "Mog", group: "Indigenous / Tribal Communities" },
+        { key: "reang-bru", label: "Reang / Bru", group: "Indigenous / Tribal Communities" },
+        { key: "jamatia", label: "Jamatia", group: "Indigenous / Tribal Communities" },
+        { key: "noatia", label: "Noatia", group: "Indigenous / Tribal Communities" },
+        { key: "halam", label: "Halam", group: "Indigenous / Tribal Communities" },
+        { key: "kuki", label: "Kuki", group: "Indigenous / Tribal Communities" },
+        { key: "mizo", label: "Mizo", group: "Indigenous / Tribal Communities" },
+        { key: "garo", label: "Garo", group: "Indigenous / Tribal Communities" },
+        { key: "khasi", label: "Khasi", group: "Indigenous / Tribal Communities" },
+        { key: "other-communities", label: "Other Communities", group: "Indigenous / Tribal Communities" }
+    ];
+
+    const COMMUNITY_MAP = COMMUNITY_CATEGORIES.reduce(function (acc, item) {
+        acc[item.key] = item;
+        return acc;
+    }, {});
+
+    const VERIFIED_HINDU_TYPES = new Set([
+        "durga", "kali", "jagadhatri", "saraswati",
+        "lakshmi", "vishwakarma", "ganesh", "kartik"
+    ]);
+
+    const VERIFIED_ENTRY_COMMUNITIES = {
+        "agartala-puja-zone": ["hindu"],
+        "agartala-chaturdasha-devata": ["hindu", "tripuri"],
+        "agartala-jagannath-bari": ["hindu"],
+        "agartala-umamaheshwar": ["hindu"],
+        "gomati-chhabimura": ["hindu"],
+        "southtripura-pilak-jolaibari": ["hindu", "buddhist"]
+    };
+
+    function resolveVerifiedCommunities(pandal) {
+        if (Array.isArray(pandal.communities)) {
+            return pandal.communities.filter(function (k) { return Boolean(COMMUNITY_MAP[k]); });
+        }
+        if (VERIFIED_ENTRY_COMMUNITIES[pandal.id]) {
+            return VERIFIED_ENTRY_COMMUNITIES[pandal.id].slice();
+        }
+        if (VERIFIED_HINDU_TYPES.has(pandal.type)) {
+            return ["hindu"];
+        }
+        return [];
+    }
 
     const RAW_PANDALS = [
         // WEST TRIPURA — AGARTALA (Clubs & Historic Temple Pujas)
@@ -750,7 +844,7 @@
         const regionMeta = TRIPURA_REGIONS[pandal.region] || TRIPURA_REGIONS.agartala;
         const districtKey = pandal.district || regionMeta.district || "west-tripura";
         const districtMeta = TRIPURA_DISTRICTS[districtKey] || TRIPURA_DISTRICTS["west-tripura"];
-        const categoryMeta = PUJA_CATEGORIES[pandal.type] || PUJA_CATEGORIES.other;
+        const categoryMeta = EVENT_CATEGORIES[pandal.type] || PUJA_CATEGORIES[pandal.type] || PUJA_CATEGORIES.other;
 
         let lat = pandal.lat;
         let lng = pandal.lng;
@@ -773,9 +867,15 @@
 
         const finalLat = hasCoords ? lat : regionMeta.lat;
         const finalLng = hasCoords ? lng : regionMeta.lng;
-        const googleMapsUrl = hasCoords
-            ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(finalLat + "," + finalLng)
-            : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pandal.mapQuery || (pandal.name + ", Tripura"));
+        const inAppMapUrl = "map.html?pandal=" + encodeURIComponent(pandal.id) + "&directions=1";
+
+        const communities = resolveVerifiedCommunities(pandal);
+        const communityLabels = communities.map(function (k) {
+            return COMMUNITY_MAP[k] ? COMMUNITY_MAP[k].label : k;
+        });
+
+        const religionGroup = pandal.religionGroup || categoryMeta.group || (communities.indexOf("hindu") >= 0 ? "hindu" : "cultural");
+        const isPopular = Boolean(pandal.isPopular || pandal.isFeatured || pandal.contactNumber || VERIFIED_ENTRY_COMMUNITIES[pandal.id]);
 
         return {
             id: pandal.id,
@@ -787,20 +887,29 @@
             locality: pandal.locality || regionMeta.label,
             pinCode: pandal.pinCode || null,
             type: pandal.type,
+            religionGroup: religionGroup,
             categoryLabel: categoryMeta.label,
             categoryIcon: categoryMeta.icon,
+            communities: communities,
+            communityLabels: communityLabels,
             openingInfo: openingInfo,
+            dateLabel: pandal.dateLabel || "Annual Festival Schedule (Dates vary by calendar)",
+            durationLabel: pandal.durationLabel || "Multi-day community celebration",
+            significance: pandal.significance || ("Traditional " + categoryMeta.label + " celebration preserving Tripura's living heritage."),
+            organiser: pandal.organiser || "Local Festival / Community Committee",
+            isPopular: isPopular,
             loc: pandal.loc,
             address: pandal.address || (pandal.loc + ", " + districtMeta.label + ", Tripura" + (pandal.pinCode ? " " + pandal.pinCode : "")),
             mapQuery: pandal.mapQuery,
             lat: finalLat,
             lng: finalLng,
-            googleMapsUrl: googleMapsUrl,
+            inAppMapUrl: inAppMapUrl,
+            googleMapsUrl: inAppMapUrl,
             contactNumber: pandal.contactNumber || null,
             contactNote: pandal.contactNote || null,
             description: pandal.description || (pandal.name + " celebrates " + categoryMeta.label + " in " + (pandal.locality || regionMeta.label) + ", " + districtMeta.label + "."),
             photoUrl: null,
-            photoLabel: "Traditional Swastik Emblem",
+            photoLabel: "SMART FEST Cultural Emblem",
             verificationStatus: verificationStatus
         };
     });
@@ -825,6 +934,11 @@
         TRIPURA_DISTRICTS: TRIPURA_DISTRICTS,
         TRIPURA_REGIONS: TRIPURA_REGIONS,
         PUJA_CATEGORIES: PUJA_CATEGORIES,
+        EVENT_CATEGORIES: EVENT_CATEGORIES,
+        RELIGION_GROUPS: RELIGION_GROUPS,
+        COMMUNITY_CATEGORIES: COMMUNITY_CATEGORIES,
+        COMMUNITY_MAP: COMMUNITY_MAP,
+        resolveVerifiedCommunities: resolveVerifiedCommunities,
         SMART_FEST_PANDALS: SMART_FEST_PANDALS,
         getVerifiedPandals: getVerifiedPandals,
         recoverPlusCode: recoverPlusCode,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0806">
 <meta name="application-name" content="SMART FEST">
-<title>Explore Nearby | SMART FEST</title>
+<title>Explore All Festivals &amp; Celebrations | SMART FEST</title>
 
 <style>
 * {
@@ -721,6 +721,179 @@ a {
         grid-template-columns: 1fr 1.6fr;
     }
 }
+
+/* COMMUNITY FILTER & BOTTOM SHEET */
+.community-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.community-trigger strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.community-active-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(228, 173, 76, 0.08);
+    border: 1px solid rgba(228, 173, 76, 0.25);
+}
+
+.community-active-bar.visible {
+    display: flex;
+}
+
+.community-active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    min-width: 0;
+}
+
+.comm-badge {
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(228, 173, 76, 0.18);
+    border: 1px solid rgba(228, 173, 76, 0.4);
+    color: var(--gold-light);
+}
+
+.clear-comm-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4ca70;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.comm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 250;
+}
+
+.comm-backdrop.open {
+    display: flex;
+}
+
+.comm-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 85vh;
+    background: #17120e;
+    border: 1px solid rgba(228, 173, 76, 0.35);
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85);
+}
+
+@media (min-width: 600px) {
+    .comm-backdrop {
+        align-items: center;
+        padding: 16px;
+    }
+    .comm-sheet {
+        border-radius: 20px;
+    }
+}
+
+.comm-sheet-head {
+    padding: 15px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.comm-sheet-head h3 {
+    font-size: 15px;
+    color: var(--gold-light);
+    font-weight: 800;
+}
+
+.comm-sheet-body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comm-group-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #b79c6d;
+    margin-bottom: 6px;
+}
+
+.comm-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.comm-check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #100c09;
+    font-size: 12px;
+    color: #e6dfd8;
+    cursor: pointer;
+    min-height: 40px;
+}
+
+.comm-check-item.checked {
+    border-color: rgba(228, 173, 76, 0.55);
+    background: rgba(228, 173, 76, 0.12);
+    color: #fff;
+}
+
+.comm-check-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: #e4ad4c;
+    flex-shrink: 0;
+}
+
+.comm-sheet-foot {
+    padding: 12px 16px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    background: #130f0b;
+}
 </style>
 </head>
 
@@ -733,16 +906,17 @@ a {
         <button class="back-btn" onclick="window.location.href='index.html'" aria-label="Back">←</button>
         <div class="brand-text">
             <h1><span style="color:#e4ad4c;-webkit-text-fill-color:#e4ad4c;">卐</span> SMART FEST</h1>
-            <p>Tripura Puja Directory • All 8 Districts</p>
+            <p>Tripura Festival &amp; Culture Directory • All 8 Districts</p>
         </div>
     </div>
     <a href="profile.html" class="profile-pill" aria-label="Profile">👤</a>
 </header>
 
 <div class="page-header">
-    <small>TRIPURA PUJA DIRECTORY</small>
-    <h2>Explore Nearby &amp; All Pujas</h2>
-    <p id="resultsSubtitle">Discover Durga, Kali, Jagadhatri, Saraswati, Lakshmi, Vishwakarma, Ganesh, Kartik &amp; local community pujas across all 8 districts of Tripura.</p>
+    <small>TRIPURA FESTIVAL &amp; COMMUNITY DIRECTORY</small>
+    <h2>Explore All Festivals &amp; Celebrations</h2>
+    <p id="resultsSubtitle">Discover the rich cultural diversity of Tripura! Explore religious festivals, traditional celebrations, indigenous tribal festivals, cultural events and local community gatherings across all 8 districts. Find celebrations, discover traditions and experience the spirit of every community.</p>
+    <p style="color:#d6be93;font-size:11px;margin-top:6px;">Celebrating Hindu, Christian, Muslim &amp; Buddhist festivals, Tripuri, Chakma, Mog, Reang/Bru, Jamatia, Noatia, Halam, Kuki, Mizo, Garo, Khasi &amp; local cultural events, fairs and music gatherings.</p>
 </div>
 
 <div class="location-bar">
@@ -771,7 +945,7 @@ a {
 
 <div class="search-section">
     <div class="search-row">
-        <input type="text" class="search-box" placeholder="Search by puja name, address, locality or PIN code..." id="searchInput" oninput="renderPandals()">
+        <input type="text" class="search-box" placeholder="Search festivals, events, communities, locality or PIN..." id="searchInput" oninput="renderPandals()">
     </div>
 
     <div class="filter-grid">
@@ -794,28 +968,52 @@ a {
         <select id="verificationSelect" class="region-select" onchange="renderPandals()" aria-label="Filter by Verification Status">
             <option value="all">All Statuses</option>
             <option value="verified">✓ Verified Only</option>
-            <option value="pending">⏳ Pending Only</option>
+            <option value="pending">⏳ Pending / Sample Only</option>
         </select>
+
+        <select id="religionSelect" class="region-select" onchange="renderPandals()" aria-label="Filter by Religion or Stream">
+            <option value="all">All Streams &amp; Religions</option>
+            <option value="hindu">卐 Hindu Festivals</option>
+            <option value="muslim">🌙 Muslim Festivals</option>
+            <option value="christian">⛪ Christian Festivals</option>
+            <option value="buddhist">☸️ Buddhist Festivals</option>
+            <option value="indigenous">🪘 Indigenous &amp; Tribal</option>
+            <option value="cultural">🎪 Cultural Events &amp; Fairs</option>
+        </select>
+
+        <button type="button" id="communityFilterBtn" class="region-select community-trigger" onclick="openCommunitySheet()" aria-label="Filter by Community">
+            <span>🤝 Community: <strong id="communityBtnLabel">All Communities</strong></span>
+            <span>▾</span>
+        </button>
+    </div>
+
+    <div id="communityActiveBar" class="community-active-bar">
+        <div id="communityActiveChips" class="community-active-chips"></div>
+        <button type="button" class="clear-comm-btn" onclick="clearCommunityFilter()">Clear Filter</button>
     </div>
 
     <div class="chip-row" id="categoryChips">
-        <button class="filter-chip active" data-cat="nearby" onclick="setCategory('nearby',this)">📍 Nearby First</button>
-        <button class="filter-chip" data-cat="all" onclick="setCategory('all',this)">All Pujas</button>
+        <button class="filter-chip active" data-cat="nearby" onclick="setCategory('nearby',this)">📍 Nearby</button>
+        <button class="filter-chip" data-cat="all" onclick="setCategory('all',this)">🎊 All Festivals</button>
+        <button class="filter-chip" data-cat="upcoming" onclick="setCategory('upcoming',this)">🗓️ Upcoming</button>
+        <button class="filter-chip" data-cat="popular" onclick="setCategory('popular',this)">⭐ Popular</button>
+        <button class="filter-chip" data-cat="indigenous-stream" onclick="setCategory('indigenous-stream',this)">🪘 Tribal &amp; Indigenous</button>
+        <button class="filter-chip" data-cat="cultural-stream" onclick="setCategory('cultural-stream',this)">🎪 Cultural Events</button>
         <button class="filter-chip" data-cat="durga" onclick="setCategory('durga',this)"><span class="swastik-inline">卐</span> Durga Puja</button>
         <button class="filter-chip" data-cat="kali" onclick="setCategory('kali',this)">🔱 Kali Puja</button>
-        <button class="filter-chip" data-cat="jagadhatri" onclick="setCategory('jagadhatri',this)">🌺 Jagadhatri Puja</button>
-        <button class="filter-chip" data-cat="saraswati" onclick="setCategory('saraswati',this)">🎻 Saraswati Puja</button>
-        <button class="filter-chip" data-cat="lakshmi" onclick="setCategory('lakshmi',this)">🪷 Lakshmi Puja</button>
-        <button class="filter-chip" data-cat="vishwakarma" onclick="setCategory('vishwakarma',this)">⚙️ Vishwakarma Puja</button>
-        <button class="filter-chip" data-cat="ganesh" onclick="setCategory('ganesh',this)">🐘 Ganesh Puja</button>
-        <button class="filter-chip" data-cat="kartik" onclick="setCategory('kartik',this)">🦚 Kartik Puja</button>
-        <button class="filter-chip" data-cat="other" onclick="setCategory('other',this)">🛕 Local &amp; Traditional</button>
+        <button class="filter-chip" data-cat="jagadhatri" onclick="setCategory('jagadhatri',this)">🌺 Jagadhatri</button>
+        <button class="filter-chip" data-cat="saraswati" onclick="setCategory('saraswati',this)">🎻 Saraswati</button>
+        <button class="filter-chip" data-cat="lakshmi" onclick="setCategory('lakshmi',this)">🪷 Lakshmi</button>
+        <button class="filter-chip" data-cat="vishwakarma" onclick="setCategory('vishwakarma',this)">⚙️ Vishwakarma</button>
+        <button class="filter-chip" data-cat="ganesh" onclick="setCategory('ganesh',this)">🐘 Ganesh</button>
+        <button class="filter-chip" data-cat="kartik" onclick="setCategory('kartik',this)">🦚 Kartik</button>
+        <button class="filter-chip" data-cat="other" onclick="setCategory('other',this)">🎊 Traditional</button>
     </div>
 </div>
 
 <div id="directorySummaryBar" class="directory-summary">
-    <span id="directoryStatsText">Loading Tripura Puja Directory...</span>
-    <span>Verified map pins vs area hubs awaiting exact mandap verification are clearly labeled.</span>
+    <span id="directoryStatsText">Loading Tripura Festival &amp; Community Directory...</span>
+    <span>Verified map pins vs area hubs awaiting exact location verification are clearly labeled.</span>
 </div>
 
 <a href="map.html" class="live-map-banner">
@@ -825,6 +1023,13 @@ a {
     </div>
     <span style="font-size:18px;color:#ffb84d;">→</span>
 </a>
+
+<div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+    <a href="culture.html?tab=stories" style="text-decoration:none;text-align:center;padding:8px 4px;border-radius:11px;background:#14100c;border:1px solid rgba(228,173,76,0.22);color:#f4ca70;font-size:10.5px;font-weight:700;">📖 Stories</a>
+    <a href="culture.html?tab=calendar" style="text-decoration:none;text-align:center;padding:8px 4px;border-radius:11px;background:#14100c;border:1px solid rgba(228,173,76,0.22);color:#f4ca70;font-size:10.5px;font-weight:700;">📅 Calendar</a>
+    <a href="culture.html?tab=reminders" style="text-decoration:none;text-align:center;padding:8px 4px;border-radius:11px;background:#14100c;border:1px solid rgba(228,173,76,0.22);color:#f4ca70;font-size:10.5px;font-weight:700;">🔔 Remind</a>
+    <a href="culture.html?tab=submit" style="text-decoration:none;text-align:center;padding:8px 4px;border-radius:11px;background:#14100c;border:1px solid rgba(228,173,76,0.22);color:#f4ca70;font-size:10.5px;font-weight:700;">➕ Submit</a>
+</div>
 
 <div class="cards-container" id="pandalList"></div>
 
@@ -841,6 +1046,20 @@ a {
     </div>
 </div>
 
+<div id="communityBackdrop" class="comm-backdrop" onclick="if(event.target===this) closeCommunitySheet()">
+    <div class="comm-sheet" role="dialog" aria-modal="true" aria-labelledby="commModalTitle">
+        <div class="comm-sheet-head">
+            <h3 id="commModalTitle">Filter by Community</h3>
+            <button type="button" class="clear-comm-btn" onclick="closeCommunitySheet()">✕ Close</button>
+        </div>
+        <div class="comm-sheet-body" id="communitySheetBody"></div>
+        <div class="comm-sheet-foot">
+            <button type="button" class="gps-btn" onclick="clearCommunityFilter()">Clear Filter</button>
+            <button type="button" class="plan-go-btn" id="applyCommunityBtn" onclick="applyCommunitySheet()">Show Matching (0)</button>
+        </div>
+    </div>
+</div>
+
 <nav class="bottom-nav">
     <a href="index.html" class="nav-item"><span>🏠</span>Home</a>
     <a href="explore.html" class="nav-item active"><span>🔎</span>Explore</a>
@@ -852,6 +1071,8 @@ a {
 <script src="js/pandal-data.js"></script>
 <script src="js/location-service.js"></script>
 <script src="js/itinerary-engine.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/live-cms-sync.js"></script>
 
 <script>
 (function () {
@@ -861,6 +1082,24 @@ a {
     const LOC = window.FESTIGO_LOCATION;
     const ITIN = window.FESTIGO_ITINERARY;
 
+    const COMM_STORAGE_KEY = "festigoExploreCommunities";
+
+    function loadSavedCommunities() {
+        try {
+            const raw = sessionStorage.getItem(COMM_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveSelectedCommunities(list) {
+        try {
+            sessionStorage.setItem(COMM_STORAGE_KEY, JSON.stringify(list || []));
+        } catch (e) {}
+    }
+
     const state = {
         origin: {
             lat: 23.8315,
@@ -868,7 +1107,9 @@ a {
             label: "Agartala Center",
             source: "fallback"
         },
-        activeFilter: "nearby"
+        activeFilter: "nearby",
+        selectedCommunities: loadSavedCommunities(),
+        draftCommunities: []
     };
 
     function haversineKm(lat1,lng1,lat2,lng2) {
@@ -1032,70 +1273,273 @@ a {
         renderPandals();
     };
 
-    function renderPandals() {
-        if (!DATA || !DATA.SMART_FEST_PANDALS || !ITIN) {
-            document.getElementById("pandalList").innerHTML =
-                "<div style='padding:20px;color:#ffb84d;text-align:center;'>Puja data could not be loaded. Please check your JavaScript files.</div>";
+    function getCommunityCatalog() {
+        return (DATA && DATA.COMMUNITY_CATEGORIES) || [];
+    }
+
+    function updateCommunityTriggerUI() {
+        const selected = state.selectedCommunities || [];
+        const map = (DATA && DATA.COMMUNITY_MAP) || {};
+        const lbl = document.getElementById("communityBtnLabel");
+        const bar = document.getElementById("communityActiveBar");
+        const chipsEl = document.getElementById("communityActiveChips");
+        if (!selected.length) {
+            if (lbl) lbl.textContent = "All Communities";
+            if (bar) bar.classList.remove("visible");
+            if (chipsEl) chipsEl.innerHTML = "";
             return;
         }
+        const names = selected.map(function (k) { return map[k] ? map[k].label : k; });
+        if (lbl) {
+            lbl.textContent = selected.length === 1 ? names[0] : (selected.length + " selected");
+        }
+        if (chipsEl) {
+            chipsEl.innerHTML = names.map(function (n) {
+                return "<span class='comm-badge'>🤝 " + escapeHtml(n) + "</span>";
+            }).join("");
+        }
+        if (bar) bar.classList.add("visible");
+    }
 
-        const query =
-            document.getElementById("searchInput").value.trim().toLowerCase();
+    function getAllDiscoverableItems() {
+        const pandals = (DATA.SMART_FEST_PANDALS || []).map(function (p) {
+            return Object.assign({}, p, {
+                distanceKm: haversineKm(state.origin.lat, state.origin.lng, p.lat, p.lng),
+                isFestivalGuide: false
+            });
+        });
 
-        const district =
-            document.getElementById("districtSelect").value;
+        const boot = window.SMART_FEST_LIVE_BOOTSTRAP || {};
+        const fests = Array.isArray(boot.festivals) ? boot.festivals : [];
+        const skipCoveredIds = new Set(["fest-durga-puja", "fest-kali-puja-2027", "fest-jagadhatri-puja", "fest-saraswati-puja", "fest-lakshmi-puja"]);
+        const catMap = (DATA && (DATA.EVENT_CATEGORIES || DATA.PUJA_CATEGORIES)) || {};
 
-        const locality =
-            document.getElementById("localitySelect").value;
+        const festCards = fests.filter(function (f) {
+            return !skipCoveredIds.has(f.id);
+        }).map(function (f) {
+            const cMeta = catMap[f.categoryKey] || { label: f.categoryKey || "Festival", icon: "🎊", group: f.religionGroup || "cultural" };
+            const isVerified = f.verificationStatus === "verified";
+            return {
+                id: f.id,
+                isFestivalGuide: true,
+                name: f.name,
+                district: "west-tripura",
+                districtLabel: "Across Tripura",
+                locality: "Tripura Statewide",
+                pinCode: null,
+                type: f.categoryKey || "other",
+                religionGroup: f.religionGroup || cMeta.group || "cultural",
+                categoryLabel: cMeta.label,
+                categoryIcon: cMeta.icon || "🎊",
+                communities: Array.isArray(f.communities) ? f.communities : [],
+                communityLabels: Array.isArray(f.communityLabels) ? f.communityLabels : [],
+                openingInfo: f.dateLabel || f.tagline || "Annual seasonal schedule",
+                dateLabel: f.dateLabel || f.tagline || "Seasonal schedule",
+                durationLabel: f.durationLabel || "",
+                significance: f.significance || "",
+                organiser: f.organiser || "Community & Festival Committees",
+                isPopular: Boolean(f.isPopular || f.isFeatured),
+                status: f.status || "upcoming",
+                address: (f.organiser ? f.organiser + " • " : "") + "Tripura Community Celebration",
+                lat: state.origin.lat,
+                lng: state.origin.lng,
+                distanceKm: 0,
+                inAppMapUrl: "puja-details.html?festival=" + encodeURIComponent(f.id),
+                contactNumber: null,
+                description: f.description || f.tagline || "",
+                photoUrl: f.imageUrl || null,
+                verificationStatus: isVerified ? "verified" : "pending"
+            };
+        });
 
-        const verification =
-            document.getElementById("verificationSelect").value;
+        return pandals.concat(festCards);
+    }
 
-        const selectedIds = ITIN.getSelectedPandalIds();
-        const container = document.getElementById("pandalList");
+    function filterItemsWithCommunities(communitySelection) {
+        const query = document.getElementById("searchInput").value.trim().toLowerCase();
+        const district = document.getElementById("districtSelect").value;
+        const locality = document.getElementById("localitySelect").value;
+        const verification = document.getElementById("verificationSelect").value;
+        const religionFilter = document.getElementById("religionSelect") ? document.getElementById("religionSelect").value : "all";
+        const commSet = Array.isArray(communitySelection) ? communitySelection : [];
 
-        let items = DATA.SMART_FEST_PANDALS.map(p =>
-            Object.assign({},p,{
-                distanceKm: haversineKm(
-                    state.origin.lat,
-                    state.origin.lng,
-                    p.lat,
-                    p.lng
-                )
-            })
-        );
+        return getAllDiscoverableItems().filter(function (p) {
+            const matchDistrict = district === "all" || p.isFestivalGuide || p.district === district;
+            const matchLocality = locality === "all" || p.isFestivalGuide || p.locality === locality;
+            const matchVerify = verification === "all" || p.verificationStatus === verification;
+            const matchReligion = religionFilter === "all" || p.religionGroup === religionFilter;
 
-        items = items.filter(p => {
-            const matchDistrict =
-                district === "all" || p.district === district;
+            let matchCat = true;
+            if (state.activeFilter === "upcoming") {
+                matchCat = Boolean(p.isFestivalGuide && (p.status === "upcoming" || p.status === "active"));
+            } else if (state.activeFilter === "popular") {
+                matchCat = Boolean(p.isPopular || p.isFeatured || p.contactNumber);
+            } else if (state.activeFilter === "indigenous-stream") {
+                matchCat = p.religionGroup === "indigenous";
+            } else if (state.activeFilter === "cultural-stream") {
+                matchCat = p.religionGroup === "cultural";
+            } else if (state.activeFilter !== "all" && state.activeFilter !== "nearby") {
+                matchCat = p.type === state.activeFilter;
+            }
 
-            const matchLocality =
-                locality === "all" || p.locality === locality;
-
-            const matchVerify =
-                verification === "all" ||
-                p.verificationStatus === verification;
-
-            const matchCat =
-                state.activeFilter === "all" ||
-                state.activeFilter === "nearby" ||
-                p.type === state.activeFilter;
-
-            const matchQuery =
-                !query ||
+            const matchComm = !commSet.length || (
+                Array.isArray(p.communities) &&
+                p.communities.some(function (c) { return commSet.indexOf(c) >= 0; })
+            );
+            const matchQuery = !query ||
                 String(p.name || "").toLowerCase().includes(query) ||
                 String(p.address || "").toLowerCase().includes(query) ||
                 String(p.locality || "").toLowerCase().includes(query) ||
                 String(p.districtLabel || "").toLowerCase().includes(query) ||
                 String(p.categoryLabel || "").toLowerCase().includes(query) ||
+                String(p.religionGroup || "").toLowerCase().includes(query) ||
+                String(p.significance || "").toLowerCase().includes(query) ||
+                String((p.communityLabels || []).join(" ")).toLowerCase().includes(query) ||
                 String(p.pinCode || "").toLowerCase().includes(query);
 
-            return matchDistrict &&
-                matchLocality &&
-                matchVerify &&
-                matchCat &&
-                matchQuery;
+            return matchDistrict && matchLocality && matchVerify && matchReligion && matchCat && matchComm && matchQuery;
         });
+    }
+
+    function renderCommunitySheet() {
+        const catalog = getCommunityCatalog();
+        const body = document.getElementById("communitySheetBody");
+        const draft = state.draftCommunities || [];
+        const allChecked = draft.length === 0;
+        const searchVal = (state.commSearch || "").trim().toLowerCase();
+
+        const groups = ["Religion", "Indigenous / Tribal Communities"];
+        let html =
+            "<input id='commSearchInput' class='search-box' type='search' placeholder='Search community names (e.g. Tripuri, Christian, Chakma)...' value='" + escapeHtml(state.commSearch || "") + "' oninput=\"window.onCommunitySearch(this.value)\" style='margin-bottom:4px;'>" +
+            "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;'>" +
+                "<button type='button' class='clear-comm-btn' onclick='window.selectAllCommunities()'>✓ Select All</button>" +
+                "<button type='button' class='clear-comm-btn' onclick='window.clearDraftCommunities()'>✕ Clear All</button>" +
+            "</div>" +
+            "<label class='comm-check-item " + (allChecked ? "checked" : "") + "' style='grid-column:1/-1;'>" +
+                "<input type='checkbox' id='commAllOpt' " + (allChecked ? "checked" : "") + " onchange='window.toggleAllCommunitiesOpt(this.checked)'>" +
+                "<span><strong>All Communities</strong> (No filter restriction)</span>" +
+            "</label>";
+
+        groups.forEach(function (grp) {
+            const items = catalog.filter(function (c) {
+                if (c.group !== grp) return false;
+                return !searchVal || c.label.toLowerCase().includes(searchVal);
+            });
+            if (!items.length) return;
+            html += "<div><div class='comm-group-label'>" + escapeHtml(grp) + "</div><div class='comm-check-grid'>" +
+                items.map(function (c) {
+                    const checked = draft.indexOf(c.key) >= 0;
+                    return "<label class='comm-check-item " + (checked ? "checked" : "") + "'>" +
+                        "<input type='checkbox' value='" + escapeHtml(c.key) + "' " + (checked ? "checked" : "") + " onchange=\"window.toggleDraftCommunity('" + escapeHtml(c.key) + "',this.checked)\">" +
+                        "<span>" + escapeHtml(c.label) + "</span>" +
+                    "</label>";
+                }).join("") +
+            "</div></div>";
+        });
+
+        body.innerHTML = html;
+        if (searchVal) {
+            const inp = document.getElementById("commSearchInput");
+            if (inp) { inp.focus(); inp.setSelectionRange(searchVal.length, searchVal.length); }
+        }
+        const previewCount = filterItemsWithCommunities(draft).length;
+        const applyBtn = document.getElementById("applyCommunityBtn");
+        if (applyBtn) {
+            applyBtn.textContent = "Show Matching (" + previewCount + ")";
+        }
+    }
+
+    window.onCommunitySearch = function (val) {
+        state.commSearch = val;
+        renderCommunitySheet();
+    };
+
+    window.selectAllCommunities = function () {
+        state.draftCommunities = getCommunityCatalog().map(function (c) { return c.key; });
+        renderCommunitySheet();
+    };
+
+    window.clearDraftCommunities = function () {
+        state.draftCommunities = [];
+        renderCommunitySheet();
+    };
+
+    window.quickToggleReminder = function (id, name, dateStr) {
+        try {
+            const raw = localStorage.getItem("smartFestReminders");
+            const arr = raw ? JSON.parse(raw) : [];
+            const exists = arr.some(function (x) { return x.id === id; });
+            const next = exists
+                ? arr.filter(function (x) { return x.id !== id; })
+                : arr.concat([{ id: id, name: name, dateLabel: dateStr || "Festival Schedule", addedAt: new Date().toISOString() }]);
+            localStorage.setItem("smartFestReminders", JSON.stringify(next));
+            renderPandals();
+        } catch (e) {}
+    };
+
+    window.quickShareEvent = function (name, detail, idParam) {
+        const url = window.location.origin + "/puja-details.html?" + idParam;
+        if (navigator.share) {
+            navigator.share({ title: name + " • SMART FEST", text: detail, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(name + " — " + detail + " (" + url + ")");
+            alert("Festival link copied for sharing!");
+        }
+    };
+
+    window.openCommunitySheet = function () {
+        state.draftCommunities = (state.selectedCommunities || []).slice();
+        renderCommunitySheet();
+        document.getElementById("communityBackdrop").classList.add("open");
+    };
+
+    window.closeCommunitySheet = function () {
+        document.getElementById("communityBackdrop").classList.remove("open");
+    };
+
+    window.toggleAllCommunitiesOpt = function (isChecked) {
+        if (isChecked) {
+            state.draftCommunities = [];
+        }
+        renderCommunitySheet();
+    };
+
+    window.toggleDraftCommunity = function (key, isChecked) {
+        const next = (state.draftCommunities || []).filter(function (k) { return k !== key; });
+        if (isChecked) next.push(key);
+        state.draftCommunities = next;
+        renderCommunitySheet();
+    };
+
+    window.applyCommunitySheet = function () {
+        state.selectedCommunities = (state.draftCommunities || []).slice();
+        saveSelectedCommunities(state.selectedCommunities);
+        updateCommunityTriggerUI();
+        closeCommunitySheet();
+        renderPandals();
+    };
+
+    window.clearCommunityFilter = function () {
+        state.selectedCommunities = [];
+        state.draftCommunities = [];
+        saveSelectedCommunities([]);
+        updateCommunityTriggerUI();
+        closeCommunitySheet();
+        renderPandals();
+    };
+
+    function renderPandals() {
+        if (!DATA || !DATA.SMART_FEST_PANDALS || !ITIN) {
+            document.getElementById("pandalList").innerHTML =
+                "<div style='padding:20px;color:#ffb84d;text-align:center;'>Festival data could not be loaded. Please check your JavaScript files.</div>";
+            return;
+        }
+
+        updateCommunityTriggerUI();
+        const selectedIds = ITIN.getSelectedPandalIds();
+        const container = document.getElementById("pandalList");
+
+        let items = filterItemsWithCommunities(state.selectedCommunities);
 
         if (state.activeFilter === "nearby") {
             items.sort((a,b) => a.distanceKm - b.distanceKm);
@@ -1117,29 +1561,35 @@ a {
 
         if (!items.length) {
             container.innerHTML =
-                "<div style='padding:26px;text-align:center;color:#918a82;font-size:13px;grid-column:1/-1;'>No Puja entries match your selected filters.</div>";
+                "<div style='padding:26px;text-align:center;color:#918a82;font-size:13px;grid-column:1/-1;'>No festivals or community events match your selected filters.</div>";
             return;
         }
 
         container.innerHTML = items.map(p => {
             const isAdded = selectedIds.includes(p.id);
             const isVerified = p.verificationStatus === "verified";
+            const isGuide = Boolean(p.isFestivalGuide);
+            const detailQuery = isGuide ? ("festival=" + encodeURIComponent(p.id)) : ("id=" + encodeURIComponent(p.id));
+            let isRem = false;
+            try {
+                isRem = JSON.parse(localStorage.getItem("smartFestReminders") || "[]").some(r => r.id === p.id);
+            } catch (e) {}
 
-            const gmapsDirectionsUrl = isVerified
-                ? "https://www.google.com/maps/dir/?api=1&destination=" +
-                  encodeURIComponent(p.lat + "," + p.lng)
-                : (p.googleMapsUrl || "https://www.google.com/maps");
+            const inAppDirectionsUrl = (isVerified && !isGuide)
+                ? ("map.html?pandal=" + encodeURIComponent(p.id) + "&directions=1")
+                : ("map.html?lat=" + encodeURIComponent(p.lat) + "&lng=" + encodeURIComponent(p.lng) +
+                   "&name=" + encodeURIComponent(p.name) + "&address=" + encodeURIComponent(p.address || p.locality || "Tripura") + "&directions=1");
 
-            const coordsText = isVerified
-                ? p.lat.toFixed(4) + ", " + p.lng.toFixed(4)
-                : "Area center only (Exact mandap coords pending)";
+            const coordsText = isGuide
+                ? "Statewide / Multiple Tripura Venues"
+                : (isVerified ? (p.lat.toFixed(4) + ", " + p.lng.toFixed(4)) : "Area center only (Exact venue coords pending)");
 
             const contactText = p.contactNumber
                 ? escapeHtml(p.contactNumber) +
                   (p.contactNote
                     ? " (" + escapeHtml(p.contactNote) + ")"
                     : "")
-                : "Committee phone pending verification";
+                : "Organiser contact pending verification";
 
             return (
                 "<div class='puja-card " +
@@ -1147,25 +1597,24 @@ a {
                 (!isVerified ? "pending-card" : "") + "'>" +
 
                     "<div class='puja-photo'>" +
-                        "<span class='swastik-cover' aria-label='Traditional Hindu Swastik'>卐</span>" +
+                        "<span class='swastik-cover' aria-label='Festival Emblem'>" + escapeHtml(p.categoryIcon || "🎊") + "</span>" +
 
                         "<span class='verify-pill " +
                         (isVerified ? "verified" : "pending") + "'>" +
-                        (isVerified ? "✓ Verified" : "⏳ Pending Verification") +
+                        (isVerified ? "✓ Verified" : "⏳ Pending / Sample Schedule") +
                         "</span>" +
 
-                        "<span class='distance-pill'>📏 " +
-                        p.distanceKm.toFixed(1) + " km away</span>" +
+                        "<span class='distance-pill'>" + (isGuide ? "📅 Cultural Calendar" : ("📏 " + p.distanceKm.toFixed(1) + " km away")) + "</span>" +
 
                         "<span class='category-pill'>" +
-                        escapeHtml((p.categoryIcon || "卐") + " " + (p.categoryLabel || "Puja")) +
+                        escapeHtml((p.categoryIcon || "🎊") + " " + (p.categoryLabel || "Festival")) +
                         "</span>" +
                     "</div>" +
 
                     "<div class='puja-body'>" +
 
                         "<h3>" +
-                        "<span class='swastik-inline'>" + escapeHtml(p.categoryIcon || "卐") + "</span> " +
+                        "<span class='swastik-inline'>" + escapeHtml(p.categoryIcon || "🎊") + "</span> " +
                         escapeHtml(p.name) +
                         "</h3>" +
 
@@ -1177,9 +1626,10 @@ a {
                         escapeHtml(p.districtLabel || "") +
                         "</strong> • " +
                         escapeHtml(p.locality || "") +
-                        (p.pinCode
-                            ? " • PIN " + escapeHtml(p.pinCode)
-                            : " • PIN Pending") +
+                        (p.pinCode ? " • PIN " + escapeHtml(p.pinCode) : "") +
+                        (Array.isArray(p.communityLabels) && p.communityLabels.length
+                            ? " • 🤝 " + escapeHtml(p.communityLabels.join(", "))
+                            : "") +
                         "</p>" +
 
                         "<p class='meta-line'>🛰️ " +
@@ -1192,12 +1642,12 @@ a {
                         "</p>" +
 
                         "<p class='hours-line'>🕒 " +
-                        escapeHtml(p.openingInfo || "Timing information unavailable") +
+                        escapeHtml(p.openingInfo || p.dateLabel || "Schedule details pending confirmation") +
                         "</p>" +
 
                         "<div class='card-actions'>" +
 
-                            (isVerified
+                            (isVerified && !isGuide
                                 ? "<button class='map-btn trip-add-btn " +
                                   (isAdded ? "added" : "") +
                                   "' onclick=\"window.toggleTripPick('" +
@@ -1206,17 +1656,22 @@ a {
                                   "</button>"
                                 : "") +
 
-                            (isVerified
+                            (isVerified && !isGuide
                                 ? "<a href='map.html?pandal=" +
                                   encodeURIComponent(p.id) +
                                   "' class='map-btn traffic-btn'>🗺️ View on Map</a>"
                                 : "") +
 
-                            "<a href='" + escapeHtml(gmapsDirectionsUrl) +
-                            "' target='_blank' rel='noopener noreferrer' class='map-btn'>📍 Get Directions</a>" +
+                            (!isGuide
+                                ? "<a href='" + escapeHtml(inAppDirectionsUrl) +
+                                  "' class='map-btn'>📍 Directions</a>"
+                                : "") +
 
-                            "<a href='puja-details.html?id=" +
-                            encodeURIComponent(p.id) +
+                            "<button type='button' class='map-btn' onclick=\"window.quickToggleReminder('" + escapeHtml(p.id) + "','" + escapeHtml(p.name) + "','" + escapeHtml(p.openingInfo || "") + "')\">" + (isRem ? "🔔 Saved" : "⏰ Remind") + "</button>" +
+
+                            "<button type='button' class='map-btn' onclick=\"window.quickShareEvent('" + escapeHtml(p.name) + "','" + escapeHtml(p.address || "") + "','" + detailQuery + "')\">📤 Share</button>" +
+
+                            "<a href='puja-details.html?" + detailQuery +
                             "' class='map-btn'>Details</a>" +
 
                         "</div>" +
@@ -1231,7 +1686,7 @@ a {
     document.addEventListener("DOMContentLoaded",function() {
         if (!DATA || !DATA.SMART_FEST_PANDALS) {
             document.getElementById("pandalList").innerHTML =
-                "<div style='padding:20px;color:#ffb84d;text-align:center;'>Unable to load Puja data. Check js/pandal-data.js.</div>";
+                "<div style='padding:20px;color:#ffb84d;text-align:center;'>Unable to load festival data. Check js/pandal-data.js.</div>";
             return;
         }
 
@@ -1240,6 +1695,15 @@ a {
         const params = new URLSearchParams(window.location.search);
         const cat = params.get("category");
         const district = params.get("district");
+        const religion = params.get("religion");
+
+        if (
+            religion &&
+            document.getElementById("religionSelect") &&
+            document.getElementById("religionSelect").querySelector("option[value='" + religion + "']")
+        ) {
+            document.getElementById("religionSelect").value = religion;
+        }
 
         if (
             district &&
@@ -1253,7 +1717,7 @@ a {
         if (
             cat &&
             (DATA.PUJA_CATEGORIES[cat] ||
-             ["all","nearby"].includes(cat))
+             ["all","nearby","upcoming","popular","indigenous-stream","cultural-stream"].includes(cat))
         ) {
             const btn = document.querySelector(
                 "#categoryChips .filter-chip[data-cat='" + cat + "']"
@@ -1265,6 +1729,11 @@ a {
         updateFloatingBar();
         renderPandals();
         detectGps();
+
+        window.addEventListener("smartfest:bootstrap", function () {
+            populateLocalityOptions();
+            renderPandals();
+        });
     });
 
 })();

@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090806">
+<meta name="application-name" content="SMART FEST">
+<title>Admin Panel | SMART FEST</title>
+
+<style>
+:root {
+    --bg-root: #050505;
+    --bg-shell-top: #15100b;
+    --bg-shell-bot: #090806;
+    --surface-card: #14110e;
+    --surface-row: #1a1511;
+    --surface-input: #0b0907;
+    --gold: #e4ad4c;
+    --gold-bright: #f4ca70;
+    --ember: #b95b25;
+    --border-gold: rgba(255, 215, 0, 0.16);
+    --border-soft: rgba(255, 255, 255, 0.08);
+    --text-main: #ffffff;
+    --text-muted: #a9a198;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    background: var(--bg-root);
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bg-shell-top), var(--bg-shell-bot));
+    padding-bottom: calc(82px + var(--safe-bottom));
+    position: relative;
+    overflow-x: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+}
+
+.app.auth-mode {
+    max-width: 480px;
+    padding-bottom: 32px;
+}
+
+@media (min-width: 960px) {
+    .app.wide-ready {
+        max-width: 1220px;
+        padding-bottom: 24px;
+    }
+}
+
+/* HEADER */
+.header {
+    background: rgba(18, 14, 10, 0.94);
+    border-bottom: 1px solid var(--border-gold);
+    padding: 12px 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+
+@media (min-width: 640px) {
+    .header {
+        padding: 14px 18px;
+    }
+}
+
+.top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.hamburger-btn,
+.back-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffb84d;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+@media (max-width: 959px) {
+    body.is-admin-authed .back-btn {
+        display: none;
+    }
+}
+
+.hamburger-btn:active,
+.back-btn:active {
+    transform: scale(0.94);
+}
+
+@media (min-width: 960px) {
+    .hamburger-btn {
+        display: none;
+    }
+}
+
+.swastik-badge {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e5b94f, #9d4721);
+    color: #fff8e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(229, 185, 79, 0.25);
+}
+
+.brand-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.brand-text h1 {
+    font-size: 15px;
+    color: var(--gold-bright);
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.brand-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 400px) {
+    .brand-text h1 { font-size: 16px; }
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.role-chip {
+    padding: 5px 9px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    background: rgba(228, 173, 76, 0.16);
+    border: 1px solid rgba(228, 173, 76, 0.42);
+    color: var(--gold-bright);
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .header-actions .role-chip {
+        display: none;
+    }
+}
+
+.icon-pill-btn {
+    min-height: 38px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e6dfd8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+/* MODULE STRIP FOR TABLETS (640px - 959px) */
+.module-tabs {
+    display: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 12px;
+    scrollbar-width: none;
+}
+.module-tabs::-webkit-scrollbar { display: none; }
+
+@media (min-width: 640px) and (max-width: 959px) {
+    .module-tabs {
+        display: flex;
+    }
+}
+
+.module-tab {
+    min-height: 38px;
+    padding: 8px 13px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #c2b9af;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.module-tab.active {
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    color: #140f0a;
+    border-color: transparent;
+}
+
+/* DESKTOP SIDEBAR + WORKSPACE SHELL */
+.workspace-shell {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.desktop-sidebar {
+    display: none;
+}
+
+@media (min-width: 960px) {
+    .workspace-shell {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: sticky;
+        top: 72px;
+        padding: 18px 14px;
+        border-right: 1px solid var(--border-gold);
+        min-height: calc(100vh - 72px);
+        background: rgba(14, 11, 8, 0.65);
+    }
+}
+
+.sidebar-section-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #8f867c;
+    padding: 6px 10px 4px;
+}
+
+.side-nav-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #cfc6bc;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.18s;
+    text-decoration: none;
+}
+
+.side-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.side-nav-btn.active {
+    background: linear-gradient(135deg, rgba(228, 173, 76, 0.22), rgba(185, 91, 37, 0.2));
+    border-color: rgba(228, 173, 76, 0.45);
+    color: var(--gold-bright);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* MOBILE HAMBURGER DRAWER */
+.drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 90;
+    display: none;
+}
+.drawer-backdrop.open {
+    display: block;
+}
+
+.mobile-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(84vw, 310px);
+    background: linear-gradient(180deg, #17120d, #0b0907);
+    border-right: 1px solid rgba(228, 173, 76, 0.3);
+    z-index: 95;
+    transform: translateX(-102%);
+    transition: transform 0.24s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 14px calc(18px + var(--safe-bottom));
+    overflow-y: auto;
+}
+
+.mobile-drawer.open {
+    transform: translateX(0);
+}
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-soft);
+    margin-bottom: 10px;
+}
+
+.drawer-user-box {
+    background: rgba(228, 173, 76, 0.08);
+    border: 1px solid rgba(228, 173, 76, 0.24);
+    border-radius: 14px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+}
+
+.drawer-user-box strong {
+    display: block;
+    font-size: 13px;
+    color: var(--gold-bright);
+    word-break: break-word;
+}
+
+.drawer-user-box span {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+}
+
+/* MAIN WORKSPACE CONTENT */
+.main-body {
+    padding: 14px 12px 24px;
+    min-width: 0;
+}
+
+@media (min-width: 480px) {
+    .main-body { padding: 16px 16px 26px; }
+}
+
+@media (min-width: 960px) {
+    .main-body { padding: 20px 22px 28px; }
+}
+
+.section-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    min-width: 0;
+    overflow: hidden;
+}
+
+@media (min-width: 640px) {
+    .section-card {
+        border-radius: 18px;
+        padding: 16px;
+    }
+}
+
+.section-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    min-width: 0;
+}
+
+.section-header-row > div {
+    min-width: 0;
+    flex: 1 1 200px;
+}
+
+.section-header-row h2 {
+    font-size: 16px;
+    color: var(--gold-bright);
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.section-header-row p {
+    font-size: 11px;
+    color: #9e958c;
+    margin-top: 3px;
+    line-height: 1.4;
+}
+
+/* STATS GRID */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 340px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 720px) {
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #1b150f, #110d0a);
+    border: 1px solid rgba(228, 173, 76, 0.22);
+    border-radius: 15px;
+    padding: 12px;
+    min-width: 0;
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    margin: 5px 0 2px;
+    line-height: 1.1;
+}
+
+.stat-sub {
+    font-size: 10px;
+    color: #8b837b;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.two-col-desktop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+@media (min-width: 760px) {
+    .two-col-desktop {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+/* HORIZONTALLY SCROLLABLE DATA TABLES */
+.table-scroll-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: #100d0a;
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 540px;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+.admin-table th {
+    background: rgba(228, 173, 76, 0.1);
+    color: var(--gold-bright);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-gold);
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 10px 12px;
+    color: #ddd4ca;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* FORMS & INPUTS (16px on mobile avoids browser auto-zoom) */
+.field-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+}
+
+@media (min-width: 600px) {
+    .field-grid.cols-2 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.field {
+    min-width: 0;
+}
+
+.field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #d8c8ae;
+    margin-bottom: 5px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    background: var(--surface-input);
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+}
+
+@media (min-width: 640px) {
+    .field input,
+    .field select,
+    .field textarea {
+        min-height: 42px;
+        font-size: 13px;
+    }
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    border-color: var(--gold);
+}
+
+.field textarea {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #dfd6cb;
+    padding: 6px 0;
+    min-height: 40px;
+    cursor: pointer;
+}
+
+.check-row input {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    accent-color: var(--gold);
+}
+
+/* TOUCH-FRIENDLY BUTTONS */
+.btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    color: #150e08;
+    border: none;
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-outline {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--gold-bright);
+    border: 1px solid rgba(228, 173, 76, 0.34);
+    border-radius: 11px;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-danger {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 11px;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.btn-gold:disabled,
+.btn-outline:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* LIST ROWS */
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.item-row {
+    background: var(--surface-row);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.activity-item {
+    background: var(--surface-row);
+    border: 1px solid var(--border-soft);
+    border-radius: 13px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.activity-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.activity-time {
+    font-size: 10px;
+    color: #b7ada2;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+}
+
+.item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.item-top > div:first-child {
+    min-width: 0;
+    flex: 1 1 200px;
+}
+
+.item-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.item-sub {
+    font-size: 12px;
+    color: #9e958c;
+    margin-top: 3px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.item-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pill {
+    padding: 4px 9px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.06);
+    color: #d6cdc2;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.pill.gold {
+    background: rgba(228, 173, 76, 0.16);
+    border-color: rgba(228, 173, 76, 0.4);
+    color: var(--gold-bright);
+}
+
+.pill.green {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #86efac;
+}
+
+.pill.red {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+
+.item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+@media (max-width: 430px) {
+    .section-header-row .btn-gold {
+        width: 100%;
+    }
+    .item-actions .btn-outline,
+    .item-actions .btn-gold {
+        flex: 1 1 auto;
+    }
+}
+
+.thumb-preview {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(228, 173, 76, 0.3);
+    background: #0d0a07;
+    flex-shrink: 0;
+}
+
+.filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+    .filter-bar.cols-3 {
+        grid-template-columns: 1.4fr 1fr 1fr;
+    }
+}
+
+.bar-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+}
+
+/* AUTH GATE */
+.auth-wrap {
+    padding: 22px 16px;
+    max-width: 430px;
+    margin: 0 auto;
+}
+
+.auth-hero {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.auth-hero .swastik-big {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e5b94f, #9d4721);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: #fff;
+    box-shadow: 0 0 24px rgba(228, 173, 76, 0.32);
+}
+
+.auth-hero h2 {
+    font-size: 20px;
+    color: var(--gold-bright);
+    margin-bottom: 4px;
+}
+
+.auth-hero p {
+    font-size: 12px;
+    color: #9f968d;
+    line-height: 1.45;
+}
+
+.alert-banner {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    display: none;
+}
+
+.alert-banner.error {
+    display: block;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+}
+
+.alert-banner.success {
+    display: block;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #bbf7d0;
+}
+
+.pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pw-wrap input {
+    padding-right: 64px;
+}
+
+.pw-toggle {
+    position: absolute;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(228, 173, 76, 0.28);
+    color: var(--gold-bright);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #8f867c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    margin: 14px 0 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-guest {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(228, 173, 76, 0.45);
+    background: rgba(228, 173, 76, 0.1);
+    color: var(--gold-bright);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.btn-guest:hover {
+    background: rgba(228, 173, 76, 0.18);
+}
+
+.btn-guest:active {
+    transform: scale(0.98);
+}
+
+.guest-caption {
+    font-size: 11px;
+    color: #9e958c;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.45;
+}
+
+.spin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(20, 15, 10, 0.35);
+    border-top-color: currentColor;
+    display: inline-block;
+    animation: sfSpin 0.7s linear infinite;
+}
+
+@keyframes sfSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* SUBTABS */
+.subtabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+}
+.subtabs::-webkit-scrollbar { display: none; }
+
+.subtab {
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #b5aca2;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.subtab.active {
+    background: rgba(228, 173, 76, 0.2);
+    border-color: var(--gold);
+    color: var(--gold-bright);
+}
+
+/* RESPONSIVE MODALS (Bottom-sheet on Android mobile, centered dialog on tablet/desktop) */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    z-index: 100;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #17120e;
+    border: 1px solid rgba(228, 173, 76, 0.35);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 16px calc(22px + var(--safe-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85);
+}
+
+@media (min-width: 600px) {
+    .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+    }
+    .modal-box {
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.modal-head h3 {
+    font-size: 16px;
+    color: var(--gold-bright);
+}
+
+.toast {
+    position: fixed;
+    bottom: calc(82px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f170f;
+    border: 1px solid var(--gold);
+    color: #fff3d6;
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 120;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6);
+    display: none;
+    max-width: 90vw;
+    text-align: center;
+}
+
+.hidden { display: none !important; }
+
+/* MOBILE BOTTOM NAVIGATION (< 960px) */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(68px + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: rgba(12, 10, 8, 0.97);
+    border-top: 1px solid var(--border-gold);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 45;
+}
+
+@media (min-width: 960px) {
+    .bottom-nav {
+        display: none !important;
+    }
+}
+
+.nav-item {
+    min-width: 54px;
+    min-height: 48px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #8f877e;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: 10px;
+}
+
+.nav-item span:first-child { font-size: 18px; line-height: 1.1; }
+.nav-item.active { color: #ffb84d; }
+</style>
+</head>
+<body>
+
+<div class="app auth-mode" id="adminShell">
+    <header class="header">
+        <div class="top-row">
+            <div class="top-left">
+                <button type="button" class="hamburger-btn hidden" id="hamburgerBtn" aria-label="Open admin menu" onclick="adminApp.toggleDrawer()">☰</button>
+                <a href="profile.html" class="back-btn" title="Back to SMART FEST">←</a>
+                <div class="swastik-badge" aria-label="Traditional Hindu Swastik">卐</div>
+                <div class="brand-text">
+                    <h1>SMART FEST Admin</h1>
+                    <p id="adminHeaderSub">Festigo Control Center</p>
+                </div>
+            </div>
+            <div class="header-actions hidden" id="adminHeaderControls">
+                <span class="role-chip" id="adminRoleBadge">Admin</span>
+                <button type="button" class="icon-pill-btn" onclick="adminApp.logout()">Logout</button>
+            </div>
+        </div>
+
+        <nav class="module-tabs hidden" id="moduleTabs" aria-label="Admin Modules">
+            <button type="button" class="module-tab active" data-tab="dashboard">📊 Dashboard</button>
+            <button type="button" class="module-tab" data-tab="festivals">🎉 Festivals</button>
+            <button type="button" class="module-tab" data-tab="pandals">📍 Locations</button>
+            <button type="button" class="module-tab" data-tab="users">👥 Users</button>
+            <button type="button" class="module-tab" data-tab="content">📝 Content</button>
+            <button type="button" class="module-tab" data-tab="itineraries">🧭 Itineraries</button>
+            <button type="button" class="module-tab" data-tab="app">🧩 App Manager</button>
+            <button type="button" class="module-tab" data-tab="settings">⚙️ Settings</button>
+        </nav>
+    </header>
+
+    <!-- MOBILE SLIDE-OVER HAMBURGER DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="adminApp.closeDrawer()"></div>
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Admin Navigation">
+        <div class="drawer-header">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="swastik-badge">卐</div>
+                <div style="min-width:0;">
+                    <strong style="font-size:14px;color:#f4ca70;display:block;">SMART FEST Admin</strong>
+                    <span style="font-size:10px;color:#9e958c;">Navigation Menu</span>
+                </div>
+            </div>
+            <button type="button" class="icon-pill-btn" onclick="adminApp.closeDrawer()">✕</button>
+        </div>
+
+        <div class="drawer-user-box" id="drawerUserBox">
+            <strong id="drawerAdminName">Administrator</strong>
+            <span id="drawerAdminMeta">Role &amp; Email</span>
+        </div>
+
+        <div class="sidebar-section-label">Admin Modules</div>
+        <button type="button" class="side-nav-btn active" data-tab="dashboard">📊 Dashboard Overview</button>
+        <button type="button" class="side-nav-btn" data-tab="festivals">🎉 Festivals &amp; Events</button>
+        <button type="button" class="side-nav-btn" data-tab="pandals">📍 Venues &amp; Mandaps</button>
+        <button type="button" class="side-nav-btn" data-tab="users">👥 User Management</button>
+        <button type="button" class="side-nav-btn" data-tab="content">📝 Content &amp; Alerts</button>
+        <button type="button" class="side-nav-btn" data-tab="itineraries">🧭 Itineraries</button>
+        <button type="button" class="side-nav-btn" data-tab="app">🧩 App Manager</button>
+        <button type="button" class="side-nav-btn" data-tab="settings">⚙️ Super Admin &amp; Settings</button>
+
+        <div class="sidebar-footer">
+            <a href="index.html" class="btn-outline" style="width:100%;">🏠 Open SMART FEST App</a>
+            <button type="button" class="btn-danger" style="width:100%;" onclick="adminApp.logout()">🚪 Secure Logout</button>
+        </div>
+    </aside>
+
+    <!-- AUTHENTICATION VIEW -->
+    <main id="authView" class="auth-wrap">
+        <div class="auth-hero">
+            <div class="swastik-big">卐</div>
+            <h2 id="authTitle">Protected Admin Access</h2>
+            <p id="authSubtitle">Sign in with your administrator credentials to manage SMART FEST.</p>
+        </div>
+
+        <div id="authAlert" class="alert-banner"></div>
+
+        <!-- FIRST-TIME SUPER ADMIN SETUP -->
+        <form id="setupForm" class="section-card hidden">
+            <div class="section-header-row">
+                <div>
+                    <h2>Initialize Super Admin</h2>
+                    <p>No administrator exists yet. Create your primary Super Admin account.</p>
+                </div>
+            </div>
+            <div class="field-grid">
+                <div class="field">
+                    <label for="setupName">Full Name</label>
+                    <input id="setupName" type="text" required minlength="2" placeholder="Admin Full Name">
+                </div>
+                <div class="field">
+                    <label for="setupEmail">Admin Email</label>
+                    <input id="setupEmail" type="email" required placeholder="admin@festigo.in">
+                </div>
+                <div class="field">
+                    <label for="setupPassword">🔒 Password (min 8 chars)</label>
+                    <div class="pw-wrap">
+                        <input id="setupPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create strong password">
+                        <button type="button" class="pw-toggle" data-pw-target="setupPassword">Show</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="setupConfirm">🔒 Confirm Password</label>
+                    <div class="pw-wrap">
+                        <input id="setupConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password">
+                        <button type="button" class="pw-toggle" data-pw-target="setupConfirm">Show</button>
+                    </div>
+                </div>
+                <button type="submit" id="setupSubmitBtn" class="btn-gold" style="width:100%;margin-top:4px;">🛡️ Create Super Admin &amp; Enter Panel</button>
+            </div>
+        </form>
+
+        <!-- ADMIN SIGN IN -->
+        <form id="loginForm" class="section-card hidden" novalidate>
+            <div class="field-grid">
+                <div class="field">
+                    <label for="loginEmail">📧 Administrator Email</label>
+                    <input id="loginEmail" type="email" required autocomplete="email" placeholder="Enter admin email">
+                </div>
+                <div class="field">
+                    <label for="loginPassword">🔒 Password</label>
+                    <div class="pw-wrap">
+                        <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter admin password">
+                        <button type="button" class="pw-toggle" data-pw-target="loginPassword">Show</button>
+                    </div>
+                </div>
+                <button type="submit" id="loginBtn" class="btn-gold" style="width:100%;margin-top:4px;">🔐 Sign In to Admin Panel</button>
+            </div>
+
+            <div class="auth-divider">OR</div>
+
+            <button type="button" id="guestLoginBtn" class="btn-guest" onclick="adminApp.continueAsGuest()">
+                <span>👤</span>
+                <span>Continue as Guest</span>
+            </button>
+            <p class="guest-caption">
+                Explore public Puja events, announcements, schedules &amp; routes without signing in. Guests cannot access Admin controls.
+            </p>
+        </form>
+
+        <div style="text-align:center;margin-top:14px;">
+            <a href="index.html" class="btn-outline">← Return to SMART FEST Home</a>
+        </div>
+    </main>
+
+    <!-- AUTHENTICATED ADMIN WORKSPACE (DESKTOP SIDEBAR + MAIN BODY) -->
+    <div id="workspaceShell" class="workspace-shell hidden">
+        <aside class="desktop-sidebar" aria-label="Desktop Admin Sidebar">
+            <div class="sidebar-section-label">Admin Modules</div>
+            <button type="button" class="side-nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button type="button" class="side-nav-btn" data-tab="festivals">🎉 Festivals &amp; Events</button>
+            <button type="button" class="side-nav-btn" data-tab="pandals">📍 Venues &amp; Mandaps</button>
+            <button type="button" class="side-nav-btn" data-tab="users">👥 Users</button>
+            <button type="button" class="side-nav-btn" data-tab="content">📝 Content &amp; Alerts</button>
+            <button type="button" class="side-nav-btn" data-tab="itineraries">🧭 Itineraries</button>
+            <button type="button" class="side-nav-btn" data-tab="app">🧩 App Manager</button>
+            <button type="button" class="side-nav-btn" data-tab="settings">⚙️ Super Admin &amp; Settings</button>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="btn-outline" style="width:100%;">🏠 View Public App</a>
+                <button type="button" class="btn-danger" style="width:100%;" onclick="adminApp.logout()">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <main id="workspaceView" class="main-body">
+
+            <!-- 1. DASHBOARD -->
+            <section id="tab-dashboard" class="tab-panel">
+                <div class="section-header-row">
+                    <div>
+                        <h2>Application Overview</h2>
+                        <p>Live SMART FEST telemetry, directory health, and recent admin/user activities</p>
+                    </div>
+                    <button type="button" class="btn-outline" onclick="adminApp.loadDashboard()">↻ Refresh</button>
+                </div>
+
+                <div class="stats-grid" id="dashboardStatsGrid"></div>
+
+                <div class="two-col-desktop">
+                    <div class="section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2>District Coverage</h2>
+                                <p>Puja locations across all 8 Tripura districts</p>
+                            </div>
+                        </div>
+                        <div id="districtBreakdown" class="item-list"></div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2>Recent Activities</h2>
+                                <p>Latest logins, trips, reports &amp; edits</p>
+                            </div>
+                        </div>
+                        <div id="recentActivityList" class="item-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. FESTIVAL MANAGEMENT -->
+            <section id="tab-festivals" class="tab-panel hidden">
+                <div class="section-card">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>Festival Management</h2>
+                            <p>Add, edit, feature, upload artwork, or update live countdown dates</p>
+                        </div>
+                        <button type="button" class="btn-gold" onclick="adminApp.openFestivalModal()">+ Add Festival</button>
+                    </div>
+                    <div id="festivalsList" class="item-list"></div>
+                </div>
+            </section>
+
+            <!-- 3. PUJA LOCATION MANAGEMENT -->
+            <section id="tab-pandals" class="tab-panel hidden">
+                <div class="section-card">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>Festival &amp; Venue Locations</h2>
+                            <p>Manage festival venues, pandals, GPS coordinates, communities, images &amp; routes</p>
+                        </div>
+                        <button type="button" class="btn-gold" onclick="adminApp.openPandalModal()">+ Add Location</button>
+                    </div>
+                    <div class="filter-bar cols-3">
+                        <div class="field"><input id="pandalSearchInput" type="search" placeholder="Search venue, event, locality, PIN..."></div>
+                        <div class="field">
+                            <select id="pandalDistrictFilter" aria-label="Filter by District">
+                                <option value="all">All 8 Districts</option>
+                                <option value="west-tripura">West Tripura</option>
+                                <option value="gomati">Gomati</option>
+                                <option value="sepahijala">Sepahijala</option>
+                                <option value="south-tripura">South Tripura</option>
+                                <option value="khowai">Khowai</option>
+                                <option value="dhalai">Dhalai</option>
+                                <option value="unakoti">Unakoti</option>
+                                <option value="north-tripura">North Tripura</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <select id="pandalTypeFilter" aria-label="Filter by Category">
+                                <option value="all">All Categories</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="pandalsCountInfo" style="font-size:11px;color:#a9a198;margin-bottom:10px;"></div>
+                    <div id="pandalsList" class="item-list"></div>
+                </div>
+            </section>
+
+            <!-- 4. USER MANAGEMENT -->
+            <section id="tab-users" class="tab-panel hidden">
+                <div class="section-card">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>User Management</h2>
+                            <p>Search registered &amp; guest explorers, inspect trips, manage account status</p>
+                        </div>
+                    </div>
+                    <div class="filter-bar">
+                        <div class="field"><input id="userSearchInput" type="search" placeholder="Search by name, email, phone, or UID..."></div>
+                    </div>
+                    <div id="usersList" class="item-list"></div>
+                </div>
+            </section>
+
+            <!-- 5. CONTENT MANAGEMENT -->
+            <section id="tab-content" class="tab-panel hidden">
+                <div class="two-col-desktop">
+                    <div class="section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2>Homepage &amp; Visitor Content</h2>
+                                <p>Updates live SMART FEST copy and emergency advisories</p>
+                            </div>
+                        </div>
+                        <form id="cmsForm" class="field-grid">
+                            <div class="field"><label for="cmsBrandSubtitle">Brand Subtitle</label><input id="cmsBrandSubtitle" type="text"></div>
+                            <div class="field"><label for="cmsVisitorTitle">Visitor Notice Title</label><input id="cmsVisitorTitle" type="text"></div>
+                            <div class="field"><label for="cmsVisitorBody">Visitor Notice Message</label><textarea id="cmsVisitorBody"></textarea></div>
+                            <div class="field"><label for="cmsFeaturedTitle">Featured Section Title</label><input id="cmsFeaturedTitle" type="text"></div>
+                            <div class="field"><label for="cmsTraditionTitle">Tradition Footer Title</label><input id="cmsTraditionTitle" type="text"></div>
+                            <div class="field"><label for="cmsDarshanAdvisory">Darshan &amp; Traffic Advisory</label><textarea id="cmsDarshanAdvisory"></textarea></div>
+                            <button type="submit" class="btn-gold">Save Content Settings</button>
+                        </form>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2>Announcements &amp; Notifications</h2>
+                                <p>Publish live notices across the SMART FEST app</p>
+                            </div>
+                            <button type="button" class="btn-gold" onclick="adminApp.openAnnouncementModal()">+ Publish Notice</button>
+                        </div>
+                        <div id="announcementsList" class="item-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. ITINERARY MANAGEMENT -->
+            <section id="tab-itineraries" class="tab-panel hidden">
+                <div class="section-card">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>Itinerary &amp; Trip Monitoring</h2>
+                            <p>Monitor saved user trips, AI-optimized stops, routes &amp; admin notes</p>
+                        </div>
+                        <button type="button" class="btn-outline" onclick="adminApp.loadItineraries()">↻ Refresh</button>
+                    </div>
+                    <div id="itinerariesList" class="item-list"></div>
+                </div>
+            </section>
+
+            <!-- 7. APPLICATION MANAGEMENT -->
+            <section id="tab-app" class="tab-panel hidden">
+                <div class="section-card">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>Application Management</h2>
+                            <p>Manage promotional banners, festival categories, and feedback reports</p>
+                        </div>
+                    </div>
+
+                    <div class="subtabs">
+                        <button type="button" class="subtab active" data-subtab="banners">🖼️ Banners</button>
+                        <button type="button" class="subtab" data-subtab="categories">🏷️ Categories</button>
+                        <button type="button" class="subtab" data-subtab="submissions">📋 Event Submissions</button>
+                        <button type="button" class="subtab" data-subtab="stories">📖 Community Stories</button>
+                        <button type="button" class="subtab" data-subtab="feedback">💬 Feedback &amp; Reports</button>
+                    </div>
+
+                    <div id="subtab-banners">
+                        <div style="margin-bottom:12px;">
+                            <button type="button" class="btn-gold" onclick="adminApp.openBannerModal()">+ Add App Banner</button>
+                        </div>
+                        <div id="bannersList" class="item-list"></div>
+                    </div>
+
+                    <div id="subtab-categories" class="hidden">
+                        <div style="margin-bottom:12px;">
+                            <button type="button" class="btn-gold" onclick="adminApp.openCategoryModal()">+ Add Category</button>
+                        </div>
+                        <div id="categoriesList" class="item-list"></div>
+                    </div>
+
+                    <div id="subtab-submissions" class="hidden">
+                        <div id="submissionsList" class="item-list"></div>
+                    </div>
+
+                    <div id="subtab-stories" class="hidden">
+                        <div style="margin-bottom:12px;">
+                            <button type="button" class="btn-gold" onclick="adminApp.openStoryModal()">+ Add Cultural Story</button>
+                        </div>
+                        <div id="storiesList" class="item-list"></div>
+                    </div>
+
+                    <div id="subtab-feedback" class="hidden">
+                        <div id="feedbackList" class="item-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. SUPER ADMIN & SETTINGS -->
+            <section id="tab-settings" class="tab-panel hidden">
+                <div class="two-col-desktop">
+                    <div class="section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2>Admin Profile</h2>
+                                <p>Update your administrator name &amp; contact email</p>
+                            </div>
+                        </div>
+                        <form id="adminProfileForm" class="field-grid">
+                            <div class="field"><label for="settingsName">Administrator Name</label><input id="settingsName" type="text" required minlength="2"></div>
+                            <div class="field"><label for="settingsEmail">Email Address</label><input id="settingsEmail" type="email" required></div>
+                            <div class="field"><label for="settingsRole">Assigned Role</label><input id="settingsRole" type="text" disabled></div>
+                            <button type="submit" class="btn-gold">Update Admin Profile</button>
+                        </form>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header-row">
+                            <div>
+                                <h2>Security &amp; Change Password</h2>
+                                <p>Scrypt-hashed server-side credential protection</p>
+                            </div>
+                        </div>
+                        <form id="adminPasswordForm" class="field-grid">
+                            <div class="field"><label for="pwCurrent">Current Password</label><input id="pwCurrent" type="password" required></div>
+                            <div class="field"><label for="pwNew">New Password (min 8 chars)</label><input id="pwNew" type="password" required minlength="8"></div>
+                            <div class="field"><label for="pwConfirm">Confirm New Password</label><input id="pwConfirm" type="password" required minlength="8"></div>
+                            <button type="submit" class="btn-gold">Change Password</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="section-card" id="roleManagementCard">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>Super Admin — Role &amp; Team Management</h2>
+                            <p>Create, edit roles, enable/disable, or remove Super Admins, Moderators &amp; Editors</p>
+                        </div>
+                        <button type="button" class="btn-gold" id="addSubAdminBtn" onclick="adminApp.openSubAdminModal()">+ Add Admin</button>
+                    </div>
+
+                    <div id="subAdminsList" class="item-list" style="margin-bottom:14px;"></div>
+
+                    <div class="sidebar-section-label" style="padding-left:0;margin-bottom:6px;">Role Permissions Matrix</div>
+                    <div class="table-scroll-wrap">
+                        <table class="admin-table" aria-label="Role Permissions Matrix">
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>Dashboard</th>
+                                    <th>Festivals &amp; Locations</th>
+                                    <th>Users &amp; Trips</th>
+                                    <th>CMS &amp; App</th>
+                                    <th>Manage Admins</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong style="color:#f4ca70;">Super Admin</strong></td>
+                                    <td>Full Read</td>
+                                    <td>Full CRUD</td>
+                                    <td>Full Control</td>
+                                    <td>Full Control</td>
+                                    <td>Yes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Moderator</strong></td>
+                                    <td>Full Read</td>
+                                    <td>Full CRUD</td>
+                                    <td>Full Control</td>
+                                    <td>Full Control</td>
+                                    <td>No</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Content Editor</strong></td>
+                                    <td>Read Overview</td>
+                                    <td>Full CRUD</td>
+                                    <td>Read Only</td>
+                                    <td>Full Control</td>
+                                    <td>No</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header-row">
+                        <div>
+                            <h2>Session Controls</h2>
+                            <p>End your protected administrator session securely</p>
+                        </div>
+                        <button type="button" class="btn-danger" onclick="adminApp.logout()">🚪 Secure Logout</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MOBILE BOTTOM QUICK NAV (< 960px) -->
+    <nav class="bottom-nav hidden" id="adminBottomNav" aria-label="Mobile Bottom Navigation">
+        <button type="button" class="nav-item active" data-tab="dashboard"><span>📊</span><span>Overview</span></button>
+        <button type="button" class="nav-item" data-tab="festivals"><span>🎉</span><span>Festivals</span></button>
+        <button type="button" class="nav-item" data-tab="pandals"><span>📍</span><span>Locations</span></button>
+        <button type="button" class="nav-item" data-tab="app"><span>🧩</span><span>Manage</span></button>
+        <button type="button" class="nav-item" id="bottomMoreBtn" onclick="adminApp.toggleDrawer()"><span>☰</span><span>Menu</span></button>
+    </nav>
+</div>
+
+<!-- REUSABLE MODAL / MOBILE BOTTOM SHEET -->
+<div class="modal-backdrop" id="adminModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="modalTitle">Edit Item</h3>
+            <button type="button" class="icon-pill-btn" onclick="adminApp.closeModal()">✕ Close</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box" style="max-width:410px;">
+        <div class="modal-head">
+            <h3 id="confirmTitle">Confirm Action</h3>
+        </div>
+        <p id="confirmMessage" style="font-size:13px;color:#d6cdc2;line-height:1.5;margin-bottom:16px;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" onclick="adminApp.resolveConfirm(false)">Cancel</button>
+            <button type="button" class="btn-danger" id="confirmProceedBtn" onclick="adminApp.resolveConfirm(true)">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="adminToast"></div>
+
+<script src="js/pandal-data.js"></script>
+<script src="js/auth-service.js"></script>
+<script src="js/admin-app.js"></script>
+</body>
+</html>

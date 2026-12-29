@@ -1,14 +1,26 @@
 {
   "name": "smart-fest",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "SMART FEST (Festigo) - Tripura Puja discovery, live traffic routing, AI itinerary planner, and protected Admin Panel.",
+  "main": "server/server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "start": "node server/server.js",
     "dev": "node server/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node server/test.js",
+    "check": "node server/test.js",
+    "cap:copy": "npx cap copy android"
   },
-  "keywords": [],
+  "keywords": [
+    "smart-fest",
+    "festigo",
+    "tripura",
+    "puja-guide",
+    "maplibre",
+    "sqlite"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",

@@ -7,6 +7,8 @@
     <script src="js/pandal-data.js"></script>
 <script src="js/auth-service.js"></script>
 <script src="js/location-service.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/live-cms-sync.js"></script>
 <script>
         if (localStorage.getItem("tripuraLoggedIn") !== "true") {
             window.location.replace("login.html");
@@ -18,8 +20,8 @@
     <meta name="theme-color" content="#0b0806">
 
     <meta name="application-name" content="SMART FEST">
-    <meta name="description" content="SMART FEST - Your smart guide to Puja celebrations across Tripura.">
-    <title>SMART FEST | Smart Puja Tourism</title>
+    <meta name="description" content="SMART FEST - Tripura's All-in-One Festival & Cultural Discovery Platform. Every Community. Every Culture. Every Celebration.">
+    <title>SMART FEST | All-Communities Festival Platform</title>
 
     <style>
 
@@ -1246,8 +1248,8 @@
                     SMART FEST
                 </h1>
 
-                <p id="headerUserSubtitle">
-                    Smart Puja Tourism & Travel Planner
+                <p id="headerUserSubtitle" data-i18n="app_tagline">
+                    Every Community. Every Culture. Every Celebration.
                 </p>
 
             </div>
@@ -1255,7 +1257,12 @@
         </div>
 
 
-        <div class="header-actions">
+        <div class="header-actions" style="display:flex;align-items:center;gap:6px;">
+            <select id="langQuickSelect" aria-label="Select Language" onchange="window.SMART_FEST_I18N && window.SMART_FEST_I18N.setLanguage(this.value)" style="height:34px;padding:0 7px;border-radius:10px;border:1px solid rgba(228,173,76,0.3);background:#17120d;color:#f4ca70;font-size:11px;font-weight:700;outline:none;">
+                <option value="en">EN</option>
+                <option value="bn">বাংলা</option>
+                <option value="trp">Kokborok</option>
+            </select>
 
             <button
                 class="header-button profile-header"
@@ -1296,20 +1303,20 @@
 
         <div class="hero-content">
 
-            <div class="hero-label">
+            <div class="hero-label" data-i18n="hero_welcome">
                 WELCOME TO TRIPURA
             </div>
 
             <h2>
-                Discover
-                <span>Tripura's</span>
-                Pujas
+                <span data-i18n="hero_title_1">Discover</span>
+                <span data-i18n="hero_title_accent">Tripura's</span>
+                <span data-i18n="hero_title_2">Festivals</span>
             </h2>
 
-            <p>
-                Explore sacred temples, Durga Puja, Kali Puja
-                and beautiful devotional celebrations across
-                Tripura.
+            <p data-i18n="hero_desc">
+                Explore Hindu, Muslim, Christian &amp; Buddhist celebrations,
+                indigenous tribal festivals, cultural fairs and community events
+                across all 8 districts of Tripura.
             </p>
 
 
@@ -1358,10 +1365,10 @@
 
         <div class="mini-stat">
 
-            <strong>33+</strong>
+            <strong>80+</strong>
 
             <span>
-                Puja Places
+                Celebrations
             </span>
 
         </div>
@@ -1369,10 +1376,10 @@
 
         <div class="mini-stat">
 
-            <strong>4+</strong>
+            <strong>8</strong>
 
             <span>
-                Regions
+                Districts
             </span>
 
         </div>
@@ -1380,10 +1387,10 @@
 
         <div class="mini-stat">
 
-            <strong>24/7</strong>
+            <strong>16+</strong>
 
             <span>
-                Guide
+                Communities
             </span>
 
         </div>
@@ -1399,16 +1406,19 @@
 
         <div class="section-title">
             <div class="section-heading">
-                <h3>Festival Categories</h3>
+                <h3 data-i18n="cat_title">Festivals &amp; Communities</h3>
             </div>
             <span onclick="openExplore()">View All →</span>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px;">
-            <button onclick="openCategory('nearby')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(228,173,76,0.4);background:rgba(228,173,76,0.14);color:#f4ca70;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">📍 Explore Nearby</button>
-            <button onclick="openCategory('durga')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;"><span class="swastik-inline">卐</span> Durga Puja</button>
-            <button onclick="openCategory('kali')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🔱 Kali Puja</button>
-            <button onclick="openCategory('other')" style="padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🛕 Other Festivals</button>
+            <button onclick="openCategory('nearby')" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(228,173,76,0.4);background:rgba(228,173,76,0.14);color:#f4ca70;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">📍 Nearby</button>
+            <button onclick="window.location.href='explore.html?religion=hindu'" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;"><span class="swastik-inline">卐</span> Hindu</button>
+            <button onclick="window.location.href='explore.html?religion=muslim'" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🌙 Muslim</button>
+            <button onclick="window.location.href='explore.html?religion=christian'" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">⛪ Christian</button>
+            <button onclick="window.location.href='explore.html?religion=buddhist'" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">☸️ Buddhist</button>
+            <button onclick="window.location.href='explore.html?religion=indigenous'" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🪘 Indigenous &amp; Tribal</button>
+            <button onclick="window.location.href='explore.html?religion=cultural'" style="padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e6dfd8;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">🎪 Cultural Events</button>
         </div>
 
         <div id="nearbyPreviewList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
@@ -1888,7 +1898,7 @@
                 </h4>
 
                 <p>
-                    Find Puja locations around you.
+                    Find festivals, cultural venues &amp; events near you.
                 </p>
 
             </div>
@@ -1907,7 +1917,7 @@
                 </h4>
 
                 <p>
-                    AI-optimized multi-pandal tour.
+                    AI-optimized multi-stop festival tour.
                 </p>
 
             </div>
@@ -1926,7 +1936,7 @@
                 </h4>
 
                 <p>
-                    Pick pandals & optimize shortest route.
+                    Pick festival venues &amp; shortest route.
                 </p>
 
             </div>
@@ -1945,7 +1955,26 @@
                 </h4>
 
                 <p>
-                    View, edit & reopen saved itineraries.
+                    View, edit &amp; reopen saved itineraries.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openCultureHub('stories')">
+
+                <div class="action-icon">
+                    📖
+                </div>
+
+                <h4>
+                    Community Stories
+                </h4>
+
+                <p>
+                    Traditions, calendar &amp; submit events.
                 </p>
 
             </div>
@@ -1960,11 +1989,11 @@
                 </div>
 
                 <h4>
-                    Puja Roadmap
+                    Festival Roadmap
                 </h4>
 
                 <p>
-                    Town-wise Puja hopping routes.
+                    Town-wise festival hopping routes.
                 </p>
 
             </div>
@@ -1979,11 +2008,30 @@
                 </div>
 
                 <h4>
-                    Profile & Emergency
+                    Profile &amp; Emergency
                 </h4>
 
                 <p>
-                    Account, GPS & emergency contacts.
+                    Account, language, GPS &amp; emergency help.
+                </p>
+
+            </div>
+
+
+            <div
+                class="action-card"
+                onclick="openCultureHub('submit')">
+
+                <div class="action-icon">
+                    ➕
+                </div>
+
+                <h4>
+                    Submit Event
+                </h4>
+
+                <p>
+                    Share a local festival for verification.
                 </p>
 
             </div>
@@ -2025,12 +2073,12 @@
         </div>
 
         <h3>
-            Faith • Tradition • Journey
+            Every Community • Every Culture • Every Celebration
         </h3>
 
         <p>
-            Discover the spiritual beauty and traditional
-            celebrations of Tripura with SMART FEST.
+            Discover the spiritual heritage, indigenous traditions,
+            and vibrant festivals of all Tripura communities with SMART FEST.
         </p>
 
     </div>
@@ -2117,6 +2165,8 @@
 <script src="js/pandal-data.js"></script>
 <script src="js/auth-service.js"></script>
 <script src="js/location-service.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/live-cms-sync.js"></script>
 <script>
 
 
@@ -2169,6 +2219,12 @@
     function openRoadmap() {
 
         window.location.href = "roadmap.html";
+
+    }
+
+    function openCultureHub(tab) {
+
+        window.location.href = "culture.html" + (tab ? "?tab=" + encodeURIComponent(tab) : "");
 
     }
 
@@ -2549,8 +2605,12 @@
             const subEl = document.getElementById("headerUserSubtitle");
             if (sess && subEl) {
                 subEl.textContent = sess.isGuest
-                    ? "Guest Mode • Smart Puja Guide"
+                    ? "Guest Mode • Every Community, Every Celebration"
                     : ("Welcome, " + sess.name);
+            }
+            const langSel = document.getElementById("langQuickSelect");
+            if (langSel && window.SMART_FEST_I18N) {
+                langSel.value = window.SMART_FEST_I18N.getLanguage();
             }
 
             if (window.SMART_FEST_DATA && window.FESTIGO_LOCATION) {

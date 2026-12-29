@@ -1273,11 +1273,6 @@ function renderRoadmap(){
 
     list.forEach((item,index)=>{
 
-        const mapUrl =
-            "https://www.google.com/maps/search/?api=1&query=" +
-            encodeURIComponent(item.map);
-
-
         html += `
 
             <div class="route-block">
@@ -1301,19 +1296,17 @@ function renderRoadmap(){
                         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;">
                             <a
                                 class="map-link"
-                                style="margin-top:0;"
-                                href="${mapUrl}"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                style="margin-top:0;border:1px solid rgba(228,173,76,.45);background:rgba(228,173,76,.16);"
+                                href="map.html?pandal=${encodeURIComponent(item.name)}&directions=1"
                             >
-                                📍 Open in Google Maps
+                                📍 Get Directions
                             </a>
                             <a
                                 class="map-link"
-                                style="margin-top:0;border:1px solid rgba(228,173,76,.45);background:rgba(228,173,76,.16);"
+                                style="margin-top:0;"
                                 href="map.html?pandal=${encodeURIComponent(item.name)}"
                             >
-                                🚦 Live Traffic & Navigate
+                                🗺️ View on Map
                             </a>
                         </div>
 

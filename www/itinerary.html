@@ -8,8 +8,8 @@
     <meta name="application-name" content="SMART FEST">
     <title>AI Smart Itinerary | SMART FEST</title>
 
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
     <style>
         * {
@@ -304,7 +304,7 @@
             justify-content: center;
         }
 
-        #itinMap, #itinGoogleMap {
+        #itinMap {
             position: relative;
             width: 100%;
             height: 40dvh;
@@ -313,26 +313,20 @@
             transition: height 0.25s ease;
         }
 
-        #itinMap .maplibregl-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .map-box.expanded #itinMap,
-        .map-box.expanded #itinGoogleMap {
+        .map-box.expanded #itinMap {
             height: 62dvh;
         }
 
-        #itinGoogleMap { display: none; }
-
-        .maplibregl-popup-content {
+        .leaflet-popup-content-wrapper {
             background: #17120d;
             color: #fff;
             border: 1px solid rgba(228, 173, 76, 0.35);
             border-radius: 10px;
-            padding: 8px 10px;
             font-size: 11px;
+        }
+
+        .leaflet-popup-tip {
+            background: #17120d;
         }
 
         .legend-bar {
@@ -550,11 +544,11 @@
                 </select>
             </div>
             <div class="field">
-                <label>Darshan Time / Pandal</label>
+                <label>Visit Time / Venue</label>
                 <select id="darshanSelect" class="select-field">
-                    <option value="20">20 Min / Pandal</option>
-                    <option value="30" selected>30 Min / Pandal</option>
-                    <option value="45">45 Min / Pandal</option>
+                    <option value="20">20 Min / Stop</option>
+                    <option value="30" selected>30 Min / Stop</option>
+                    <option value="45">45 Min / Stop</option>
                 </select>
             </div>
         </div>
@@ -572,15 +566,16 @@
 
             <div class="grid-2" style="margin-top:10px;">
                 <div class="field">
-                    <label>Number of Pandals</label>
+                    <label>Number of Stops</label>
                     <input id="pandalCountInput" class="input-field" type="number" min="2" max="12" value="4">
                 </div>
                 <div class="field">
                     <label>Festival Category</label>
                     <select id="autoCategorySelect" class="select-field">
-                        <option value="all">All Pujas</option>
+                        <option value="all">All Celebrations</option>
                         <option value="durga">Durga Puja</option>
                         <option value="kali">Kali Puja</option>
+                        <option value="other">Traditional &amp; Cultural</option>
                     </select>
                 </div>
             </div>
@@ -610,12 +605,12 @@
         <!-- MANUAL MODE OPTIONS -->
         <div id="manualOptions" class="hidden" style="margin-top:10px;">
             <div style="display:flex;gap:8px;align-items:center;">
-                <input id="manualSearch" class="input-field" type="text" placeholder="Filter pandals to add..." oninput="renderManualPicker()">
+                <input id="manualSearch" class="input-field" type="text" placeholder="Filter venues &amp; festivals to add..." oninput="renderManualPicker()">
                 <span id="manualSelectedBadge" class="badge">0 Picked</span>
             </div>
             <div id="manualPickerList" class="picker-list"></div>
             <button id="generateManualBtn" class="primary-btn" onclick="optimizeManualTrip()">
-                🧭 Optimize Selected Pandals
+                🧭 Optimize Selected Destinations
             </button>
         </div>
     </section>
@@ -623,7 +618,6 @@
     <!-- INTERACTIVE MAP -->
     <div class="map-box">
         <div id="itinMap"></div>
-        <div id="itinGoogleMap"></div>
         <div class="itin-map-ctrls">
             <button class="itin-ctrl-btn" onclick="zoomItinMap(1)" title="Zoom In">+</button>
             <button class="itin-ctrl-btn" onclick="zoomItinMap(-1)" title="Zoom Out">−</button>
@@ -671,7 +665,7 @@
 
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
             <button id="compareTrafficBtn" class="secondary-btn" style="flex:1;display:none;" onclick="compareTrafficModes()">🔄 Compare Traffic Routing</button>
-            <button class="secondary-btn" style="flex:1;" onclick="openFullRouteInGoogleMaps()">📍 Google Maps Navigation</button>
+            <button class="secondary-btn" style="flex:1;" onclick="openFullRouteInAppNav()">🧭 Navigate In-App</button>
         </div>
 
         <div id="stopsContainer" style="margin-top:10px;"></div>
@@ -699,11 +693,13 @@
 </nav>
 
 <script src="js/pandal-data.js"></script>
+<script src="js/routing-config.js"></script>
 <script src="js/auth-service.js"></script>
 <script src="js/location-service.js"></script>
 <script src="js/traffic-service.js"></script>
 <script src="js/itinerary-engine.js"></script>
 <script src="js/trips-service.js"></script>
+<script src="js/live-cms-sync.js"></script>
 <script>
 (function () {
     "use strict";
@@ -711,6 +707,7 @@
     const DATA = window.SMART_FEST_DATA;
     const LOC = window.FESTIGO_LOCATION;
     const TRAFFIC = window.SMART_FEST_TRAFFIC;
+    const ROUTING_CONFIG = window.SMART_FEST_ROUTING_CONFIG;
     const ITIN = window.FESTIGO_ITINERARY;
     const TRIPS = window.FESTIGO_TRIPS;
 
@@ -720,16 +717,12 @@
         origin: { lat: 23.8315, lng: 91.2868, label: "Agartala Center", source: "fallback" },
         config: null,
         map: null,
-        mapStyleReady: false,
-        gpsMarker: null,
-        routeGeoJson: { type: "FeatureCollection", features: [] },
-        itinMarkers: [],
-        googleMap: null,
-        googleTrafficLayer: null,
+        mapInitialized: false,
+        gpsLayer: null,
+        itinLayerGroup: null,
         tomtomTileLayer: null,
         liveTrafficOn: true,
         recalcTimer: null,
-        googleOverlays: [],
         currentResult: null,
         editingTripId: null
     };
@@ -744,54 +737,24 @@
     }
 
     function syncItinTrafficLayer() {
-        if (!state.map || !state.mapStyleReady) return;
+        if (!state.map) return;
         const shouldShow = Boolean(state.liveTrafficOn && state.config && state.config.tomtomTilesEnabled);
         if (shouldShow) {
-            if (!state.map.getSource("itin-tomtom-traffic")) {
-                state.map.addSource("itin-tomtom-traffic", {
-                    type: "raster",
-                    tiles: [TRAFFIC.getApiBase() + "/api/traffic/tiles/{z}/{x}/{y}.png"],
-                    tileSize: 256,
-                    maxzoom: 19,
+            if (!state.tomtomTileLayer) {
+                state.tomtomTileLayer = L.tileLayer(TRAFFIC.getApiBase() + "/api/traffic/tiles/{z}/{x}/{y}.png", {
+                    maxZoom: 19,
+                    opacity: 0.85,
                     attribution: "&copy; TomTom"
-                });
+                }).addTo(state.map);
             }
-            if (!state.map.getLayer("itin-tomtom-traffic-layer")) {
-                const beforeId = state.map.getLayer("itin-route-layer") ? "itin-route-layer" : undefined;
-                state.map.addLayer({
-                    id: "itin-tomtom-traffic-layer",
-                    type: "raster",
-                    source: "itin-tomtom-traffic",
-                    paint: { "raster-opacity": 0.85 }
-                }, beforeId);
-            }
-            state.tomtomTileLayer = true;
-        } else {
-            if (state.map.getLayer("itin-tomtom-traffic-layer")) state.map.removeLayer("itin-tomtom-traffic-layer");
-            if (state.map.getSource("itin-tomtom-traffic")) state.map.removeSource("itin-tomtom-traffic");
+        } else if (state.tomtomTileLayer) {
+            state.map.removeLayer(state.tomtomTileLayer);
             state.tomtomTileLayer = null;
         }
     }
 
-    function syncItinCustomLayers() {
-        if (!state.map) return;
-        state.mapStyleReady = true;
-        syncItinTrafficLayer();
-        if (!state.map.getSource("itin-route-source")) {
-            state.map.addSource("itin-route-source", { type: "geojson", data: state.routeGeoJson });
-            state.map.addLayer({
-                id: "itin-route-layer",
-                type: "line",
-                source: "itin-route-source",
-                layout: { "line-cap": "round", "line-join": "round" },
-                paint: { "line-color": ["coalesce", ["get", "color"], "#e4ad4c"], "line-width": 5, "line-opacity": 0.92 }
-            });
-        } else {
-            state.map.getSource("itin-route-source").setData(state.routeGeoJson);
-        }
-    }
-
     function initMap() {
+        if (state.mapInitialized && state.map) return;
         const container = document.getElementById("itinMap");
         if (!container) return;
 
@@ -803,72 +766,41 @@
                 "<div><strong>Open via Local HTTP Server</strong><br><span style='color:#d6cfc7;'>Run <code>npm start</code> and open <code>http://localhost:3000/itinerary.html</code>.</span></div></div>";
             return;
         }
-        if (typeof window.maplibregl === "undefined") {
+        if (typeof window.L === "undefined") {
             const label = document.getElementById("mapTrafficLabel");
-            if (label) label.textContent = "⚠️ MapLibre GL JS failed to load.";
-            return;
-        }
-        if (typeof maplibregl.supported === "function" && !maplibregl.supported()) {
-            const label = document.getElementById("mapTrafficLabel");
-            if (label) label.textContent = "⚠️ WebGL is unavailable in this browser.";
+            if (label) label.textContent = "⚠️ Leaflet map library failed to load.";
             return;
         }
 
-        try {
-            state.map = new maplibregl.Map({
-                container: "itinMap",
-                style: "https://tiles.openfreemap.org/styles/liberty",
-                center: [91.2868, 23.8315],
-                zoom: 12,
-                attributionControl: false
-            });
-        } catch (err) {
-            const label = document.getElementById("mapTrafficLabel");
-            if (label) label.textContent = "⚠️ Map initialization error: " + (err && err.message ? err.message : "WebGL error");
-            return;
-        }
+        const activeProfile = ROUTING_CONFIG && ROUTING_CONFIG.getActiveProfile
+            ? ROUTING_CONFIG.getActiveProfile()
+            : {
+                tileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                tileAttribution: "&copy; OpenStreetMap contributors",
+                tileMaxZoom: 19
+            };
 
-        state.map.addControl(new maplibregl.AttributionControl({
-            compact: true
-        }), "bottom-left");
-        state.map.on("load", function () {
-            if (state.map) state.map.resize();
+        state.map = L.map("itinMap", {
+            center: [23.8315, 91.2868],
+            zoom: 12,
+            zoomControl: false,
+            attributionControl: true
         });
-        state.map.on("style.load", function () {
-            syncItinCustomLayers();
-            if (state.map) state.map.resize();
-        });
-        state.map.on("styleimagemissing", function (evt) {
-            if (!state.map || !evt || !evt.id || state.map.hasImage(evt.id)) return;
-            state.map.addImage(evt.id, { width: 1, height: 1, data: new Uint8Array(4) });
-        });
-        requestAnimationFrame(function () {
-            if (state.map) state.map.resize();
-        });
+        state.mapInitialized = true;
+        if (state.map.attributionControl) state.map.attributionControl.setPrefix(false);
+
+        L.tileLayer(activeProfile.tileUrl, {
+            maxZoom: activeProfile.tileMaxZoom || 19,
+            attribution: activeProfile.tileAttribution,
+            crossOrigin: true
+        }).addTo(state.map);
+
+        state.gpsLayer = L.layerGroup().addTo(state.map);
+        state.itinLayerGroup = L.layerGroup().addTo(state.map);
+
         window.addEventListener("resize", function () {
-            if (state.map) state.map.resize();
+            if (state.map) state.map.invalidateSize();
         });
-    }
-
-    function initGoogleMapsIfConfigured() {
-        if (!(state.config && state.config.googleMapsJsEnabled && state.config.googleMapsPublicKey)) return;
-        const script = document.createElement("script");
-        script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(state.config.googleMapsPublicKey);
-        script.async = true;
-        script.onload = function () {
-            if (!(window.google && window.google.maps)) return;
-            document.getElementById("itinMap").style.display = "none";
-            document.getElementById("itinGoogleMap").style.display = "block";
-            state.googleMap = new window.google.maps.Map(document.getElementById("itinGoogleMap"), {
-                center: { lat: state.origin.lat, lng: state.origin.lng },
-                zoom: 12,
-                disableDefaultUI: true
-            });
-            state.googleTrafficLayer = new window.google.maps.TrafficLayer();
-            state.googleTrafficLayer.setMap(state.googleMap);
-            drawItineraryOnMap();
-        };
-        document.head.appendChild(script);
     }
 
     function setItinTrafficUiVisible(visible, statusText) {
@@ -913,15 +845,14 @@
             } else {
                 setItinTrafficUiVisible(false);
             }
-            initGoogleMapsIfConfigured();
         } else {
             setItinTrafficUiVisible(false);
         }
     }
 
     window.zoomItinMap = function (delta) {
-        if (state.googleMap) state.googleMap.setZoom((state.googleMap.getZoom() || 12) + delta);
-        else if (state.map) state.map.zoomTo(state.map.getZoom() + delta, { duration: 220 });
+        if (!state.map) return;
+        state.map.setZoom(Math.max(3, Math.min(19, (state.map.getZoom() || 12) + delta)));
     };
 
     window.toggleItinMapExpand = function () {
@@ -929,7 +860,7 @@
         if (!box) return;
         box.classList.toggle("expanded");
         setTimeout(function () {
-            if (state.map) state.map.resize();
+            if (state.map) state.map.invalidateSize();
         }, 280);
     };
 
@@ -959,33 +890,22 @@
     }
 
     function updateItinGpsMarker(pos) {
-        if (state.gpsMarker) {
-            state.gpsMarker.remove();
-            state.gpsMarker = null;
-        }
-        if (!state.map || !pos || !Number.isFinite(pos.lat) || !Number.isFinite(pos.lng)) return;
-        const gpsPin = document.createElement("div");
-        gpsPin.style.width = "18px";
-        gpsPin.style.height = "18px";
-        gpsPin.style.borderRadius = "50%";
-        gpsPin.style.background = "#2563eb";
-        gpsPin.style.border = "3px solid #ffffff";
-        gpsPin.style.boxShadow = "0 0 0 6px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(37, 99, 235, 0.65)";
-        gpsPin.style.cursor = "pointer";
-        state.gpsMarker = new maplibregl.Marker({ element: gpsPin })
-            .setLngLat([pos.lng, pos.lat])
-            .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(
-                "<strong>📍 My Current Location</strong><br>Lat " + pos.lat.toFixed(5) + ", Lng " + pos.lng.toFixed(5)
-            ))
-            .addTo(state.map);
+        if (!state.map || !state.gpsLayer) return;
+        state.gpsLayer.clearLayers();
+        if (!pos || !Number.isFinite(pos.lat) || !Number.isFinite(pos.lng)) return;
+        const gpsIcon = L.divIcon({
+            className: "gps-user-dot-icon",
+            html: "<div style='width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(56,189,248,0.35),0 4px 12px rgba(37,99,235,0.65);'></div>",
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+        });
+        L.marker([pos.lat, pos.lng], { icon: gpsIcon })
+            .bindPopup("<strong>📍 My Current Location</strong><br>Lat " + pos.lat.toFixed(5) + ", Lng " + pos.lng.toFixed(5))
+            .addTo(state.gpsLayer);
     }
 
     window.centerOnUserGps = async function () {
-        const ok = await resolveGpsOrigin({ explicit: true, centerMap: true });
-        if (ok && state.googleMap) {
-            state.googleMap.setCenter({ lat: state.origin.lat, lng: state.origin.lng });
-            state.googleMap.setZoom(15);
-        }
+        await resolveGpsOrigin({ explicit: true, centerMap: true });
     };
 
     window.toggleItinTraffic = function () {
@@ -993,9 +913,6 @@
         const btn = document.getElementById("itinTrafficToggle");
         if (btn) btn.style.opacity = state.liveTrafficOn ? "1" : "0.5";
         syncItinTrafficLayer();
-        if (state.googleTrafficLayer && state.googleMap) {
-            state.googleTrafficLayer.setMap(state.liveTrafficOn ? state.googleMap : null);
-        }
     };
 
     window.setMode = function (mode) {
@@ -1047,7 +964,7 @@
             document.getElementById("originSelect").value = "gps";
             updateItinGpsMarker(pos);
             if (opts.centerMap && state.map) {
-                state.map.flyTo({ center: [pos.lng, pos.lat], zoom: 15, duration: 550 });
+                state.map.setView([pos.lat, pos.lng], 15, { animate: true });
             }
             showItinGpsBanner("📍 My Current Location: " + pos.lat.toFixed(5) + ", " + pos.lng.toFixed(5), "ok");
             return true;
@@ -1165,103 +1082,51 @@
 
     function drawItineraryOnMap() {
         const res = state.currentResult;
-        if (!res) return;
+        if (!res || !state.map || !state.itinLayerGroup) return;
+        state.itinLayerGroup.clearLayers();
 
-        if (state.map) {
-            state.itinMarkers.forEach(function (m) { m.remove(); });
-            state.itinMarkers = [];
+        const startIcon = L.divIcon({
+            className: "gps-user-dot-icon",
+            html: "<div style='width:18px;height:18px;border-radius:50%;background:" + (res.origin.source === "gps" ? "#2563eb" : "#f59e0b") + ";border:3px solid #ffffff;'></div>",
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+        });
+        const startTitle = res.origin.source === "gps" ? "📍 My Current Location" : "🚩 Start Location";
+        L.marker([res.origin.lat, res.origin.lng], { icon: startIcon })
+            .bindPopup("<strong>" + startTitle + "</strong><br>" + escapeHtml(res.origin.label || ""))
+            .addTo(state.itinLayerGroup);
 
-            const startEl = document.createElement("div");
-            startEl.style.width = "18px";
-            startEl.style.height = "18px";
-            startEl.style.borderRadius = "50%";
-            startEl.style.background = res.origin.source === "gps" ? "#2563eb" : "#f59e0b";
-            startEl.style.border = "3px solid #ffffff";
-            startEl.style.boxShadow = res.origin.source === "gps" ? "0 0 0 5px rgba(56, 189, 248, 0.35)" : "none";
-            startEl.style.cursor = "pointer";
-            const startTitle = res.origin.source === "gps" ? "📍 My Current Location" : "🚩 Start Location";
-            const startMarker = new maplibregl.Marker({ element: startEl })
-                .setLngLat([res.origin.lng, res.origin.lat])
-                .setPopup(new maplibregl.Popup({ offset: 10 }).setHTML("<strong>" + startTitle + "</strong><br>" + escapeHtml(res.origin.label || "")))
-                .addTo(state.map);
-            state.itinMarkers.push(startMarker);
-
-            res.orderedStops.forEach(function (stop, idx) {
-                const pin = document.createElement("div");
-                pin.style.width = "26px";
-                pin.style.height = "26px";
-                pin.style.borderRadius = "50%";
-                pin.style.background = "linear-gradient(135deg,#e4ad4c,#b95b25)";
-                pin.style.color = "#140c04";
-                pin.style.fontWeight = "900";
-                pin.style.fontSize = "12px";
-                pin.style.display = "flex";
-                pin.style.alignItems = "center";
-                pin.style.justifyContent = "center";
-                pin.style.border = "2px solid #fff";
-                pin.style.cursor = "pointer";
-                pin.textContent = String(idx + 1);
-                const stopMarker = new maplibregl.Marker({ element: pin })
-                    .setLngLat([stop.lng, stop.lat])
-                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML("<strong>" + (idx + 1) + ". " + escapeHtml(stop.name) + "</strong><br>" + escapeHtml(stop.loc || "")))
-                    .addTo(state.map);
-                state.itinMarkers.push(stopMarker);
+        res.orderedStops.forEach(function (stop, idx) {
+            const stopIcon = L.divIcon({
+                className: "dest-pin-icon",
+                html: "<div style='width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#e4ad4c,#b95b25);color:#140c04;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;'>" + (idx + 1) + "</div>",
+                iconSize: [26, 26],
+                iconAnchor: [13, 13]
             });
+            L.marker([stop.lat, stop.lng], { icon: stopIcon })
+                .bindPopup("<strong>" + (idx + 1) + ". " + escapeHtml(stop.name) + "</strong><br>" + escapeHtml(stop.loc || ""))
+                .addTo(state.itinLayerGroup);
+        });
 
-            const routeFeatures = [];
-            if (res.liveTrafficAvailable && res.trafficSegments && res.trafficSegments.length) {
-                res.trafficSegments.forEach(function (seg) {
-                    if (!seg.coordinates || seg.coordinates.length < 2) return;
-                    routeFeatures.push({
-                        type: "Feature",
-                        geometry: { type: "LineString", coordinates: seg.coordinates.map(function (c) { return [c[1], c[0]]; }) },
-                        properties: { color: TRAFFIC.TRAFFIC_COLORS[seg.level] || "#e4ad4c" }
-                    });
-                });
-            } else if (res.coordinates && res.coordinates.length > 1) {
-                routeFeatures.push({
-                    type: "Feature",
-                    geometry: { type: "LineString", coordinates: res.coordinates.map(function (c) { return [c[1], c[0]]; }) },
-                    properties: { color: "#e4ad4c" }
-                });
-            }
-            state.routeGeoJson = { type: "FeatureCollection", features: routeFeatures };
-            if (state.map.getSource("itin-route-source")) {
-                state.map.getSource("itin-route-source").setData(state.routeGeoJson);
-            }
-
-            if (res.coordinates && res.coordinates.length > 1) {
-                const bounds = new maplibregl.LngLatBounds();
-                res.coordinates.forEach(function (c) { bounds.extend([c[1], c[0]]); });
-                state.map.fitBounds(bounds, { padding: 28, maxZoom: 15, duration: 450 });
-            }
+        if (res.liveTrafficAvailable && res.trafficSegments && res.trafficSegments.length) {
+            res.trafficSegments.forEach(function (seg) {
+                if (!seg.coordinates || seg.coordinates.length < 2) return;
+                L.polyline(seg.coordinates, {
+                    color: TRAFFIC.TRAFFIC_COLORS[seg.level] || "#e4ad4c",
+                    weight: 5,
+                    opacity: 0.92
+                }).addTo(state.itinLayerGroup);
+            });
+        } else if (res.coordinates && res.coordinates.length > 1) {
+            L.polyline(res.coordinates, {
+                color: "#e4ad4c",
+                weight: 5,
+                opacity: 0.92
+            }).addTo(state.itinLayerGroup);
         }
 
-        if (state.googleMap && window.google && window.google.maps) {
-            state.googleOverlays.forEach(function (o) { o.setMap(null); });
-            state.googleOverlays = [];
-            const bounds = new window.google.maps.LatLngBounds();
-            bounds.extend({ lat: res.origin.lat, lng: res.origin.lng });
-            res.orderedStops.forEach(function (stop, idx) {
-                const m = new window.google.maps.Marker({
-                    position: { lat: stop.lat, lng: stop.lng },
-                    label: String(idx + 1),
-                    map: state.googleMap,
-                    title: stop.name
-                });
-                state.googleOverlays.push(m);
-                bounds.extend({ lat: stop.lat, lng: stop.lng });
-            });
-            if (res.coordinates && res.coordinates.length) {
-                const poly = new window.google.maps.Polyline({
-                    path: res.coordinates.map(function (c) { return { lat: c[0], lng: c[1] }; }),
-                    strokeColor: "#e4ad4c",
-                    strokeWeight: 5,
-                    map: state.googleMap
-                });
-                state.googleOverlays.push(poly);
-            }
-            state.googleMap.fitBounds(bounds);
+        if (res.coordinates && res.coordinates.length > 1) {
+            state.map.fitBounds(L.latLngBounds(res.coordinates), { padding: [28, 28], maxZoom: 15 });
         }
     }
 
@@ -1328,8 +1193,8 @@
                         legTrafficHtml +
                     "</div>" +
                     "<div class='stop-actions'>" +
-                        "<a class='mini-btn' href='map.html?pandal=" + encodeURIComponent(stop.id) + "'>🚦 Live Map</a>" +
-                        "<a class='mini-btn' target='_blank' rel='noopener noreferrer' href='https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(stop.lat + "," + stop.lng) + "'>📍 Directions</a>" +
+                        "<a class='mini-btn' href='map.html?pandal=" + encodeURIComponent(stop.id) + "'>🗺️ View on Map</a>" +
+                        "<a class='mini-btn' href='map.html?pandal=" + encodeURIComponent(stop.id) + "&directions=1'>📍 Directions</a>" +
                         "<button class='mini-btn' onclick=\"window.removeStopAt(" + idx + ")\">✕ Remove</button>" +
                     "</div>" +
                 "</div>"
@@ -1356,17 +1221,17 @@
         await runOptimization(remaining, document.getElementById("generateManualBtn"), "🧭 Optimize Selected Pandals");
     };
 
-    window.openFullRouteInGoogleMaps = function () {
+    window.openFullRouteInAppNav = function () {
         const res = state.currentResult;
         if (!res || !res.orderedStops.length) return;
-        const dest = res.orderedStops[res.orderedStops.length - 1];
-        const waypoints = res.orderedStops.slice(0, -1).map(function (s) { return s.lat + "," + s.lng; }).join("|");
-        const url =
-            "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(res.origin.lat + "," + res.origin.lng) +
-            "&destination=" + encodeURIComponent(dest.lat + "," + dest.lng) +
-            (waypoints ? "&waypoints=" + encodeURIComponent(waypoints) : "") +
-            "&travelmode=" + (res.travelMode === "WALK" ? "walking" : "driving");
-        window.open(url, "_blank", "noopener,noreferrer");
+        try {
+            sessionStorage.setItem("smartFestActiveTripNav", JSON.stringify({
+                title: (document.getElementById("tripTitleInput").value || "").trim() || "Smart Itinerary Navigation",
+                origin: res.origin,
+                stops: res.orderedStops
+            }));
+        } catch (e) {}
+        window.location.href = "map.html?sessionTrip=1&directions=1";
     };
 
     window.saveCurrentTrip = async function () {
@@ -1412,7 +1277,13 @@
     document.addEventListener("DOMContentLoaded", async function () {
         initMap();
         await refreshTrafficConfig();
-        await resolveGpsOrigin();
+        const manualSaved = LOC.getSavedManualLocation();
+        if (manualSaved) {
+            state.origin = manualSaved;
+            showItinGpsBanner("Manual starting point set to " + manualSaved.label + ". Tap 📍 to use GPS.", "info");
+        } else {
+            showItinGpsBanner("Tap 📍 or choose 'My Current GPS Location' before generating your route.", "info");
+        }
 
         const params = new URLSearchParams(window.location.search);
         const tripId = params.get("tripId");

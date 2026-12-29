@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="application-name" content="SMART FEST">
-    <title>Puja Details | SMART FEST</title>
+    <title>Festival &amp; Event Details | SMART FEST</title>
 
     <style>
         * {
@@ -183,121 +184,211 @@
         }
     </style>
 </head>
+
 <body>
 
-<div class="app">
+    <div class="app">
 
-    <div class="top">
-        <button class="back" onclick="history.back()" aria-label="Back">‹</button>
-        <h1>卐 Puja Directory Details</h1>
-    </div>
-
-    <div class="banner" id="pujaBanner"><span class="banner-swastik" aria-label="Traditional Hindu Swastik">卐</span></div>
-
-    <div class="content">
-        <span id="verifyBadge" class="status-badge verified">✓ Verified Location</span>
-        <h2 id="pujaName">Puja Location</h2>
-        <div class="location" id="pujaSubLocation">📍 Tripura, India</div>
-
-        <div class="box">
-            <h3>About This Puja</h3>
-            <p id="pujaDesc">Discover this Tripura Puja celebration, cultural traditions, and visitor details.</p>
+        <div class="top">
+            <button class="back" onclick="history.back()" aria-label="Back">‹</button>
+            <h1>🎊 Festival &amp; Event Details</h1>
         </div>
 
-        <div class="box">
-            <h3>Directory Information</h3>
-            <p id="pujaFullAddress">Tripura, India</p>
-            <div class="meta-grid">
-                <div class="meta-cell"><small>Category</small><strong id="metaCategory">--</strong></div>
-                <div class="meta-cell"><small>District</small><strong id="metaDistrict">--</strong></div>
-                <div class="meta-cell"><small>Locality / Area</small><strong id="metaLocality">--</strong></div>
-                <div class="meta-cell"><small>PIN Code</small><strong id="metaPin">--</strong></div>
-                <div class="meta-cell"><small>GPS Coordinates</small><strong id="metaCoords">--</strong></div>
-                <div class="meta-cell"><small>Contact Number</small><strong id="metaContact">--</strong></div>
+        <div class="banner" id="pujaBanner"><span class="banner-swastik" aria-label="SMART FEST">🎊</span></div>
+
+        <div class="content">
+            <span id="verifyBadge" class="status-badge verified">✓ Verified Celebration</span>
+            <h2 id="pujaName">Festival / Event</h2>
+            <div class="location" id="pujaSubLocation">📍 Tripura, India</div>
+
+            <div class="box">
+                <h3>About &amp; Description</h3>
+                <p id="pujaDesc">Discover this Tripura festival, cultural tradition, and visitor details.</p>
+            </div>
+
+            <div class="box">
+                <h3>Cultural Significance</h3>
+                <p id="pujaSignificance">Heritage tradition and community gathering in Tripura.</p>
+            </div>
+
+            <div class="box">
+                <h3>Event &amp; Venue Details</h3>
+                <p id="pujaFullAddress">Tripura, India</p>
+                <div class="meta-grid">
+                    <div class="meta-cell"><small>Category</small><strong id="metaCategory">--</strong></div>
+                    <div class="meta-cell"><small>Communities &amp; Religion</small><strong
+                            id="metaCommunities">--</strong></div>
+                    <div class="meta-cell"><small>Date &amp; Schedule</small><strong id="metaDate">--</strong></div>
+                    <div class="meta-cell"><small>Duration</small><strong id="metaDuration">--</strong></div>
+                    <div class="meta-cell"><small>District</small><strong id="metaDistrict">--</strong></div>
+                    <div class="meta-cell"><small>Locality / Area</small><strong id="metaLocality">--</strong></div>
+                    <div class="meta-cell"><small>PIN Code</small><strong id="metaPin">--</strong></div>
+                    <div class="meta-cell"><small>Event Status</small><strong id="metaStatus">--</strong></div>
+                    <div class="meta-cell"><small>Organiser</small><strong id="metaOrganiser">--</strong></div>
+                    <div class="meta-cell"><small>GPS Coordinates</small><strong id="metaCoords">--</strong></div>
+                    <div class="meta-cell" style="grid-column:1/-1;"><small>Public Contact</small><strong
+                            id="metaContact">--</strong></div>
+                </div>
             </div>
         </div>
 
         <div class="buttons">
             <button class="btn" onclick="addFavorite()">⭐ Favorite</button>
-            <a class="btn" id="googleDirLink" target="_blank" rel="noopener noreferrer">📍 Get Directions</a>
-            <button class="btn primary" id="smartRouteBtn" style="flex-basis:100%;" onclick="openLiveTrafficNav()">🧭 Navigate with Smart Routes</button>
+            <button class="btn" id="remindBtn" onclick="toggleDetailReminder()">⏰ Remind Me</button>
+            <button class="btn" onclick="shareDetailEvent()">📤 Share</button>
+            <a class="btn" id="inAppDirLink" href="map.html?directions=1">📍 Get Directions</a>
+            <button class="btn primary" id="smartRouteBtn" style="flex-basis:100%;" onclick="openLiveTrafficNav()">🧭
+                Navigate with Smart Routes</button>
         </div>
     </div>
 
-</div>
+    <script src="js/pandal-data.js"></script>
+    <script src="js/live-cms-sync.js"></script>
+    <script>
+        (function () {
+            "use strict";
+            function renderPujaDetails() {
+                const DATA = window.SMART_FEST_DATA;
+                const boot = window.SMART_FEST_LIVE_BOOTSTRAP || {};
+                const params = new URLSearchParams(window.location.search);
+                const idParam = params.get("id");
+                const festParam = params.get("festival");
+                const nameParam = params.get("name");
 
-<script src="js/pandal-data.js"></script>
-<script>
-(function () {
-    "use strict";
-    const DATA = window.SMART_FEST_DATA;
-    const params = new URLSearchParams(window.location.search);
-    const idParam = params.get("id");
-    const nameParam = params.get("name");
+                let entry = null;
+                let isFestivalGuide = false;
 
-    const entry = DATA.SMART_FEST_PANDALS.find(function (p) {
-        if (idParam && p.id === idParam) return true;
-        if (nameParam && p.name.toLowerCase() === nameParam.trim().toLowerCase()) return true;
-        return false;
-    });
+                if (festParam && Array.isArray(boot.festivals)) {
+                    const f = boot.festivals.find(function (x) { return x.id === festParam || x.slug === festParam; });
+                    if (f) {
+                        isFestivalGuide = true;
+                        const catMeta = (DATA.EVENT_CATEGORIES && DATA.EVENT_CATEGORIES[f.categoryKey]) || { label: f.categoryKey || "Festival", icon: "🎊" };
+                        entry = {
+                            id: f.id,
+                            name: f.name,
+                            categoryIcon: catMeta.icon || "🎊",
+                            categoryLabel: catMeta.label,
+                            religionGroup: f.religionGroup || "cultural",
+                            communityLabels: f.communityLabels || [],
+                            verificationStatus: f.verificationStatus === "verified" ? "verified" : "pending",
+                            description: f.description || f.tagline || "",
+                            significance: f.significance || "Shared festival heritage celebrated across Tripura communities.",
+                            openingInfo: f.dateLabel || f.tagline || "Seasonal schedule",
+                            dateLabel: f.dateLabel || f.startDate || "Seasonal calendar",
+                            durationLabel: f.durationLabel || "Multi-day",
+                            districtLabel: "Across Tripura",
+                            locality: "Tripura Statewide",
+                            pinCode: null,
+                            address: (f.organiser ? f.organiser + " • " : "") + "Tripura Statewide Celebrations",
+                            organiser: f.organiser || "Community & Festival Committees",
+                            status: f.status || "upcoming",
+                            photoUrl: f.imageUrl || null,
+                            inAppUrl: "explore.html?q=" + encodeURIComponent(f.name)
+                        };
+                    }
+                }
 
-    const displayName = entry ? entry.name : (nameParam || "Puja Location");
-    document.getElementById("pujaName").textContent = (entry && entry.categoryIcon ? entry.categoryIcon + " " : "") + displayName;
+                const displayName = entry ? entry.name : (nameParam || "Festival / Event");
+                document.getElementById("pujaName").textContent = (entry && entry.categoryIcon ? entry.categoryIcon + " " : "") + displayName;
 
-    const verifyBadge = document.getElementById("verifyBadge");
-    if (entry) {
-        const isVerified = entry.verificationStatus === "verified";
-        verifyBadge.className = "status-badge " + (isVerified ? "verified" : "pending");
-        verifyBadge.textContent = isVerified
-            ? "✓ Verified Puja Location"
-            : "⏳ Area Hub / Pending Exact Verification";
+                const verifyBadge = document.getElementById("verifyBadge");
+                if (entry) {
+                    const isVerified = entry.verificationStatus === "verified";
+                    verifyBadge.className = "status-badge " + (isVerified ? "verified" : "pending");
+                    verifyBadge.textContent = isVerified
+                        ? "✓ Verified Celebration"
+                        : "⏳ Pending / Unconfirmed Local Schedule";
 
-        const banner = document.getElementById("pujaBanner");
-        banner.innerHTML = "<span class='banner-swastik' aria-label='Traditional Hindu Swastik'>卐</span>";
+                    const banner = document.getElementById("pujaBanner");
+                    banner.innerHTML = entry.photoUrl
+                        ? "<img src='" + entry.photoUrl + "' alt='" + entry.name + "' style='width:100%;height:100%;object-fit:cover;border-radius:18px;'>"
+                        : "<span class='banner-swastik' aria-label='Festival Emblem'>" + (entry.categoryIcon || "🎊") + "</span>";
 
-        document.getElementById("pujaSubLocation").textContent = "📍 " + entry.locality + ", " + entry.districtLabel + ", Tripura";
-        document.getElementById("pujaDesc").textContent = entry.description + " (" + entry.openingInfo + ")";
-        document.getElementById("pujaFullAddress").textContent = entry.address;
-        document.getElementById("metaCategory").textContent = entry.categoryLabel;
-        document.getElementById("metaDistrict").textContent = entry.districtLabel;
-        document.getElementById("metaLocality").textContent = entry.locality;
-        document.getElementById("metaPin").textContent = entry.pinCode || "Pending verification";
-        document.getElementById("metaCoords").textContent = isVerified
-            ? entry.lat.toFixed(5) + ", " + entry.lng.toFixed(5)
-            : "Pending exact mandap coordinates";
-        document.getElementById("metaContact").textContent = entry.contactNumber
-            ? entry.contactNumber + (entry.contactNote ? " (" + entry.contactNote + ")" : "")
-            : "Not listed (Pending verification)";
+                    document.getElementById("pujaSubLocation").textContent = "📍 " + (entry.locality || "Tripura") + ", " + (entry.districtLabel || "Tripura");
+                    document.getElementById("pujaDesc").textContent = (entry.description || "") + (entry.openingInfo ? " (" + entry.openingInfo + ")" : "");
+                    document.getElementById("pujaSignificance").textContent = entry.significance || "Part of Tripura's cultural & community celebrations.";
+                    document.getElementById("pujaFullAddress").textContent = entry.address || "Tripura, India";
+                    document.getElementById("metaCategory").textContent = entry.categoryLabel || "Festival";
+                    const commText = Array.isArray(entry.communityLabels) && entry.communityLabels.length
+                        ? entry.communityLabels.join(", ")
+                        : "Pending verification / Open Community";
+                    document.getElementById("metaCommunities").textContent = commText;
+                    document.getElementById("metaDate").textContent = entry.dateLabel || entry.openingInfo || "Pending confirmation";
+                    document.getElementById("metaDuration").textContent = entry.durationLabel || "Multi-day";
+                    document.getElementById("metaDistrict").textContent = entry.districtLabel || "Tripura";
+                    document.getElementById("metaLocality").textContent = entry.locality || "Tripura";
+                    document.getElementById("metaPin").textContent = entry.pinCode || "Not specified";
+                    document.getElementById("metaStatus").textContent = entry.status ? entry.status.toUpperCase() : (isVerified ? "VERIFIED" : "PENDING");
+                    document.getElementById("metaOrganiser").textContent = entry.organiser || "Local Community Committee";
+                    document.getElementById("metaCoords").textContent = (!isFestivalGuide && isVerified)
+                        ? entry.lat.toFixed(5) + ", " + entry.lng.toFixed(5)
+                        : (isFestivalGuide ? "Statewide / Multiple Venues" : "Pending exact venue coordinates");
+                    document.getElementById("metaContact").textContent = entry.contactNumber
+                        ? entry.contactNumber + (entry.contactNote ? " (" + entry.contactNote + ")" : "")
+                        : "Not publicly listed (Pending verification)";
 
-        const gLink = document.getElementById("googleDirLink");
-        gLink.href = isVerified
-            ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(entry.lat + "," + entry.lng)
-            : entry.googleMapsUrl;
+                    const dirLink = document.getElementById("inAppDirLink");
+                    if (!isFestivalGuide && isVerified) {
+                        dirLink.href = "map.html?pandal=" + encodeURIComponent(entry.id) + "&directions=1";
+                        dirLink.style.display = "";
+                    } else if (!isFestivalGuide && Number.isFinite(entry.lat) && Number.isFinite(entry.lng)) {
+                        dirLink.href = "map.html?lat=" + encodeURIComponent(entry.lat) + "&lng=" + encodeURIComponent(entry.lng) +
+                            "&name=" + encodeURIComponent(entry.name) + "&address=" + encodeURIComponent(entry.address || "Tripura") + "&directions=1";
+                        dirLink.style.display = "";
+                    } else {
+                        dirLink.href = entry.inAppUrl || "map.html?directions=1";
+                        dirLink.style.display = isFestivalGuide ? "none" : "";
+                    }
 
-        if (!isVerified) {
-            document.getElementById("smartRouteBtn").style.display = "none";
-        }
-    } else {
-        verifyBadge.className = "status-badge pending";
-        verifyBadge.textContent = "⏳ Pending Directory Entry";
-        document.getElementById("googleDirLink").href =
-            "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(displayName + ", Tripura, India");
-    }
+                    document.getElementById("smartRouteBtn").style.display = (!isFestivalGuide && isVerified) ? "" : "none";
+                } else {
+                    verifyBadge.className = "status-badge pending";
+                    verifyBadge.textContent = "⏳ Pending Directory Entry";
+                    document.getElementById("inAppDirLink").href = "map.html?directions=1";
+                    document.getElementById("smartRouteBtn").style.display = "none";
+                }
 
-    window.addFavorite = function () {
-        const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
-        if (!favorites.includes(displayName)) {
-            favorites.push(displayName);
-            localStorage.setItem("favorites", JSON.stringify(favorites));
-        }
-        alert("Added to Favorites");
-    };
+                window.toggleDetailReminder = function () {
+                    try {
+                        const arr = JSON.parse(localStorage.getItem("smartFestReminders") || "[]");
+                        const exists = arr.some(function (r) { return r.id === remId; });
+                        const next = exists
+                            ? arr.filter(function (r) { return r.id !== remId; })
+                            : arr.concat([{ id: remId, name: displayName, dateLabel: (entry && entry.dateLabel) || "Festival Schedule", addedAt: new Date().toISOString() }]);
+                        localStorage.setItem("smartFestReminders", JSON.stringify(next));
+                        syncRemBtn();
+                    } catch (e) { }
+                };
 
-    window.openLiveTrafficNav = function () {
-        window.location.href = "map.html?pandal=" + encodeURIComponent(entry ? entry.id : displayName);
-    };
-})();
-</script>
+                window.shareDetailEvent = function () {
+                    const text = displayName + " — " + ((entry && entry.address) || "Tripura Celebration") + " on SMART FEST";
+                    if (navigator.share) {
+                        navigator.share({ title: displayName, text: text, url: window.location.href }).catch(function () { });
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text + " (" + window.location.href + ")");
+                        alert("Festival link copied for sharing!");
+                    }
+                };
+
+                window.addFavorite = function () {
+                    const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+                    if (!favorites.includes(displayName)) {
+                        favorites.push(displayName);
+                        localStorage.setItem("favorites", JSON.stringify(favorites));
+                    }
+                    alert("Added to Favorites");
+                };
+
+                window.openLiveTrafficNav = function () {
+                    window.location.href = "map.html?pandal=" + encodeURIComponent(entry ? entry.id : displayName);
+                };
+            }
+
+            renderPujaDetails();
+            window.addEventListener("smartfest:bootstrap", renderPujaDetails);
+        })();
+    </script>
 
 </body>
+
 </html>

@@ -246,7 +246,7 @@
             <button class="back-btn" onclick="window.location.href='index.html'" aria-label="Back">←</button>
             <div class="brand-text">
                 <h1><span style="color:#e4ad4c;-webkit-text-fill-color:#e4ad4c;">卐</span> SMART FEST</h1>
-                <p>My Saved Puja Trips</p>
+                <p>My Saved Festival Trips</p>
             </div>
         </div>
         <a href="profile.html" class="icon-btn" aria-label="Profile">👤</a>
@@ -255,7 +255,7 @@
     <div class="page-header">
         <small>PERSONAL ITINERARIES</small>
         <h2>My Trips</h2>
-        <p>Reopen, edit, rename, or navigate your saved Puja routes.</p>
+        <p>Reopen, edit, rename, or navigate your saved festival routes.</p>
     </div>
 
     <div id="guestBanner" class="guest-banner">
@@ -281,6 +281,7 @@
 <script src="js/auth-service.js"></script>
 <script src="js/traffic-service.js"></script>
 <script src="js/trips-service.js"></script>
+<script src="js/live-cms-sync.js"></script>
 <script>
 (function () {
     "use strict";
@@ -345,7 +346,7 @@
                     "<div class='trip-actions'>" +
                         "<a class='btn primary' href='itinerary.html?tripId=" + encodeURIComponent(t.id) + "'>🗺️ Reopen & Edit</a>" +
                         "<button class='btn' onclick=\"window.renameTrip('" + escapeHtml(t.id) + "')\">✏️ Rename</button>" +
-                        "<button class='btn' onclick=\"window.openTripGoogleMaps('" + escapeHtml(t.id) + "')\">📍 Navigate</button>" +
+                        "<button class='btn' onclick=\"window.openTripInAppNav('" + escapeHtml(t.id) + "')\">📍 Navigate</button>" +
                         "<button class='btn danger' onclick=\"window.removeTrip('" + escapeHtml(t.id) + "')\">🗑 Delete</button>" +
                     "</div>" +
                 "</div>"
@@ -364,18 +365,10 @@
         renderTrips();
     };
 
-    window.openTripGoogleMaps = async function (tripId) {
+    window.openTripInAppNav = async function (tripId) {
         const trip = await TRIPS.getTripById(tripId);
         if (!trip || !Array.isArray(trip.orderedStops) || !trip.orderedStops.length) return;
-        const stops = trip.orderedStops;
-        const dest = stops[stops.length - 1];
-        const waypoints = stops.slice(0, -1).map(function (s) { return s.lat + "," + s.lng; }).join("|");
-        const originPart = trip.origin ? "&origin=" + encodeURIComponent(trip.origin.lat + "," + trip.origin.lng) : "";
-        const url =
-            "https://www.google.com/maps/dir/?api=1" + originPart +
-            "&destination=" + encodeURIComponent(dest.lat + "," + dest.lng) +
-            (waypoints ? "&waypoints=" + encodeURIComponent(waypoints) : "");
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.location.href = "map.html?tripId=" + encodeURIComponent(trip.id) + "&directions=1";
     };
 
     window.removeTrip = async function (tripId) {

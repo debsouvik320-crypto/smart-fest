@@ -1,6 +1,13 @@
 node_modules/
 .env
-.env.local
+.env.*
+!.env.example
 *.log
-.idea/workspace.xml
-.idea/caches/
+.DS_Store
+Thumbs.db
+.idea/
+server/data/smartfest.db
+server/data/smartfest.db-*
+server/data/.session-secret
+www/uploads/*
+!www/uploads/.gitkeep

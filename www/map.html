@@ -8,8 +8,8 @@
     <meta name="application-name" content="SMART FEST">
     <title>Smart Route Navigation | SMART FEST</title>
 
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
     <style>
         * {
@@ -68,7 +68,7 @@
             background: #0d0b09;
         }
 
-        #mapLibreMap, #googleMap {
+        #leafletMap {
             position: relative;
             width: 100%;
             height: 100%;
@@ -76,25 +76,19 @@
             background: #eae6df;
         }
 
-        #mapLibreMap .maplibregl-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
+        #leafletMap.osm-dark-tiles .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(75%);
         }
 
-        #googleMap {
-            display: none;
-        }
-
-        .maplibregl-ctrl-bottom-left {
+        .leaflet-bottom.leaflet-left {
             bottom: 186px !important;
             left: 8px !important;
             max-width: calc(100% - 68px) !important;
             z-index: 410 !important;
         }
 
-        .maplibregl-ctrl-attrib {
-            background: rgba(18, 13, 9, 0.82) !important;
+        .leaflet-control-attribution {
+            background: rgba(18, 13, 9, 0.85) !important;
             color: #d6cfc7 !important;
             font-size: 9px !important;
             line-height: 1.25 !important;
@@ -102,7 +96,7 @@
             padding: 2px 6px !important;
         }
 
-        .maplibregl-ctrl-attrib a {
+        .leaflet-control-attribution a {
             color: var(--gold-light) !important;
         }
 
@@ -181,8 +175,33 @@
 
         .route-choice-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
             gap: 6px;
+        }
+
+        .route-sort-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .route-sort-chip {
+            padding: 5px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.04);
+            color: #d6cfc7;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .route-sort-chip.active {
+            border-color: rgba(228, 173, 76, 0.85);
+            background: rgba(228, 173, 76, 0.18);
+            color: var(--gold-light);
         }
 
         .route-choice-status {
@@ -1009,36 +1028,38 @@
         .nav-item span { font-size: 17px; }
         .nav-item.active { color: var(--gold-light); font-weight: 700; }
 
-        .maplibregl-popup-content {
+        .leaflet-popup-content-wrapper {
             background: #17120d;
             color: #fff;
             border: 1px solid rgba(228, 173, 76, 0.35);
             border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 12px;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
         }
 
-        .maplibregl-popup-close-button {
+        .leaflet-popup-content {
+            margin: 10px 12px;
+            font-size: 12px;
+        }
+
+        .leaflet-popup-tip {
+            background: #17120d;
+            border: 1px solid rgba(228, 173, 76, 0.25);
+        }
+
+        .leaflet-container a.leaflet-popup-close-button {
             color: #d6cfc7;
             font-size: 16px;
-            padding: 2px 6px;
+            padding: 4px 6px 0 0;
         }
 
-        .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
-            border-top-color: #17120d;
+        .gps-user-dot-icon {
+            background: transparent;
+            border: none;
         }
 
-        .maplibregl-popup-anchor-top .maplibregl-popup-tip {
-            border-bottom-color: #17120d;
-        }
-
-        .maplibregl-popup-anchor-left .maplibregl-popup-tip {
-            border-right-color: #17120d;
-        }
-
-        .maplibregl-popup-anchor-right .maplibregl-popup-tip {
-            border-left-color: #17120d;
+        .dest-pin-icon {
+            background: transparent;
+            border: none;
         }
 
         @media (max-width: 374px) {
@@ -1059,8 +1080,7 @@
 
     <!-- FULL-SCREEN MAP -->
     <div class="map-stage">
-        <div id="mapLibreMap"></div>
-        <div id="googleMap"></div>
+        <div id="leafletMap"></div>
     </div>
 
     <!-- COMPACT TOP FLOATING NAVIGATION BAR -->
@@ -1077,7 +1097,7 @@
         </header>
 
         <div id="routeChoiceCards" class="route-choice-cards" aria-label="Smart route options">
-            <div id="routeChoiceStatus" class="route-choice-status">Detecting your location and calculating route options...</div>
+            <div id="routeChoiceStatus" class="route-choice-status">Tap <strong>📍 My Location</strong> or open Route &amp; Destination to calculate road routes.</div>
         </div>
 
         <div id="loadingBar" class="loading-bar">⏳ Calculating road routes...</div>
@@ -1114,7 +1134,8 @@
     <div id="mapFloatingControls" class="map-floating-controls">
         <button class="map-ctrl-btn" onclick="zoomMap(1)" title="Zoom In" aria-label="Zoom In">+</button>
         <button class="map-ctrl-btn" onclick="zoomMap(-1)" title="Zoom Out" aria-label="Zoom Out">−</button>
-        <button class="map-ctrl-btn" onclick="detectUserLocation(true)" title="My Location" aria-label="My Location">📍</button>
+        <button class="map-ctrl-btn" onclick="detectUserLocation(true)" title="My Current GPS" aria-label="My Current GPS">📍</button>
+        <button class="map-ctrl-btn" onclick="recenterMap()" title="Recenter Map" aria-label="Recenter Map">🎯</button>
         <button class="map-ctrl-btn" onclick="fitRouteOnMap()" title="Fit Route" aria-label="Fit Route">🗺️</button>
         <button id="incidentsToggleBtn" class="map-ctrl-btn" onclick="toggleIncidents()" title="Toggle Incidents" aria-label="Toggle Incidents">🚧</button>
         <button class="map-ctrl-btn" onclick="toggleBaseMap()" title="Switch Map Style" aria-label="Switch Map Style">🌓</button>
@@ -1238,8 +1259,9 @@
             <!-- ETA PANE -->
             <div id="etaPane" class="sheet-pane active">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                    <span id="routeOriginLabel" style="font-size:9px;color:#c4bcb3;">Starting location: Detecting GPS...</span>
+                    <span id="routeOriginLabel" style="font-size:9px;color:#c4bcb3;">Starting location: Tap 📍 My Location or pick start</span>
                     <button type="button" id="activeRouteSummaryBtn" onclick="window.openRoutesTab()" style="padding:2px 8px;border-radius:99px;border:1px solid rgba(228,173,76,0.35);background:rgba(228,173,76,0.12);color:#f4ca70;font-size:9px;font-weight:700;cursor:pointer;">Route Options</button>
+                    <span id="gpsAccuracyBadge" style="font-size:9px;color:#7dd3fc;display:none;"></span>
                     <span id="lastUpdatedText" style="font-size:9px;color:#8c8379;"></span>
                 </div>
 
@@ -1260,7 +1282,7 @@
 
                 <div class="nav-actions-row">
                     <button id="startNavBtn" class="primary-btn" onclick="startNavigation()">🧭 Start Navigation</button>
-                    <button class="secondary-btn" onclick="openExternalMaps()">Google Maps</button>
+                    <button id="gpsQuickBtn" class="secondary-btn" onclick="detectUserLocation(true)">📍 My GPS</button>
                 </div>
                 <p id="etaRouteDisclaimer" class="route-time-disclaimer">Travel times indicate minimum estimates (+) and may increase depending on traffic, signals, and road conditions.</p>
             </div>
@@ -1270,6 +1292,11 @@
                 <div class="pane-head">
                     <h2>🛣️ Route Options</h2>
                     <span class="panel-badge" id="routesCountBadge">0 Routes</span>
+                </div>
+                <div id="routeSortBar" class="route-sort-bar" aria-label="Sort routes">
+                    <button type="button" class="route-sort-chip active" data-sort="shortest" onclick="window.setRouteSort('shortest', this)">📏 Shortest Distance</button>
+                    <button type="button" class="route-sort-chip" data-sort="fastest" onclick="window.setRouteSort('fastest', this)">⚡ Fastest Time</button>
+                    <button type="button" class="route-sort-chip" data-sort="alternative" onclick="window.setRouteSort('alternative', this)">🛣️ Alternative Routes</button>
                 </div>
                 <div id="routesList">
                     <p class="muted-note">Calculating routes to selected Puja Pandal...</p>
@@ -1347,44 +1374,47 @@
 </nav>
 
 <script src="js/pandal-data.js"></script>
+<script src="js/routing-config.js"></script>
 <script src="js/traffic-service.js"></script>
+<script src="js/trips-service.js"></script>
+<script src="js/live-cms-sync.js"></script>
 <script>
 (function () {
     "use strict";
 
     const DATA = window.SMART_FEST_DATA;
     const TRAFFIC = window.SMART_FEST_TRAFFIC;
+    const ROUTING_CONFIG = window.SMART_FEST_ROUTING_CONFIG;
+    const TRIPS = window.FESTIGO_TRIPS;
 
     const state = {
         config: null,
         incidentsEnabled: true,
         baseTheme: "liberty",
-        mapEngine: "maplibre",
         map: null,
-        mapStyleReady: false,
-        activePopup: null,
-        googleMap: null,
-        geoData: {
-            routes: { type: "FeatureCollection", features: [] },
-            pandals: { type: "FeatureCollection", features: [] },
-            facilities: { type: "FeatureCollection", features: [] },
-            alerts: { type: "FeatureCollection", features: [] }
+        mapInitialized: false,
+        tileLayer: null,
+        tileErrorWarned: false,
+        layerGroups: {
+            routes: null,
+            pandals: null,
+            facilities: null,
+            alerts: null,
+            userLocation: null,
+            destination: null
         },
         placeSearch: {
             origin: { results: [], timer: null, requestId: 0 },
             destination: { results: [], timer: null, requestId: 0 }
         },
-        layers: {
-            userMarker: null,
-            destMarker: null
-        },
         sheetSnap: "peek",
-        origin: { lat: 23.8315, lng: 91.2868, isGps: false, label: "Agartala Center" },
+        origin: { lat: null, lng: null, isGps: false, accuracy: null, label: "Not set (Tap My GPS or pick town)" },
         gpsPosition: null,
         selectedPandal: null,
         customDestination: null,
         routes: [],
         selectedRouteIdx: 0,
+        routeSort: "shortest",
         facilities: [],
         facilityCategory: "all",
         incidents: [],
@@ -1393,8 +1423,10 @@
         watchId: null,
         currentStepIdx: 0,
         locationReady: false,
+        initialDataLoaded: false,
         rerouting: false,
-        lastRerouteAt: 0
+        lastRerouteAt: 0,
+        resizeBound: false
     };
 
     function goBack() {
@@ -1422,7 +1454,9 @@
             if (toggleLabel) toggleLabel.textContent = "Details ▲";
         }
         setTimeout(function () {
-            if (state.map && typeof state.map.resize === "function") state.map.resize();
+            if (state.map && typeof state.map.invalidateSize === "function") {
+                state.map.invalidateSize();
+            }
         }, 280);
     }
 
@@ -1445,7 +1479,8 @@
 
     function initSheetSwipe() {
         const handle = document.getElementById("sheetHandleArea");
-        if (!handle) return;
+        if (!handle || handle.dataset.swipeBound === "1") return;
+        handle.dataset.swipeBound = "1";
         let startY = 0;
         handle.addEventListener("touchstart", function (e) {
             startY = e.touches[0].clientY;
@@ -1469,263 +1504,84 @@
         document.getElementById("searchDrawer").classList.remove("open");
     };
 
-    const OPENFREEMAP_STYLES = {
-        liberty: "https://tiles.openfreemap.org/styles/liberty",
-        dark: "https://tiles.openfreemap.org/styles/dark"
-    };
-
-    function closeActivePopup() {
-        if (state.activePopup) {
-            state.activePopup.remove();
-            state.activePopup = null;
-        }
-    }
-
-    function showMapPopup(lngLat, html) {
-        if (!state.map) return;
-        closeActivePopup();
-        state.activePopup = new maplibregl.Popup({ offset: 12, maxWidth: "240px" })
-            .setLngLat(lngLat)
-            .setHTML(html)
-            .addTo(state.map);
-    }
-
-    function syncMapLibreCustomLayers() {
-        if (!state.map) return;
-        state.mapStyleReady = true;
-
-        if (!state.map.getSource("festigo-routes")) {
-            state.map.addSource("festigo-routes", { type: "geojson", data: state.geoData.routes });
-            state.map.addLayer({
-                id: "festigo-routes-alt",
-                type: "line",
-                source: "festigo-routes",
-                filter: ["==", ["get", "routeKind"], "alt"],
-                layout: { "line-cap": "round", "line-join": "round" },
-                paint: {
-                    "line-color": ["coalesce", ["get", "color"], "#78716c"],
-                    "line-width": 4,
-                    "line-opacity": 0.48,
-                    "line-dasharray": [2, 1.5]
-                }
-            });
-            state.map.addLayer({
-                id: "festigo-routes-main-casing",
-                type: "line",
-                source: "festigo-routes",
-                filter: ["==", ["get", "routeKind"], "main"],
-                layout: { "line-cap": "round", "line-join": "round" },
-                paint: { "line-color": "#090806", "line-width": 10, "line-opacity": 0.85 }
-            });
-            state.map.addLayer({
-                id: "festigo-routes-main",
-                type: "line",
-                source: "festigo-routes",
-                filter: ["==", ["get", "routeKind"], "main"],
-                layout: { "line-cap": "round", "line-join": "round" },
-                paint: { "line-color": ["coalesce", ["get", "color"], "#38bdf8"], "line-width": 6.5, "line-opacity": 0.98 }
-            });
-        } else {
-            state.map.getSource("festigo-routes").setData(state.geoData.routes);
-        }
-
-        if (!state.map.getSource("festigo-pandals")) {
-            state.map.addSource("festigo-pandals", { type: "geojson", data: state.geoData.pandals });
-            state.map.addLayer({
-                id: "festigo-pandals-layer",
-                type: "circle",
-                source: "festigo-pandals",
-                paint: {
-                    "circle-radius": ["case", ["==", ["get", "selected"], true], 10, 6],
-                    "circle-color": ["coalesce", ["get", "fillColor"], "#b95b25"],
-                    "circle-stroke-color": ["case", ["==", ["get", "selected"], true], "#ffffff", "#f4ca70"],
-                    "circle-stroke-width": ["case", ["==", ["get", "selected"], true], 3, 1.5],
-                    "circle-opacity": 0.92
-                }
-            });
-        } else {
-            state.map.getSource("festigo-pandals").setData(state.geoData.pandals);
-        }
-
-        if (!state.map.getSource("festigo-facilities")) {
-            state.map.addSource("festigo-facilities", { type: "geojson", data: state.geoData.facilities });
-            state.map.addLayer({
-                id: "festigo-facilities-layer",
-                type: "circle",
-                source: "festigo-facilities",
-                paint: {
-                    "circle-radius": 6,
-                    "circle-color": ["coalesce", ["get", "fillColor"], "#f4ca70"],
-                    "circle-stroke-color": "#090806",
-                    "circle-stroke-width": 1.5,
-                    "circle-opacity": 0.92
-                }
-            });
-        } else {
-            state.map.getSource("festigo-facilities").setData(state.geoData.facilities);
-        }
-
-        if (!state.map.getSource("festigo-alerts")) {
-            state.map.addSource("festigo-alerts", { type: "geojson", data: state.geoData.alerts });
-            state.map.addLayer({
-                id: "festigo-alerts-layer",
-                type: "circle",
-                source: "festigo-alerts",
-                paint: {
-                    "circle-radius": 8,
-                    "circle-color": "#dc2626",
-                    "circle-stroke-color": "#ffffff",
-                    "circle-stroke-width": 2,
-                    "circle-opacity": 0.95
-                }
-            });
-        } else {
-            state.map.getSource("festigo-alerts").setData(state.geoData.alerts);
-        }
-    }
-
-    function bindMapLibreInteractions() {
-        if (!state.map) return;
-
-        state.map.on("click", "festigo-routes-alt", function (e) {
-            const feat = e.features && e.features[0];
-            if (feat && feat.properties && typeof feat.properties.routeIndex === "number") {
-                selectRoute(feat.properties.routeIndex);
-            }
-        });
-
-        state.map.on("click", "festigo-routes-main", function (e) {
-            const feat = e.features && e.features[0];
-            if (feat && feat.properties && typeof feat.properties.routeIndex === "number") {
-                selectRoute(feat.properties.routeIndex);
-            }
-        });
-
-        state.map.on("click", "festigo-pandals-layer", function (e) {
-            const feat = e.features && e.features[0];
-            if (!feat || !feat.properties) return;
-            const props = feat.properties;
-            const coords = feat.geometry && feat.geometry.coordinates ? feat.geometry.coordinates.slice() : null;
-            const gmapsDirUrl = coords
-                ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(coords[1] + "," + coords[0])
-                : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(props.name + ", Tripura");
-            const html =
-                "<strong>" + escapeHtml((props.categoryIcon || "卐") + " " + props.name) + "</strong>" +
-                "<div style='font-size:10px;color:#f4ca70;margin-top:2px;'>" + escapeHtml(props.categoryLabel || "Puja") + " • ✓ Verified</div>" +
-                "<div style='font-size:11px;color:#d6cfc7;margin-top:3px;line-height:1.35;'>" + escapeHtml(props.address || props.loc) + "</div>" +
-                "<div style='display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;'>" +
-                    "<button onclick=\"window.selectPandalFromMap('" + escapeHtml(props.id) + "')\" style='padding:5px 8px;border-radius:6px;border:none;background:#e4ad4c;color:#140c04;font-weight:700;cursor:pointer;font-size:11px;'>🧭 Navigate Here</button>" +
-                    "<a href='" + gmapsDirUrl + "' target='_blank' rel='noopener noreferrer' style='padding:5px 8px;border-radius:6px;border:1px solid rgba(228,173,76,0.45);background:#1c150f;color:#f4ca70;font-weight:700;text-decoration:none;font-size:11px;'>📍 Get Directions</a>" +
-                "</div>";
-            showMapPopup(coords, html);
-        });
-
-        state.map.on("click", "festigo-facilities-layer", function (e) {
-            const feat = e.features && e.features[0];
-            if (!feat || !feat.properties) return;
-            const props = feat.properties;
-            const html = "<strong>" + escapeHtml(props.icon || "📍") + " " + escapeHtml(props.name) + "</strong><br>" + escapeHtml(props.distanceText || "") + " away";
-            showMapPopup(feat.geometry.coordinates.slice(), html);
-        });
-
-        state.map.on("click", "festigo-alerts-layer", function (e) {
-            const feat = e.features && e.features[0];
-            if (!feat || !feat.properties) return;
-            const props = feat.properties;
-            showMapPopup(feat.geometry.coordinates.slice(), "<strong>🚧 " + escapeHtml(props.title) + "</strong><br>" + escapeHtml(props.message || ""));
-        });
-
-        ["festigo-routes-alt", "festigo-routes-main", "festigo-pandals-layer", "festigo-facilities-layer", "festigo-alerts-layer"].forEach(function (layerId) {
-            state.map.on("mouseenter", layerId, function () {
-                if (state.map) state.map.getCanvas().style.cursor = "pointer";
-            });
-            state.map.on("mouseleave", layerId, function () {
-                if (state.map) state.map.getCanvas().style.cursor = "";
-            });
-        });
-    }
-
-    function initMapLibreMap() {
-        const container = document.getElementById("mapLibreMap");
+    function initLeafletMap() {
+        if (state.mapInitialized && state.map) return;
+        const container = document.getElementById("leafletMap");
         if (!container) {
-            showApiError("Map container #mapLibreMap is missing from the DOM.");
+            showApiError("Map container #leafletMap is missing from the DOM.");
             return;
         }
-
         if (window.location.protocol === "file:") {
             container.innerHTML =
                 "<div style='height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#14100c;color:#f4ca70;font-size:13px;line-height:1.5;'>" +
-                "<div><strong>Open via Local HTTP Server</strong><br><span style='color:#d6cfc7;'>Map tiles cannot load over <code>file://</code>. Start the server (<code>npm start</code>) and open <code>http://localhost:3000/map.html</code>.</span></div></div>";
+                "<div><strong>Open via Local HTTP Server</strong><br><span style='color:#d6cfc7;'>OpenStreetMap tiles cannot load over <code>file://</code>. Start the server (<code>npm start</code>) and open <code>http://localhost:3000/map.html</code>.</span></div></div>";
             return;
         }
-        if (typeof window.maplibregl === "undefined") {
-            showApiError("MapLibre GL JS failed to load. Check network access and reload http://localhost:3000/map.html.");
-            return;
-        }
-        if (typeof maplibregl.supported === "function" && !maplibregl.supported()) {
-            showApiError("WebGL is not supported or is disabled in this browser, so MapLibre GL JS cannot render the map.");
+        if (typeof window.L === "undefined") {
+            showApiError("Leaflet map library failed to load. Check network access and reload http://localhost:3000/map.html.");
             return;
         }
 
-        try {
-            state.map = new maplibregl.Map({
-                container: "mapLibreMap",
-                style: OPENFREEMAP_STYLES.liberty,
-                center: [91.2868, 23.8315],
-                zoom: 13,
-                attributionControl: false
+        const activeProfile = ROUTING_CONFIG && ROUTING_CONFIG.getActiveProfile
+            ? ROUTING_CONFIG.getActiveProfile()
+            : {
+                tileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                tileAttribution: "&copy; <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener noreferrer'>OpenStreetMap</a> contributors",
+                tileMaxZoom: 19
+            };
+
+        state.map = L.map("leafletMap", {
+            center: [23.8315, 91.2868],
+            zoom: 13,
+            zoomControl: false,
+            attributionControl: true
+        });
+        state.mapInitialized = true;
+
+        if (state.map.attributionControl) {
+            state.map.attributionControl.setPrefix(false);
+        }
+
+        state.tileLayer = L.tileLayer(activeProfile.tileUrl, {
+            maxZoom: activeProfile.tileMaxZoom || 19,
+            attribution: activeProfile.tileAttribution,
+            crossOrigin: true
+        }).addTo(state.map);
+
+        state.tileLayer.on("tileerror", function () {
+            if (!state.tileErrorWarned) {
+                state.tileErrorWarned = true;
+                showApiError("Some OpenStreetMap tiles could not load. Check internet connection or retry shortly.");
+            }
+        });
+
+        state.layerGroups.routes = L.layerGroup().addTo(state.map);
+        state.layerGroups.pandals = L.layerGroup().addTo(state.map);
+        state.layerGroups.facilities = L.layerGroup().addTo(state.map);
+        state.layerGroups.alerts = L.layerGroup().addTo(state.map);
+        state.layerGroups.userLocation = L.layerGroup().addTo(state.map);
+        state.layerGroups.destination = L.layerGroup().addTo(state.map);
+
+        if (!state.resizeBound) {
+            state.resizeBound = true;
+            window.addEventListener("resize", function () {
+                if (state.map) state.map.invalidateSize();
             });
-        } catch (err) {
-            showApiError("MapLibre initialization failed: " + (err && err.message ? err.message : "WebGL context error"));
-            return;
+            document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState === "visible" && state.map) state.map.invalidateSize();
+            });
         }
-
-        state.map.addControl(new maplibregl.AttributionControl({
-            compact: false
-        }), "bottom-left");
-
-        state.map.on("load", function () {
-            if (state.map) state.map.resize();
-        });
-
-        state.map.on("style.load", function () {
-            syncMapLibreCustomLayers();
-            if (state.map) state.map.resize();
-        });
-
-        state.map.on("styleimagemissing", function (evt) {
-            if (!state.map || !evt || !evt.id || state.map.hasImage(evt.id)) return;
-            state.map.addImage(evt.id, { width: 1, height: 1, data: new Uint8Array(4) });
-        });
-
-        state.map.on("webglcontextlost", function () {
-            showApiError("WebGL context lost while rendering the map. Reload the page to restore the map.");
-        });
-
-        state.map.on("error", function (evt) {
-            const msg = evt && evt.error && evt.error.message ? evt.error.message : "";
-            if (!msg) return;
-            showApiError("OpenFreeMap loading error: " + msg);
-        });
-
-        bindMapLibreInteractions();
         requestAnimationFrame(function () {
-            if (state.map) state.map.resize();
-        });
-        window.addEventListener("resize", function () {
-            if (state.map) state.map.resize();
-        });
-        document.addEventListener("visibilitychange", function () {
-            if (document.visibilityState === "visible" && state.map) state.map.resize();
+            if (state.map) state.map.invalidateSize();
         });
     }
 
     function setBaseTileLayer(theme) {
-        const nextTheme = theme === "dark" ? "dark" : "liberty";
-        state.baseTheme = nextTheme;
-        if (!state.map) return;
-        state.mapStyleReady = false;
-        state.map.setStyle(OPENFREEMAP_STYLES[nextTheme]);
+        state.baseTheme = theme === "dark" ? "dark" : "liberty";
+        const el = document.getElementById("leafletMap");
+        if (el) {
+            el.classList.toggle("osm-dark-tiles", state.baseTheme === "dark");
+        }
     }
 
     window.toggleBaseMap = function () {
@@ -1733,18 +1589,16 @@
     };
 
     window.zoomMap = function (delta) {
-        if (state.mapEngine === "google" && state.googleMap) {
-            state.googleMap.setZoom((state.googleMap.getZoom() || 13) + delta);
-        } else if (state.map) {
-            state.map.zoomTo(state.map.getZoom() + delta, { duration: 220 });
-        }
+        if (!state.map) return;
+        const current = state.map.getZoom() || 13;
+        state.map.setZoom(Math.max(3, Math.min(19, current + delta)));
     };
 
     function setLoading(isLoading, text) {
         const el = document.getElementById("loadingBar");
         if (!el) return;
         if (isLoading) {
-            el.textContent = text || "⏳ Updating road routes...";
+            el.textContent = text || "⏳ Calculating road routes...";
             el.classList.add("active");
         } else {
             el.classList.remove("active");
@@ -1763,37 +1617,6 @@
         const banner = document.getElementById("apiErrorBanner");
         if (banner) banner.classList.remove("active");
     };
-
-    function loadGoogleMapsJsIfAvailable() {
-        if (!state.config || !state.config.googleMapsJsEnabled || !state.config.googleMapsPublicKey) return;
-        if (window.google && window.google.maps) {
-            activateGoogleMapsJs();
-            return;
-        }
-        const script = document.createElement("script");
-        script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(state.config.googleMapsPublicKey);
-        script.async = true;
-        script.defer = true;
-        script.onload = activateGoogleMapsJs;
-        script.onerror = function () { state.mapEngine = "maplibre"; };
-        document.head.appendChild(script);
-    }
-
-    function activateGoogleMapsJs() {
-        if (!(window.google && window.google.maps)) return;
-        document.getElementById("googleMap").style.display = "block";
-        document.getElementById("mapLibreMap").style.display = "none";
-        state.mapEngine = "google";
-        const center = state.selectedPandal
-            ? { lat: state.selectedPandal.lat, lng: state.selectedPandal.lng }
-            : { lat: state.origin.lat, lng: state.origin.lng };
-        state.googleMap = new window.google.maps.Map(document.getElementById("googleMap"), {
-            center: center,
-            zoom: 13,
-            disableDefaultUI: true
-        });
-        renderGoogleOverlays();
-    }
 
     window.toggleIncidents = function () {
         state.incidentsEnabled = !state.incidentsEnabled;
@@ -1857,8 +1680,9 @@
         document.getElementById(kind + "PlaceResults").classList.remove("open");
 
         if (kind === "origin") {
-            state.origin = { lat: place.lat, lng: place.lng, isGps: false, label: place.name };
+            state.origin = { lat: place.lat, lng: place.lng, isGps: false, accuracy: null, label: place.name };
             state.gpsPosition = null;
+            state.locationReady = true;
             const originSelect = document.getElementById("originSelect");
             let customOption = originSelect.querySelector("option[value='custom']");
             if (!customOption) {
@@ -1942,14 +1766,34 @@
         }
     };
 
-    function selectPandalById(id) {
+    function hasValidOrigin() {
+        return Boolean(
+            state.origin &&
+            Number.isFinite(state.origin.lat) &&
+            Number.isFinite(state.origin.lng)
+        );
+    }
+
+    function selectPandalById(id, options) {
+        const opts = options || {};
         const found = DATA.SMART_FEST_PANDALS.find(function (p) { return p.id === id; });
         if (!found) return;
         state.selectedPandal = found;
         state.customDestination = null;
         document.getElementById("pandalSelect").value = found.id;
         state.selectedRouteIdx = 0;
-        if (state.locationReady) loadDestinationData();
+        if (opts.triggerGps) {
+            detectUserLocation(true);
+            return;
+        }
+        if (state.locationReady) {
+            loadDestinationData();
+        } else {
+            renderPandalMarkers();
+            renderUserAndDestMarkers();
+            updateTravelSummaryUI();
+            if (state.map) state.map.setView([found.lat, found.lng], 14);
+        }
     }
 
     function getActiveDestination() {
@@ -1957,132 +1801,104 @@
     }
 
     function renderPandalMarkers() {
+        if (!state.map || !state.layerGroups.pandals) return;
+        state.layerGroups.pandals.clearLayers();
         const dest = getActiveDestination();
         const verifiedList = typeof DATA.getVerifiedPandals === "function"
             ? DATA.getVerifiedPandals()
             : DATA.SMART_FEST_PANDALS.filter(function (p) { return p.verificationStatus === "verified"; });
-        const features = verifiedList.map(function (p) {
+
+        verifiedList.forEach(function (p) {
+            if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return;
             const isSelected = Boolean(dest && dest.id === p.id);
-            return {
-                type: "Feature",
-                geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-                properties: {
-                    id: p.id,
-                    name: p.name,
-                    loc: p.loc,
-                    address: p.address,
-                    categoryLabel: p.categoryLabel,
-                    categoryIcon: p.categoryIcon || "卐",
-                    selected: isSelected,
-                    fillColor: isSelected ? "#f4ca70" : "#b95b25"
-                }
-            };
+            const marker = L.circleMarker([p.lat, p.lng], {
+                radius: isSelected ? 9 : 6,
+                color: isSelected ? "#ffffff" : "#f4ca70",
+                weight: isSelected ? 3 : 1.5,
+                fillColor: isSelected ? "#f4ca70" : "#b95b25",
+                fillOpacity: 0.94
+            });
+            const popupHtml =
+                "<strong>" + escapeHtml((p.categoryIcon || "卐") + " " + p.name) + "</strong>" +
+                "<div style='font-size:10px;color:#f4ca70;margin-top:2px;'>" + escapeHtml(p.categoryLabel || "Festival") + " &bull; &#10003; Verified</div>" +
+                "<div style='font-size:11px;color:#d6cfc7;margin-top:3px;line-height:1.35;'>" + escapeHtml(p.address || p.loc || "") + "</div>" +
+                "<div style='display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;'>" +
+                    "<button type='button' onclick=\"window.selectPandalFromMap('" + escapeHtml(p.id) + "', true)\" style='padding:5px 9px;border-radius:6px;border:none;background:#e4ad4c;color:#140c04;font-weight:700;cursor:pointer;font-size:11px;'>📍 Get Directions</button>" +
+                    "<button type='button' onclick=\"window.selectPandalFromMap('" + escapeHtml(p.id) + "', false)\" style='padding:5px 9px;border-radius:6px;border:1px solid rgba(228,173,76,0.45);background:#1c150f;color:#f4ca70;font-weight:700;cursor:pointer;font-size:11px;'>🗺️ Focus Here</button>" +
+                "</div>";
+            marker.bindPopup(popupHtml, { maxWidth: 250 });
+            marker.addTo(state.layerGroups.pandals);
         });
-        state.geoData.pandals = { type: "FeatureCollection", features: features };
-        if (state.map && state.map.getSource("festigo-pandals")) {
-            state.map.getSource("festigo-pandals").setData(state.geoData.pandals);
-        }
     }
 
-    window.selectPandalFromMap = function (id) {
-        selectPandalById(id);
-        closeActivePopup();
+    window.selectPandalFromMap = function (id, requestDirections) {
+        if (state.map) state.map.closePopup();
+        if (requestDirections) {
+            selectPandalById(id, { triggerGps: !hasValidOrigin() || document.getElementById("originSelect").value === "gps" });
+            if (hasValidOrigin()) loadDestinationData();
+        } else {
+            selectPandalById(id);
+        }
     };
 
     function renderUserAndDestMarkers() {
-        if (!state.map) return;
-        if (state.layers.userMarker) {
-            state.layers.userMarker.remove();
-            state.layers.userMarker = null;
-        }
-        if (state.layers.destMarker) {
-            state.layers.destMarker.remove();
-            state.layers.destMarker = null;
-        }
+        if (!state.map || !state.layerGroups.userLocation || !state.layerGroups.destination) return;
+        state.layerGroups.userLocation.clearLayers();
+        state.layerGroups.destination.clearLayers();
 
         if (state.gpsPosition && Number.isFinite(state.gpsPosition.lat) && Number.isFinite(state.gpsPosition.lng)) {
-            const gpsPin = document.createElement("div");
-            gpsPin.title = "My Current Location";
-            gpsPin.style.width = "18px";
-            gpsPin.style.height = "18px";
-            gpsPin.style.borderRadius = "50%";
-            gpsPin.style.background = "#2563eb";
-            gpsPin.style.border = "3px solid #ffffff";
-            gpsPin.style.boxShadow = "0 0 0 6px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(37, 99, 235, 0.65)";
-            gpsPin.style.cursor = "pointer";
+            if (Number.isFinite(state.gpsPosition.accuracy) && state.gpsPosition.accuracy > 0) {
+                L.circle([state.gpsPosition.lat, state.gpsPosition.lng], {
+                    radius: Math.min(state.gpsPosition.accuracy, 500),
+                    color: "#38bdf8",
+                    weight: 1.5,
+                    fillColor: "#38bdf8",
+                    fillOpacity: 0.14
+                }).addTo(state.layerGroups.userLocation);
+            }
 
-            const accText = Number.isFinite(state.gpsPosition.accuracy)
-                ? "<br><span style='font-size:10px;color:#93c5fd;'>Accuracy: &plusmn;" + state.gpsPosition.accuracy + " m</span>"
+            const gpsIcon = L.divIcon({
+                className: "gps-user-dot-icon",
+                html: "<div title='My Current Location' style='width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(56,189,248,0.35),0 4px 12px rgba(37,99,235,0.65);'></div>",
+                iconSize: [18, 18],
+                iconAnchor: [9, 9]
+            });
+
+            const accText = Number.isFinite(state.gpsPosition.accuracy) && state.gpsPosition.accuracy > 0
+                ? "<br><span style='font-size:10px;color:#93c5fd;'>GPS Accuracy: &plusmn;" + state.gpsPosition.accuracy + " m</span>"
                 : "";
-            const gpsPopup = new maplibregl.Popup({ offset: 12 }).setHTML(
+            const gpsPopupHtml =
                 "<strong>📍 My Current Location</strong><br>" +
                 "<span style='font-size:11px;color:#d6cfc7;'>Lat " + state.gpsPosition.lat.toFixed(5) + ", Lng " + state.gpsPosition.lng.toFixed(5) + "</span>" +
-                accText
-            );
-            state.layers.userMarker = new maplibregl.Marker({ element: gpsPin })
-                .setLngLat([state.gpsPosition.lng, state.gpsPosition.lat])
-                .setPopup(gpsPopup)
-                .addTo(state.map);
-        } else if (state.origin && !state.origin.isGps && Number.isFinite(state.origin.lat) && Number.isFinite(state.origin.lng)) {
-            const manualDot = document.createElement("div");
-            manualDot.style.width = "14px";
-            manualDot.style.height = "14px";
-            manualDot.style.borderRadius = "50%";
-            manualDot.style.background = "#f59e0b";
-            manualDot.style.border = "2px solid #ffffff";
-            manualDot.style.cursor = "pointer";
+                accText;
 
-            const manualPopup = new maplibregl.Popup({ offset: 10 }).setHTML(
-                "<strong>🚩 Manual Start</strong><br>" + escapeHtml(state.origin.label)
-            );
-            state.layers.userMarker = new maplibregl.Marker({ element: manualDot })
-                .setLngLat([state.origin.lng, state.origin.lat])
-                .setPopup(manualPopup)
-                .addTo(state.map);
+            L.marker([state.gpsPosition.lat, state.gpsPosition.lng], { icon: gpsIcon })
+                .bindPopup(gpsPopupHtml)
+                .addTo(state.layerGroups.userLocation);
+        } else if (hasValidOrigin() && !state.origin.isGps) {
+            const manualIcon = L.divIcon({
+                className: "gps-user-dot-icon",
+                html: "<div title='Manual Start Location' style='width:14px;height:14px;border-radius:50%;background:#f59e0b;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.5);'></div>",
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+            });
+            L.marker([state.origin.lat, state.origin.lng], { icon: manualIcon })
+                .bindPopup("<strong>🚩 Starting Location</strong><br>" + escapeHtml(state.origin.label))
+                .addTo(state.layerGroups.userLocation);
         }
 
         const dest = getActiveDestination();
-        if (dest) {
-            const destPopup = new maplibregl.Popup({ offset: 24 }).setHTML(
-                "<strong>🎯 " + escapeHtml(dest.name) + "</strong><br>" + escapeHtml(dest.loc || dest.address || "")
-            );
-            state.layers.destMarker = new maplibregl.Marker({ color: "#e4ad4c" })
-                .setLngLat([dest.lng, dest.lat])
-                .setPopup(destPopup)
-                .addTo(state.map);
+        if (dest && Number.isFinite(dest.lat) && Number.isFinite(dest.lng)) {
+            const destIcon = L.divIcon({
+                className: "dest-pin-icon",
+                html: "<div title='Destination' style='width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#f4ca70,#b95b25);border:2.5px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;'><span style='transform:rotate(45deg);font-size:11px;color:#140c04;font-weight:900;'>🎯</span></div>",
+                iconSize: [26, 26],
+                iconAnchor: [13, 26]
+            });
+            L.marker([dest.lat, dest.lng], { icon: destIcon })
+                .bindPopup("<strong>🎯 " + escapeHtml(dest.name) + "</strong><br>" + escapeHtml(dest.loc || dest.address || "Tripura, India"))
+                .addTo(state.layerGroups.destination);
         }
-    }
-
-    let googleOverlays = [];
-    function renderGoogleOverlays() {
-        if (state.mapEngine !== "google" || !state.googleMap) return;
-        googleOverlays.forEach(function (o) { o.setMap(null); });
-        googleOverlays = [];
-        googleOverlays.push(new window.google.maps.Marker({
-            position: { lat: state.origin.lat, lng: state.origin.lng },
-            map: state.googleMap,
-            title: "Starting location"
-        }));
-        const dest = getActiveDestination();
-        if (dest) {
-            googleOverlays.push(new window.google.maps.Marker({
-                position: { lat: dest.lat, lng: dest.lng },
-                map: state.googleMap,
-                title: dest.name
-            }));
-        }
-        state.routes.forEach(function (route, idx) {
-            if (!route || !route.coordinates || !route.coordinates.length) return;
-            const isSelected = idx === state.selectedRouteIdx;
-            googleOverlays.push(new window.google.maps.Polyline({
-                path: route.coordinates.map(function (c) { return { lat: c[0], lng: c[1] }; }),
-                strokeColor: getRouteLineColor(idx),
-                strokeWeight: isSelected ? 7 : 4,
-                strokeOpacity: isSelected ? 0.96 : 0.45,
-                zIndex: isSelected ? 2 : 1,
-                map: state.googleMap
-            }));
-        });
     }
 
     const ROUTE_PALETTE = ["#38bdf8", "#f4ca70", "#34d399", "#a78bfa"];
@@ -2121,67 +1937,91 @@
     }
 
     function renderRoutesOnMap() {
-        const features = [];
+        if (!state.map || !state.layerGroups.routes) return;
+        state.layerGroups.routes.clearLayers();
+        if (!state.routes.length) return;
+
+        // Draw non-selected alternative routes simultaneously in distinct colors & line styles
+        let altStyleIdx = 0;
         state.routes.forEach(function (route, idx) {
-            if (!route.coordinates || route.coordinates.length < 2) return;
-            const isSelected = idx === state.selectedRouteIdx;
-            const color = getRouteLineColor(idx);
-            features.push({
-                type: "Feature",
-                geometry: {
-                    type: "LineString",
-                    coordinates: route.coordinates.map(function (c) { return [c[1], c[0]]; })
-                },
-                properties: {
-                    routeKind: isSelected ? "main" : "alt",
-                    routeIndex: idx,
-                    color: color
-                }
+            if (idx === state.selectedRouteIdx || !route.coordinates || route.coordinates.length < 2) return;
+            altStyleIdx += 1;
+            const dashPattern = altStyleIdx % 2 === 1 ? "12, 7" : "4, 7";
+            const durText = formatShortApproxDuration(getRouteDurationSec(route));
+            const distText = TRAFFIC.formatDistance(route.distanceMeters);
+            const line = L.polyline(route.coordinates, {
+                color: getRouteLineColor(idx),
+                weight: 4.5,
+                opacity: 0.78,
+                dashArray: dashPattern,
+                lineCap: "round",
+                lineJoin: "round"
             });
+            line.bindTooltip("Route " + (idx + 1) + " · " + distText + " · " + durText, { sticky: true });
+            line.on("click", function () { selectRoute(idx); });
+            line.addTo(state.layerGroups.routes);
         });
-        state.geoData.routes = { type: "FeatureCollection", features: features };
-        if (state.map && state.map.getSource("festigo-routes")) {
-            state.map.getSource("festigo-routes").setData(state.geoData.routes);
+
+        // Draw selected route on top as a prominent solid line with dark casing
+        const active = state.routes[state.selectedRouteIdx];
+        if (active && active.coordinates && active.coordinates.length >= 2) {
+            L.polyline(active.coordinates, {
+                color: "#090806",
+                weight: 10,
+                opacity: 0.88,
+                lineCap: "round",
+                lineJoin: "round"
+            }).addTo(state.layerGroups.routes);
+
+            const activeDur = formatShortApproxDuration(getRouteDurationSec(active));
+            const activeDist = TRAFFIC.formatDistance(active.distanceMeters);
+            const mainLine = L.polyline(active.coordinates, {
+                color: getRouteLineColor(state.selectedRouteIdx),
+                weight: 6.5,
+                opacity: 0.98,
+                lineCap: "round",
+                lineJoin: "round"
+            });
+            mainLine.bindTooltip("Selected: Route " + (state.selectedRouteIdx + 1) + " · " + activeDist + " · " + activeDur, { sticky: true });
+            mainLine.addTo(state.layerGroups.routes);
         }
-        renderGoogleOverlays();
     }
 
     function fitRouteOnMap() {
+        if (!state.map) return;
         const dest = getActiveDestination();
-        if (!dest) return;
         const activeRoute = state.routes[state.selectedRouteIdx];
-        if (state.map) {
-            const bounds = new maplibregl.LngLatBounds();
-            if (activeRoute && activeRoute.coordinates && activeRoute.coordinates.length > 1) {
-                activeRoute.coordinates.forEach(function (c) { bounds.extend([c[1], c[0]]); });
-            } else {
-                bounds.extend([state.origin.lng, state.origin.lat]);
-                bounds.extend([dest.lng, dest.lat]);
-            }
-            state.map.fitBounds(bounds, {
-                padding: { top: 160, bottom: 200, left: 32, right: 32 },
-                maxZoom: 16,
-                duration: 500
-            });
+        const pts = [];
+        if (activeRoute && activeRoute.coordinates && activeRoute.coordinates.length > 1) {
+            activeRoute.coordinates.forEach(function (c) { pts.push(c); });
+        } else {
+            if (hasValidOrigin()) pts.push([state.origin.lat, state.origin.lng]);
+            if (dest && Number.isFinite(dest.lat) && Number.isFinite(dest.lng)) pts.push([dest.lat, dest.lng]);
         }
-        if (state.mapEngine === "google" && state.googleMap) {
-            const bounds = new window.google.maps.LatLngBounds();
-            bounds.extend({ lat: state.origin.lat, lng: state.origin.lng });
-            bounds.extend({ lat: dest.lat, lng: dest.lng });
-            state.googleMap.fitBounds(bounds);
+        if (pts.length >= 2) {
+            state.map.fitBounds(L.latLngBounds(pts), {
+                paddingTopLeft: [28, 155],
+                paddingBottomRight: [28, 210],
+                maxZoom: 16,
+                animate: true
+            });
+        } else if (pts.length === 1) {
+            state.map.setView(pts[0], 15, { animate: true });
         }
     }
     window.fitRouteOnMap = fitRouteOnMap;
 
     window.recenterMap = function () {
-        const target = state.navActive
-            ? [state.origin.lat, state.origin.lng]
-            : (getActiveDestination() ? [getActiveDestination().lat, getActiveDestination().lng] : [state.origin.lat, state.origin.lng]);
-        if (state.map) state.map.flyTo({ center: [target[1], target[0]], zoom: state.navActive ? 16 : 14, duration: 450 });
-        if (state.googleMap) {
-            state.googleMap.setCenter({ lat: target[0], lng: target[1] });
-            state.googleMap.setZoom(state.navActive ? 16 : 14);
+        if (!state.map) return;
+        if (state.navActive && hasValidOrigin()) {
+            state.map.setView([state.origin.lat, state.origin.lng], 16, { animate: true });
+            return;
         }
+        const dest = getActiveDestination();
+        const target = hasValidOrigin()
+            ? [state.origin.lat, state.origin.lng]
+            : (dest ? [dest.lat, dest.lng] : [23.8315, 91.2868]);
+        state.map.setView(target, state.navActive ? 16 : 14, { animate: true });
     };
 
     function updateTravelSummaryUI() {
@@ -2191,6 +2031,17 @@
         document.getElementById("destLoc").textContent = "📍 " + (dest.loc || dest.address || "Tripura, India");
         document.getElementById("topDestLabel").textContent = dest.name;
         document.getElementById("routeOriginLabel").textContent = "From: " + state.origin.label;
+
+        const accBadge = document.getElementById("gpsAccuracyBadge");
+        if (accBadge) {
+            if (state.gpsPosition && Number.isFinite(state.gpsPosition.accuracy) && state.gpsPosition.accuracy > 0) {
+                accBadge.style.display = "inline";
+                accBadge.textContent = "GPS ±" + state.gpsPosition.accuracy + "m";
+            } else {
+                accBadge.style.display = "none";
+                accBadge.textContent = "";
+            }
+        }
 
         const route = state.routes[state.selectedRouteIdx];
         const durationSec = route ? getRouteDurationSec(route) : Infinity;
@@ -2205,11 +2056,8 @@
         const activeBtn = document.getElementById("activeRouteSummaryBtn");
         if (activeBtn) {
             if (route) {
-                const choices = getRouteChoiceIndexes();
-                const isShortest = choices && choices.shortestIndex === state.selectedRouteIdx;
-                activeBtn.textContent = "Route " + (state.selectedRouteIdx + 1) +
-                    (isShortest ? " • Shortest Route" : "") +
-                    " (" + state.routes.length + ")";
+                const label = route.role || ("Route " + (state.selectedRouteIdx + 1));
+                activeBtn.textContent = "Route " + (state.selectedRouteIdx + 1) + " • " + label + " (" + state.routes.length + ")";
             } else {
                 activeBtn.textContent = "Route Options";
             }
@@ -2222,6 +2070,52 @@
         if (state.sheetSnap === "peek") setSheetSnap("half");
     };
 
+    function getRouteRoleDisplay(route, idx, choices) {
+        if (route && route.role) return route.role;
+        const isShortest = choices && idx === choices.shortestIndex;
+        const isFastest = choices && idx === choices.fastestIndex;
+        if (isShortest && isFastest) return "Shortest & Fastest Route";
+        if (isShortest) return "Shortest Route";
+        if (isFastest) return "Fastest Route";
+        return "Alternative Route " + (idx + 1);
+    }
+
+    window.setRouteSort = function (mode, btn) {
+        state.routeSort = mode || "shortest";
+        document.querySelectorAll("#routeSortBar .route-sort-chip").forEach(function (el) {
+            el.classList.toggle("active", el.dataset.sort === state.routeSort);
+        });
+        renderRoutesList();
+    };
+
+    function getSortedRouteEntries(choices) {
+        const entries = state.routes.map(function (route, idx) {
+            return { route: route, idx: idx };
+        });
+        if (state.routeSort === "fastest") {
+            entries.sort(function (a, b) {
+                return getRouteDurationSec(a.route) - getRouteDurationSec(b.route) ||
+                    (a.route.distanceMeters - b.route.distanceMeters);
+            });
+        } else if (state.routeSort === "shortest") {
+            entries.sort(function (a, b) {
+                return (a.route.distanceMeters - b.route.distanceMeters) ||
+                    (getRouteDurationSec(a.route) - getRouteDurationSec(b.route));
+            });
+        } else {
+            // Alternative Routes: list alternatives first or keep natural order with shortest/fastest highlighted
+            const shortestIdx = choices ? choices.shortestIndex : 0;
+            const fastestIdx = choices ? choices.fastestIndex : 0;
+            entries.sort(function (a, b) {
+                const aAlt = a.idx !== shortestIdx && a.idx !== fastestIdx ? 0 : 1;
+                const bAlt = b.idx !== shortestIdx && b.idx !== fastestIdx ? 0 : 1;
+                if (aAlt !== bAlt) return aAlt - bAlt;
+                return a.idx - b.idx;
+            });
+        }
+        return entries;
+    }
+
     function renderRouteChoices() {
         const container = document.getElementById("routeChoiceCards");
         if (!state.routes.length) {
@@ -2229,9 +2123,13 @@
             const emptyStatus = document.createElement("div");
             emptyStatus.id = "routeChoiceStatus";
             emptyStatus.className = "route-choice-status";
-            emptyStatus.textContent = state.locationReady
-                ? "No road route is available for this destination and starting point."
-                : "Detecting your location and calculating route options...";
+            if (!hasValidOrigin()) {
+                emptyStatus.innerHTML =
+                    "<span>Tap <strong>📍 My GPS</strong> or choose a starting town to calculate routes.</span> " +
+                    "<button type='button' onclick='window.detectUserLocation(true)' style='margin-left:6px;padding:3px 9px;border-radius:99px;border:none;background:#e4ad4c;color:#140c04;font-weight:800;font-size:10px;cursor:pointer;'>📍 Use GPS</button>";
+            } else {
+                emptyStatus.textContent = "No connecting road route was returned for this origin and destination.";
+            }
             container.appendChild(emptyStatus);
             return;
         }
@@ -2245,21 +2143,28 @@
             const isSelected = idx === state.selectedRouteIdx;
             const isShortest = choices && idx === choices.shortestIndex;
             const isFastest = choices && idx === choices.fastestIndex;
-            let badgeHtml = "";
-            if (isShortest) {
-                badgeHtml = "<span class='route-choice-badge shortest-tag'>Shortest</span>";
+            let shortRole = "ALTERNATIVE";
+            let badgeHtml = "<span class='route-choice-badge'>ALTERNATIVE</span>";
+            if (isShortest && isFastest) {
+                shortRole = "SHORTEST · FASTEST";
+                badgeHtml = "<span class='route-choice-badge shortest-tag'>SHORTEST · FASTEST</span>";
+            } else if (isShortest) {
+                shortRole = "SHORTEST";
+                badgeHtml = "<span class='route-choice-badge shortest-tag'>SHORTEST</span>";
             } else if (isFastest) {
-                badgeHtml = "<span class='route-choice-badge fastest-tag'>Fastest</span>";
+                shortRole = "FASTEST";
+                badgeHtml = "<span class='route-choice-badge fastest-tag'>FASTEST</span>";
             }
+
             return (
                 "<button type='button' class='route-choice-card" + (isSelected ? " selected" : "") + (state.routes.length === 1 ? " unavailable" : "") +
-                    "' data-route-index='" + idx + "' style='border-left-color:" + color + ";' onclick='window.selectRoute(" + idx + ")' aria-label='Select Route " + (idx + 1) + (isShortest ? " (Shortest Route)" : "") + "'>" +
+                    "' data-route-index='" + idx + "' style='border-left-color:" + color + ";' onclick='window.selectRoute(" + idx + ")' aria-label='ROUTE " + (idx + 1) + " – " + shortRole + "'>" +
                     "<div class='route-choice-head'>" +
-                        "<span class='route-choice-title'><span class='route-color-dot' style='background:" + color + ";'></span>Route " + (idx + 1) + "</span>" +
+                        "<span class='route-choice-title'><span class='route-color-dot' style='background:" + color + ";'></span>ROUTE " + (idx + 1) + "</span>" +
                         badgeHtml +
                     "</div>" +
-                    "<strong>" + escapeHtml(approxShort) + "</strong>" +
-                    "<span class='route-choice-meta'>" + escapeHtml(distance) + " · " + escapeHtml(TRAFFIC.formatEstimatedEta(durationSec)) + "</span>" +
+                    "<strong>" + escapeHtml(distance) + " | " + escapeHtml(approxShort) + "</strong>" +
+                    "<span class='route-choice-meta'>" + (route.summary ? escapeHtml(route.summary) : escapeHtml(TRAFFIC.formatEstimatedEta(durationSec))) + "</span>" +
                 "</button>"
             );
         }).join("");
@@ -2273,38 +2178,51 @@
 
         if (!state.routes.length) {
             countBadge.textContent = "0 Routes";
-            container.innerHTML = "<p class='muted-note'>No road route available for this origin and destination.</p>";
+            container.innerHTML = hasValidOrigin()
+                ? "<p class='muted-note'>No road route available for this origin and destination.</p>"
+                : "<p class='muted-note'>Tap <strong>📍 My GPS</strong> or open the location drawer to choose a starting point and view Fastest, Shortest, and Alternative routes.</p>";
             return;
         }
 
         const shortestIdx = choices ? choices.shortestIndex : 0;
+        const fastestIdx = choices ? choices.fastestIndex : 0;
         const shortestRoute = state.routes[shortestIdx];
         const shortestApprox = TRAFFIC.formatApproxDuration(getRouteDurationSec(shortestRoute));
         countBadge.textContent = state.routes.length + (state.routes.length === 1 ? " Route" : " Routes") +
-            " · Shortest: Route " + (shortestIdx + 1);
+            " · Shortest: Route " + (shortestIdx + 1) +
+            " · Fastest: Route " + (fastestIdx + 1);
 
         const shortestBanner =
             "<button type='button' id='shortestRouteSummaryCard' class='shortest-summary-card' onclick='window.selectRoute(" + shortestIdx + ")'>" +
                 "<div>" +
                     "<strong>🏆 Shortest Route: Route " + (shortestIdx + 1) + "</strong>" +
-                    "<span>" + TRAFFIC.formatDistance(shortestRoute.distanceMeters) + " · " + escapeHtml(shortestApprox) +
+                    "<span>Distance: " + TRAFFIC.formatDistance(shortestRoute.distanceMeters) + " · Time: " + escapeHtml(shortestApprox) +
                         (shortestRoute.summary ? " · via " + escapeHtml(shortestRoute.summary) : "") + "</span>" +
                 "</div>" +
                 "<span class='route-tag shortest'>" + (state.selectedRouteIdx === shortestIdx ? "Selected" : "Select") + "</span>" +
             "</button>";
 
-        const routeCards = state.routes.map(function (route, idx) {
+        const sortedEntries = getSortedRouteEntries(choices);
+        const routeCards = sortedEntries.map(function (entry) {
+            const route = entry.route;
+            const idx = entry.idx;
             const color = getRouteLineColor(idx);
             const isShortest = idx === shortestIdx;
-            const isFastest = choices && idx === choices.fastestIndex;
+            const isFastest = idx === fastestIdx;
             const isSelected = idx === state.selectedRouteIdx;
             const duration = getRouteDurationSec(route);
             const approxDurationText = TRAFFIC.formatApproxDuration(duration);
+            const roleLabel = getRouteRoleDisplay(route, idx, choices);
+            const stepCount = Array.isArray(route.steps) ? route.steps.length : 0;
+
+            const distinctPct = state.routes.length > 1 && Number.isFinite(route.distinctCorridorPercent) && idx > 0
+                ? "<span>🛣️ " + route.distinctCorridorPercent + "% distinct corridor</span>"
+                : "";
 
             const badges = [];
             if (isShortest) badges.push("<span class='route-tag shortest'>Shortest Route</span>");
-            if (isFastest && !isShortest) badges.push("<span class='route-tag fastest'>Fastest</span>");
-            if (!isShortest && !isFastest) badges.push("<span class='route-tag'>Alternative</span>");
+            if (isFastest) badges.push("<span class='route-tag fastest'>Fastest Route</span>");
+            if (!isShortest && !isFastest) badges.push("<span class='route-tag'>Alternative Route</span>");
             if (isSelected) badges.push("<span class='route-tag'>Selected</span>");
 
             return (
@@ -2312,23 +2230,23 @@
                     "<div class='route-opt-top'>" +
                         "<div class='route-opt-title'>" +
                             "<span class='route-color-dot' style='background:" + color + ";'></span>" +
-                            "<strong>Route " + (idx + 1) + "</strong>" +
+                            "<strong>ROUTE " + (idx + 1) + " &ndash; " + escapeHtml(roleLabel) + "</strong>" +
                         "</div>" +
                         "<div class='route-tag-group'>" + badges.join("") + "</div>" +
                     "</div>" +
                     (route.summary ? "<div class='route-via'>via " + escapeHtml(route.summary) + "</div>" : "") +
                     "<div class='route-opt-meta'>" +
-                        "<span>📏 " + TRAFFIC.formatDistance(route.distanceMeters) + "</span>" +
-                        "<span>⏱️ " + escapeHtml(approxDurationText) + "</span>" +
+                        "<span>📏 Distance: " + TRAFFIC.formatDistance(route.distanceMeters) + "</span>" +
+                        "<span>⏱️ Time: " + escapeHtml(approxDurationText) + "</span>" +
                         "<span>🕒 " + escapeHtml(TRAFFIC.formatEstimatedEta(duration)) + "</span>" +
+                        (stepCount > 0 ? "<span>📍 " + stepCount + " steps</span>" : "") +
+                        distinctPct +
                     "</div>" +
                 "</div>"
             );
         }).join("");
 
-        const note = state.routes.length < 3
-            ? "<p class='muted-note' style='margin-top:8px;'>Showing " + state.routes.length + " verified connecting road route" + (state.routes.length === 1 ? "" : "s") + " returned between this origin and destination.</p>"
-            : "";
+        const note = "<p class='muted-note' style='margin-top:8px;'>Showing " + state.routes.length + " validated independent road corridor" + (state.routes.length === 1 ? "" : "s") + " (&lt;60% shared road overlap).</p>";
         const disclaimer = "<p class='route-time-disclaimer'>" + escapeHtml(TRAFFIC.ROUTE_TIME_DISCLAIMER || "Travel times indicate minimum estimates (+) and may increase depending on traffic, signals, and road conditions.") + "</p>";
 
         container.innerHTML = shortestBanner + routeCards + note + disclaimer;
@@ -2350,12 +2268,38 @@
 
     function getManeuverIcon(maneuver) {
         const m = String(maneuver || "").toUpperCase();
+        if (m.includes("SLIGHT LEFT") || m.includes("KEEP LEFT")) return "↖️";
+        if (m.includes("SLIGHT RIGHT") || m.includes("KEEP RIGHT")) return "↗️";
         if (m.includes("LEFT")) return "⬅️";
         if (m.includes("RIGHT")) return "➡️";
         if (m.includes("UTURN")) return "↩️";
         if (m.includes("ROUNDABOUT") || m.includes("ROTARY")) return "🔄";
         if (m.includes("ARRIVE")) return "🎯";
         return "⬆️";
+    }
+
+    function getRemainingStats(route, stepIdx) {
+        const steps = (route && route.steps) || [];
+        if (!steps.length) {
+            return {
+                distanceMeters: route ? route.distanceMeters : null,
+                durationSec: route ? getRouteDurationSec(route) : null
+            };
+        }
+        let remDist = 0;
+        let remDur = 0;
+        for (let i = Math.max(0, stepIdx); i < steps.length; i++) {
+            remDist += Number(steps[i].distanceMeters || 0);
+            remDur += Number(steps[i].durationSec || 0);
+        }
+        if (remDist === 0 && route && Number.isFinite(route.distanceMeters)) {
+            remDist = route.distanceMeters;
+        }
+        if (remDur === 0 && route) {
+            const totalDur = getRouteDurationSec(route);
+            if (Number.isFinite(totalDur)) remDur = totalDur;
+        }
+        return { distanceMeters: remDist, durationSec: remDur };
     }
 
     function renderDirectionsList() {
@@ -2365,7 +2309,7 @@
         const steps = (route && route.steps) || [];
         badge.textContent = steps.length + " Steps";
         if (!steps.length) {
-            container.innerHTML = "<p class='muted-note'>Turn-by-turn directions are unavailable for this route.</p>";
+            container.innerHTML = "<p class='muted-note'>Turn-by-turn directions will appear once a route is loaded.</p>";
             return;
         }
         container.innerHTML = steps.map(function (st, idx) {
@@ -2374,7 +2318,9 @@
                     "<div class='step-num'>" + (idx + 1) + "</div>" +
                     "<div style='flex:1;min-width:0;'>" +
                         "<div style='color:#fff;font-weight:600;'>" + getManeuverIcon(st.maneuver) + " " + escapeHtml(st.instruction) + "</div>" +
-                        "<div style='color:#8e867c;font-size:10px;margin-top:2px;'>" + TRAFFIC.formatDistance(st.distanceMeters) + "</div>" +
+                        "<div style='color:#8e867c;font-size:10px;margin-top:2px;'>" + TRAFFIC.formatDistance(st.distanceMeters) +
+                        (Number.isFinite(st.durationSec) && st.durationSec > 0 ? " &bull; " + TRAFFIC.formatDurationMinutes(st.durationSec) : "") +
+                        "</div>" +
                     "</div>" +
                 "</div>"
             );
@@ -2392,39 +2338,67 @@
                 "In " + TRAFFIC.formatDistance(step.distanceMeters) + " • Step " + (state.currentStepIdx + 1) + "/" + steps.length;
             document.getElementById("navStepInstruction").textContent = step.instruction;
         }
-        const etaSec = route ? getRouteDurationSec(route) : Infinity;
-        const etaText = Number.isFinite(etaSec)
-            ? TRAFFIC.formatEstimatedEta(etaSec) + " (" + TRAFFIC.formatDurationMinutes(etaSec) + ")"
+        const rem = getRemainingStats(route, state.currentStepIdx);
+        const remDistStr = Number.isFinite(rem.distanceMeters) ? TRAFFIC.formatDistance(rem.distanceMeters) : "--";
+        const remEtaStr = Number.isFinite(rem.durationSec) && rem.durationSec > 0
+            ? TRAFFIC.formatDurationMinutes(rem.durationSec) + " · " + TRAFFIC.formatEstimatedEta(rem.durationSec)
             : "--";
-        document.getElementById("navEtaText").textContent = etaText;
+        const accSuffix = state.gpsPosition && Number.isFinite(state.gpsPosition.accuracy) && state.gpsPosition.accuracy > 0
+            ? " · GPS ±" + state.gpsPosition.accuracy + "m"
+            : "";
+        document.getElementById("navEtaText").textContent = "Remaining: " + remDistStr + " (" + remEtaStr + ")" + accSuffix;
     }
 
-    window.startNavigation = function () {
-        if (!state.routes.length) {
-            alert("Route is not ready yet. Please select a Puja Pandal first.");
+    window.startNavigation = async function () {
+        if (state.navActive) {
+            window.stopNavigation();
             return;
         }
+        const dest = getActiveDestination();
+        if (!dest) {
+            alert("Please select a festival or destination first.");
+            return;
+        }
+        if (!hasValidOrigin()) {
+            const ok = await detectUserLocation(true);
+            if (!ok) return;
+        }
+        if (!state.routes.length) {
+            await loadRoutesOnly();
+            if (!state.routes.length) {
+                alert("No connecting road route is available for this destination.");
+                return;
+            }
+        }
+
         state.navActive = true;
         state.currentStepIdx = 0;
         document.getElementById("activeNavBanner").classList.add("active");
-        document.getElementById("startNavBtn").textContent = "🧭 Navigation Active";
+        document.getElementById("startNavBtn").textContent = "⏹️ Stop Navigation";
         setSheetSnap("peek");
         updateActiveNavigationBanner();
         renderDirectionsList();
         window.recenterMap();
 
-        if ("geolocation" in navigator && state.watchId === null) {
+        if ("geolocation" in navigator) {
+            if (state.watchId !== null) {
+                navigator.geolocation.clearWatch(state.watchId);
+                state.watchId = null;
+            }
             state.watchId = navigator.geolocation.watchPosition(
                 function (pos) {
-                    state.gpsPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    const acc = Math.round(pos.coords.accuracy || 0);
+                    state.gpsPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: acc };
                     if (document.getElementById("originSelect").value === "gps") {
                         state.origin = {
                             lat: pos.coords.latitude,
                             lng: pos.coords.longitude,
                             isGps: true,
-                            label: "GPS (" + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4) + ")"
+                            accuracy: acc,
+                            label: "My Current Location (" + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4) + ")"
                         };
                         renderUserAndDestMarkers();
+                        updateTravelSummaryUI();
                         advanceNavigationStep();
                         updateActiveNavigationBanner();
                         if (isOffRoute(state.origin)) {
@@ -2432,7 +2406,7 @@
                             if (!state.rerouting && now - state.lastRerouteAt > 30000) {
                                 state.rerouting = true;
                                 state.lastRerouteAt = now;
-                                loadRoutesOnly().finally(function () {
+                                loadRoutesOnly({ skipFitBounds: true }).finally(function () {
                                     state.rerouting = false;
                                 });
                             }
@@ -2441,10 +2415,12 @@
                 },
                 function (err) {
                     if (err && err.code === 1) {
-                        showApiError("Location permission was denied. Live navigation cannot update your position.");
+                        showApiError("Location permission was denied. Live GPS tracking paused.");
+                    } else if (err && err.code === 2) {
+                        showApiError("GPS signal unavailable during navigation.");
                     }
                 },
-                { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+                { enableHighAccuracy: true, maximumAge: 4000, timeout: 10000 }
             );
         }
     };
@@ -2503,7 +2479,10 @@
     function renderAlerts() {
         const container = document.getElementById("alertsList");
         const items = [];
-        const alertFeatures = [];
+
+        if (state.layerGroups.alerts) {
+            state.layerGroups.alerts.clearLayers();
+        }
 
         const combined = state.incidentsEnabled ? [].concat(state.verifiedAlerts || [], state.incidents || []) : [];
         combined.forEach(function (inc) {
@@ -2514,19 +2493,18 @@
                     "<div style='font-size:9px;opacity:0.8;margin-top:3px;'>Verified: " + escapeHtml(inc.source || "Official Feed") + "</div>" +
                 "</div>"
             );
-            if (typeof inc.lat === "number" && typeof inc.lng === "number") {
-                alertFeatures.push({
-                    type: "Feature",
-                    geometry: { type: "Point", coordinates: [inc.lng, inc.lat] },
-                    properties: { title: inc.title || "Road Advisory", message: inc.message || "" }
-                });
+            if (state.map && state.layerGroups.alerts && typeof inc.lat === "number" && typeof inc.lng === "number") {
+                L.circleMarker([inc.lat, inc.lng], {
+                    radius: 8,
+                    color: "#ffffff",
+                    weight: 2,
+                    fillColor: "#dc2626",
+                    fillOpacity: 0.95
+                })
+                .bindPopup("<strong>🚧 " + escapeHtml(inc.title || "Road Advisory") + "</strong><br>" + escapeHtml(inc.message || ""))
+                .addTo(state.layerGroups.alerts);
             }
         });
-
-        state.geoData.alerts = { type: "FeatureCollection", features: alertFeatures };
-        if (state.map && state.map.getSource("festigo-alerts")) {
-            state.map.getSource("festigo-alerts").setData(state.geoData.alerts);
-        }
 
         if (!items.length) {
             if (!state.incidentsEnabled) {
@@ -2549,31 +2527,30 @@
             : state.facilities.filter(function (f) { return f.category === state.facilityCategory; });
         badge.textContent = filtered.length + " Found";
 
+        if (state.layerGroups.facilities) {
+            state.layerGroups.facilities.clearLayers();
+        }
+
         if (!filtered.length) {
-            state.geoData.facilities = { type: "FeatureCollection", features: [] };
-            if (state.map && state.map.getSource("festigo-facilities")) {
-                state.map.getSource("festigo-facilities").setData(state.geoData.facilities);
-            }
             container.innerHTML = "<p class='muted-note'>No mapped facilities found in this category within 2.5 KM.</p>";
             return;
         }
 
-        const facilityFeatures = filtered.slice(0, 25).map(function (f) {
-            return {
-                type: "Feature",
-                geometry: { type: "Point", coordinates: [f.lng, f.lat] },
-                properties: {
-                    id: f.id,
-                    icon: FACILITY_ICONS[f.category] || "📍",
-                    name: f.name,
-                    distanceText: TRAFFIC.formatDistance(f.distanceMeters),
-                    fillColor: f.category === "hospital" ? "#ef4444" : f.category === "parking" ? "#38bdf8" : "#f4ca70"
-                }
-            };
-        });
-        state.geoData.facilities = { type: "FeatureCollection", features: facilityFeatures };
-        if (state.map && state.map.getSource("festigo-facilities")) {
-            state.map.getSource("festigo-facilities").setData(state.geoData.facilities);
+        if (state.map && state.layerGroups.facilities) {
+            filtered.slice(0, 25).forEach(function (f) {
+                const fill = f.category === "hospital" ? "#ef4444" : (f.category === "parking" ? "#38bdf8" : "#f4ca70");
+                const popup =
+                    "<strong>" + escapeHtml((FACILITY_ICONS[f.category] || "📍") + " " + f.name) + "</strong><br>" +
+                    escapeHtml(TRAFFIC.formatDistance(f.distanceMeters)) + " away" +
+                    "<div style='margin-top:6px;'><button type='button' onclick='window.navigateToFacility(\"" + escapeHtml(f.id) + "\")' style='padding:4px 9px;border-radius:6px;border:none;background:#e4ad4c;color:#140c04;font-weight:700;cursor:pointer;font-size:11px;'>📍 Route Here</button></div>";
+                L.circleMarker([f.lat, f.lng], {
+                    radius: 6,
+                    color: "#090806",
+                    weight: 1.5,
+                    fillColor: fill,
+                    fillOpacity: 0.92
+                }).bindPopup(popup).addTo(state.layerGroups.facilities);
+            });
         }
 
         container.innerHTML = filtered.slice(0, 25).map(function (f) {
@@ -2599,8 +2576,13 @@
     window.navigateToFacility = function (facilityId) {
         const f = state.facilities.find(function (item) { return item.id === facilityId; });
         if (!f) return;
+        if (state.map) state.map.closePopup();
         state.customDestination = { id: f.id, name: (FACILITY_ICONS[f.category] || "") + " " + f.name, loc: f.address, lat: f.lat, lng: f.lng };
         setSheetSnap("peek");
+        if (!hasValidOrigin()) {
+            detectUserLocation(true);
+            return;
+        }
         loadRoutesOnly();
     };
 
@@ -2608,16 +2590,29 @@
         const opts = options || {};
         const dest = getActiveDestination();
         if (!dest) return;
-        state.routes = [];
-        state.selectedRouteIdx = 0;
         renderPandalMarkers();
         renderUserAndDestMarkers();
-        document.getElementById("routesList").innerHTML = "<p class='muted-note'>Calculating routes...</p>";
+
+        if (!hasValidOrigin()) {
+            state.routes = [];
+            state.selectedRouteIdx = 0;
+            renderRoutesOnMap();
+            updateTravelSummaryUI();
+            renderRouteChoices();
+            renderRoutesList();
+            renderDirectionsList();
+            fitRouteOnMap();
+            return;
+        }
+
+        state.routes = [];
+        state.selectedRouteIdx = 0;
+        document.getElementById("routesList").innerHTML = "<p class='muted-note'>Calculating road routes...</p>";
         renderRouteChoices();
         updateTravelSummaryUI();
         renderRoutesOnMap();
 
-        setLoading(true, "⏳ Calculating routes...");
+        setLoading(true, "⏳ Calculating road routes...");
         const travelModeEl = document.getElementById("mapTravelMode");
         let routeRes;
         try {
@@ -2645,10 +2640,12 @@
         state.routes = routeRes.routes || [];
         if (state.routes.length) {
             const choices = getRouteChoiceIndexes();
-            state.selectedRouteIdx = choices ? choices.shortestIndex : 0;
+            state.selectedRouteIdx = choices
+                ? (state.routeSort === "fastest" ? choices.fastestIndex : choices.shortestIndex)
+                : 0;
         } else {
             state.selectedRouteIdx = 0;
-            showApiError(routeRes.error || "No road route was returned for this destination.");
+            showApiError(routeRes.error || "No connecting road route was returned for this destination.");
         }
 
         updateTravelSummaryUI();
@@ -2668,16 +2665,20 @@
     async function loadDestinationData() {
         const dest = getActiveDestination();
         if (!dest) return;
+        state.initialDataLoaded = true;
         await loadRoutesOnly();
+
+        const refLat = hasValidOrigin() ? state.origin.lat : dest.lat;
+        const refLng = hasValidOrigin() ? state.origin.lng : dest.lng;
 
         const [incRes, nearbyRes] = await Promise.all([
             TRAFFIC.fetchIncidents({
-                minLat: Math.min(state.origin.lat, dest.lat) - 0.15,
-                minLng: Math.min(state.origin.lng, dest.lng) - 0.15,
-                maxLat: Math.max(state.origin.lat, dest.lat) + 0.15,
-                maxLng: Math.max(state.origin.lng, dest.lng) + 0.15
+                minLat: Math.min(refLat, dest.lat) - 0.15,
+                minLng: Math.min(refLng, dest.lng) - 0.15,
+                maxLat: Math.max(refLat, dest.lat) + 0.15,
+                maxLng: Math.max(refLng, dest.lng) + 0.15
             }),
-            TRAFFIC.fetchNearbyFacilities(dest.lat, dest.lng, "all", 2500)
+            TRAFFIC.fetchNearbyFacilities(dest.lat, dest.lng, state.facilityCategory || "all", 2500)
         ]);
 
         state.incidents = incRes.incidents || [];
@@ -2707,34 +2708,34 @@
 
     function getLocationErrorMessage(err) {
         if (!("geolocation" in navigator)) {
-            return "GPS geolocation is not supported. Select a starting region manually.";
+            return "GPS geolocation is not supported on this device. Select a starting region manually in the search drawer.";
         }
         if (err && err.code === 1) {
-            return "Location permission was denied. Allow location access or select a starting region manually.";
+            return "Location permission was denied. Allow browser location access to use GPS, or choose a starting region manually.";
         }
         if (err && err.code === 2) {
-            return "Your current location is unavailable. Check GPS or select a starting region manually.";
+            return "Your current GPS location is unavailable. Enable GPS / Location Services or select a starting region manually.";
         }
         if (err && err.code === 3) {
-            return "GPS location timed out. Try again or select a starting region manually.";
+            return "GPS location request timed out. Tap 📍 My GPS to retry or select a starting region manually.";
         }
-        return "Unable to detect your current location. Select a starting region manually.";
+        return "Unable to detect your current GPS location. Select a starting region manually.";
     }
 
     function detectUserLocation(triggerReload) {
         const isExplicitAction = Boolean(triggerReload);
         if (!("geolocation" in navigator)) {
             state.gpsPosition = null;
-            if (!isExplicitAction) fallbackToRegionCenter(false);
+            state.origin = { lat: null, lng: null, isGps: false, accuracy: null, label: "GPS unsupported" };
             showApiError(getLocationErrorMessage());
             renderUserAndDestMarkers();
+            updateTravelSummaryUI();
+            renderRouteChoices();
             return Promise.resolve(false);
         }
 
-        if (isExplicitAction) {
-            try { localStorage.removeItem("festigoManualOrigin"); } catch (e) {}
-            setLoading(true, "📡 Detecting your current GPS location...");
-        }
+        try { localStorage.removeItem("festigoManualOrigin"); } catch (e) {}
+        setLoading(true, "📡 Detecting your current GPS location...");
 
         return new Promise(function (resolve) {
             try {
@@ -2748,63 +2749,50 @@
                             lat: lat,
                             lng: lng,
                             isGps: true,
+                            accuracy: accuracy,
                             label: "My Current Location (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")"
                         };
+                        state.locationReady = true;
                         document.getElementById("originSelect").value = "gps";
                         window.dismissApiError();
-                        if (isExplicitAction) setLoading(false);
+                        setLoading(false);
 
                         renderUserAndDestMarkers();
                         if (state.map) {
-                            state.map.flyTo({ center: [lng, lat], zoom: 15, duration: 550 });
-                        }
-                        if (state.mapEngine === "google" && state.googleMap) {
-                            state.googleMap.setCenter({ lat: lat, lng: lng });
-                            state.googleMap.setZoom(15);
+                            state.map.setView([lat, lng], 15, { animate: true });
                         }
 
                         if (isExplicitAction) {
-                            loadRoutesOnly({ skipFitBounds: true }).then(function () { resolve(true); });
+                            loadDestinationData().then(function () { resolve(true); });
                         } else {
                             resolve(true);
                         }
                     },
                     function (err) {
                         state.gpsPosition = null;
-                        if (isExplicitAction) {
-                            setLoading(false);
-                            showApiError(getLocationErrorMessage(err));
-                        } else {
-                            fallbackToRegionCenter(false);
-                            showApiError(getLocationErrorMessage(err));
-                        }
+                        state.origin = { lat: null, lng: null, isGps: false, accuracy: null, label: "Location unavailable (choose start)" };
+                        setLoading(false);
+                        showApiError(getLocationErrorMessage(err));
                         renderUserAndDestMarkers();
+                        updateTravelSummaryUI();
+                        renderRouteChoices();
                         resolve(false);
                     },
-                    { enableHighAccuracy: true, timeout: 15000, maximumAge: isExplicitAction ? 0 : 5000 }
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
                 );
             } catch (err) {
                 state.gpsPosition = null;
-                if (isExplicitAction) setLoading(false);
-                else fallbackToRegionCenter(false);
+                state.origin = { lat: null, lng: null, isGps: false, accuracy: null, label: "Location unavailable" };
+                setLoading(false);
                 showApiError(getLocationErrorMessage(err));
                 renderUserAndDestMarkers();
+                updateTravelSummaryUI();
+                renderRouteChoices();
                 resolve(false);
             }
         });
     }
     window.detectUserLocation = detectUserLocation;
-
-    function fallbackToRegionCenter(triggerReload) {
-        const regionKey = (state.selectedPandal && state.selectedPandal.region) || "agartala";
-        const reg = DATA.TRIPURA_REGIONS[regionKey] || DATA.TRIPURA_REGIONS.agartala;
-        state.origin = { lat: reg.lat, lng: reg.lng, isGps: false, label: reg.label + " Center" };
-        state.gpsPosition = null;
-        if (document.getElementById("originSelect").querySelector("option[value='" + regionKey + "']")) {
-            document.getElementById("originSelect").value = regionKey;
-        }
-        if (triggerReload) loadRoutesOnly();
-    }
 
     window.onOriginChange = function () {
         const val = document.getElementById("originSelect").value;
@@ -2815,8 +2803,11 @@
         }
         const reg = DATA.TRIPURA_REGIONS[val];
         if (reg) {
-            state.origin = { lat: reg.lat, lng: reg.lng, isGps: false, label: reg.label + " Center" };
-            loadRoutesOnly();
+            state.gpsPosition = null;
+            state.locationReady = true;
+            state.origin = { lat: reg.lat, lng: reg.lng, isGps: false, accuracy: null, label: reg.label + " Center" };
+            window.dismissApiError();
+            loadDestinationData();
         }
     };
 
@@ -2824,14 +2815,8 @@
         loadRoutesOnly();
     };
 
-    window.openExternalMaps = function () {
-        const dest = getActiveDestination();
-        if (!dest) return;
-        window.open("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest.lat + "," + dest.lng), "_blank", "noopener,noreferrer");
-    };
-
     window.openApiModal = function () {
-        document.getElementById("apiUrlInput").value = TRAFFIC.getApiBase();
+        document.getElementById("apiUrlInput").value = (ROUTING_CONFIG && ROUTING_CONFIG.getCustomRoutingServer()) || TRAFFIC.getApiBase();
         document.getElementById("apiModal").classList.add("open");
     };
 
@@ -2840,15 +2825,100 @@
     };
 
     window.saveApiSettings = function () {
-        TRAFFIC.setApiBase(document.getElementById("apiUrlInput").value);
+        const val = document.getElementById("apiUrlInput").value.trim();
+        if (ROUTING_CONFIG && typeof ROUTING_CONFIG.setCustomRoutingServer === "function") {
+            ROUTING_CONFIG.setCustomRoutingServer(val);
+        }
+        TRAFFIC.setApiBase(val);
         window.closeApiModal();
         refreshRouteData();
     };
 
-    function handleQueryParams() {
+    function renderTripStopsBar(title, stops) {
+        if (!Array.isArray(stops) || !stops.length) return;
+        document.getElementById("roadmapBar").classList.add("active");
+        document.getElementById("roadmapBarTitle").textContent = title + " (" + stops.length + " Stops)";
+        document.getElementById("roadmapStopPills").innerHTML = stops.map(function (s, idx) {
+            if (s.id && DATA.SMART_FEST_PANDALS.some(function (p) { return p.id === s.id; })) {
+                return "<button class='filter-chip' onclick=\"window.selectPandalFromMap('" + escapeHtml(s.id) + "', false)\">" + (idx + 1) + ". " + escapeHtml(s.name) + "</button>";
+            }
+            return "<button class='filter-chip' onclick=\"window.selectCustomStop(" + Number(s.lat) + "," + Number(s.lng) + ",'" + escapeHtml(s.name) + "')\">" + (idx + 1) + ". " + escapeHtml(s.name) + "</button>";
+        }).join("");
+    }
+
+    window.selectCustomStop = function (lat, lng, name) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        state.customDestination = { id: "trip-stop", name: name || "Trip Stop", loc: "Tripura", lat: lat, lng: lng };
+        loadDestinationData();
+    };
+
+    async function handleQueryParams() {
         const params = new URLSearchParams(window.location.search);
         const pandalParam = params.get("pandal");
+        const latParam = Number(params.get("lat"));
+        const lngParam = Number(params.get("lng"));
+        const nameParam = params.get("name");
+        const addressParam = params.get("address");
         const roadmapParam = params.get("roadmap");
+        const tripIdParam = params.get("tripId");
+        const nearbyParam = params.get("nearby");
+        const isDirectionsClick = params.get("directions") === "1" || params.get("navigate") === "1";
+
+        if (tripIdParam && TRIPS && typeof TRIPS.getTripById === "function") {
+            const trip = await TRIPS.getTripById(tripIdParam);
+            if (trip && Array.isArray(trip.orderedStops) && trip.orderedStops.length) {
+                renderTripStopsBar(trip.title || "Trip Route", trip.orderedStops);
+                const firstStop = trip.orderedStops[0];
+                populatePandalDropdown();
+                const match = DATA.SMART_FEST_PANDALS.find(function (p) { return p.id === firstStop.id; });
+                if (match) {
+                    selectPandalById(match.id);
+                } else if (Number.isFinite(firstStop.lat) && Number.isFinite(firstStop.lng)) {
+                    state.customDestination = {
+                        id: firstStop.id || "trip-stop-1",
+                        name: firstStop.name || "Trip Destination",
+                        loc: firstStop.loc || firstStop.address || "Tripura",
+                        lat: firstStop.lat,
+                        lng: firstStop.lng
+                    };
+                }
+                if (isDirectionsClick) {
+                    await detectUserLocation(true);
+                }
+                return;
+            }
+        }
+
+        if (params.get("sessionTrip") === "1") {
+            try {
+                const rawTrip = sessionStorage.getItem("smartFestActiveTripNav");
+                const parsedTrip = rawTrip ? JSON.parse(rawTrip) : null;
+                if (parsedTrip && Array.isArray(parsedTrip.stops) && parsedTrip.stops.length) {
+                    renderTripStopsBar(parsedTrip.title || "Active Smart Itinerary", parsedTrip.stops);
+                    if (parsedTrip.origin && Number.isFinite(parsedTrip.origin.lat) && Number.isFinite(parsedTrip.origin.lng)) {
+                        state.origin = {
+                            lat: parsedTrip.origin.lat,
+                            lng: parsedTrip.origin.lng,
+                            isGps: parsedTrip.origin.source === "gps",
+                            accuracy: parsedTrip.origin.accuracy || null,
+                            label: parsedTrip.origin.label || "Starting Location"
+                        };
+                        if (state.origin.isGps) state.gpsPosition = { lat: state.origin.lat, lng: state.origin.lng, accuracy: state.origin.accuracy || 0 };
+                        state.locationReady = true;
+                    }
+                    const firstStop = parsedTrip.stops[0];
+                    populatePandalDropdown();
+                    const match = DATA.SMART_FEST_PANDALS.find(function (p) { return p.id === firstStop.id; });
+                    if (match) {
+                        selectPandalById(match.id);
+                    } else if (Number.isFinite(firstStop.lat) && Number.isFinite(firstStop.lng)) {
+                        state.customDestination = firstStop;
+                    }
+                    if (isDirectionsClick && !state.gpsPosition) await detectUserLocation(true);
+                    return;
+                }
+            } catch (e) {}
+        }
 
         if (roadmapParam) {
             const parts = roadmapParam.split(":");
@@ -2856,17 +2926,32 @@
             const type = parts[1] || "durga";
             const stops = DATA.SMART_FEST_PANDALS.filter(function (p) { return p.region === region && p.type === type; });
             if (stops.length) {
-                document.getElementById("roadmapBar").classList.add("active");
-                document.getElementById("roadmapBarTitle").textContent =
-                    (DATA.TRIPURA_REGIONS[region] ? DATA.TRIPURA_REGIONS[region].label : region) + " (" + stops.length + " Stops)";
-                document.getElementById("roadmapStopPills").innerHTML = stops.map(function (s, idx) {
-                    return "<button class='filter-chip' onclick=\"window.selectPandalFromMap('" + s.id + "')\">" + (idx + 1) + ". " + escapeHtml(s.name) + "</button>";
-                }).join("");
+                renderTripStopsBar(DATA.TRIPURA_REGIONS[region] ? DATA.TRIPURA_REGIONS[region].label : region, stops);
                 document.getElementById("regionFilter").value = region;
                 populatePandalDropdown();
                 selectPandalById(stops[0].id);
+                if (isDirectionsClick) await detectUserLocation(true);
                 return;
             }
+        }
+
+        if (Number.isFinite(latParam) && Number.isFinite(lngParam) && Math.abs(latParam) > 0 && Math.abs(lngParam) > 0) {
+            populatePandalDropdown();
+            state.customDestination = {
+                id: pandalParam || ("custom-" + latParam.toFixed(5) + "," + lngParam.toFixed(5)),
+                name: nameParam || "Selected Destination",
+                loc: addressParam || "Tripura, India",
+                address: addressParam || "Tripura, India",
+                lat: latParam,
+                lng: lngParam
+            };
+            renderPandalMarkers();
+            renderUserAndDestMarkers();
+            updateTravelSummaryUI();
+            if (state.map) state.map.setView([latParam, lngParam], 14);
+            if (isDirectionsClick) await detectUserLocation(true);
+            else await loadDestinationData();
+            return;
         }
 
         if (pandalParam) {
@@ -2878,11 +2963,25 @@
                 document.getElementById("regionFilter").value = match.region;
                 populatePandalDropdown();
                 selectPandalById(match.id);
+                if (isDirectionsClick) await detectUserLocation(true);
                 return;
             }
         }
 
         populatePandalDropdown();
+
+        if (nearbyParam) {
+            state.facilityCategory = nearbyParam;
+            const chip = document.querySelector("#facilityChips .filter-chip[data-cat='" + nearbyParam + "']");
+            document.querySelectorAll("#facilityChips .filter-chip").forEach(function (el) { el.classList.remove("active"); });
+            if (chip) chip.classList.add("active");
+            const nearbyTabBtn = document.querySelector(".sheet-tab[data-pane='nearbyPane']");
+            window.switchSheetTab("nearbyPane", nearbyTabBtn, true);
+        }
+
+        if (isDirectionsClick) {
+            await detectUserLocation(true);
+        }
     }
 
     function escapeHtml(str) {
@@ -2898,18 +2997,20 @@
         if (window.location.protocol === "file:") {
             showApiError("Do not load map tiles via file://. Start the local server ('npm start') and open http://localhost:3000/map.html.");
         }
-        initMapLibreMap();
+        initLeafletMap();
         initSheetSwipe();
         setSheetSnap("peek");
         const configPromise = TRAFFIC.getConfig();
-        handleQueryParams();
-        setLoading(true, "⏳ Detecting your current location...");
-        await detectUserLocation(false);
-        state.locationReady = true;
+        await handleQueryParams();
+        renderPandalMarkers();
+        renderUserAndDestMarkers();
+        updateTravelSummaryUI();
+        renderRouteChoices();
+        renderRoutesList();
         state.config = await configPromise;
-        loadGoogleMapsJsIfAvailable();
-        await loadDestinationData();
-        setLoading(false);
+        if (!state.initialDataLoaded) {
+            await loadDestinationData();
+        }
     });
 })();
 </script>

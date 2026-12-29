@@ -849,7 +849,7 @@ body {
                 </h1>
 
                 <p>
-                    Your Puja Discovery Guide
+                    Every Community • Every Culture • Every Celebration
                 </p>
 
             </div>
@@ -1031,6 +1031,113 @@ body {
 
                     <p>
                         View, edit, or reopen saved Puja itineraries
+                    </p>
+
+                </div>
+
+                <div class="menu-arrow">
+                    ›
+                </div>
+
+            </div>
+
+
+            <!-- CULTURE HUB & LANGUAGE -->
+
+            <div
+                class="menu-item"
+                onclick="window.location.href='culture.html'"
+            >
+                <div class="menu-icon">📖</div>
+                <div class="menu-content">
+                    <strong>Culture Stories, Calendar &amp; Submit Event</strong>
+                    <p>Explore Tripura heritage, reminders &amp; submit local celebrations</p>
+                </div>
+                <div class="menu-arrow">›</div>
+            </div>
+
+            <div class="menu-item" style="cursor:default;">
+                <div class="menu-icon">🌐</div>
+                <div class="menu-content">
+                    <strong>App Language</strong>
+                    <p>Switch between English, Bengali (বাংলা) &amp; Kokborok</p>
+                </div>
+                <select id="profileLangSelect" aria-label="Choose App Language" onchange="window.SMART_FEST_I18N && window.SMART_FEST_I18N.setLanguage(this.value)" style="min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid rgba(228,173,76,0.35);background:#0c0a08;color:#f4ca70;font-size:12px;font-weight:700;outline:none;">
+                    <option value="en">English</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="trp">Kokborok</option>
+                </select>
+            </div>
+
+
+            <!-- FEEDBACK & REPORT -->
+
+            <div
+                class="menu-item"
+                onclick="toggleFeedbackBox()"
+            >
+
+                <div class="menu-icon">
+                    💬
+                </div>
+
+                <div class="menu-content">
+
+                    <strong>
+                        Feedback &amp; Issue Report
+                    </strong>
+
+                    <p>
+                        Report pandal details, crowd updates, or app feedback
+                    </p>
+
+                </div>
+
+                <div class="menu-arrow">
+                    ›
+                </div>
+
+            </div>
+
+
+            <div
+                id="feedbackDetailsBox"
+                class="details-box"
+            >
+                <div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;">
+                    <select id="fbCategory" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,215,0,0.2);background:#0c0a08;color:#fff;font-size:12px;">
+                        <option value="feedback">General App Feedback</option>
+                        <option value="pandal_correction">Puja Location Correction</option>
+                        <option value="crowd_report">Crowd / Traffic Alert Report</option>
+                        <option value="bug">App Issue / Bug Report</option>
+                    </select>
+                    <input id="fbSubject" type="text" placeholder="Short title / pandal name" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,215,0,0.2);background:#0c0a08;color:#fff;font-size:12px;">
+                    <textarea id="fbMessage" rows="3" placeholder="Share details..." style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,215,0,0.2);background:#0c0a08;color:#fff;font-size:12px;resize:vertical;"></textarea>
+                    <button type="button" onclick="submitUserFeedback()" style="padding:10px;border-radius:10px;border:none;background:linear-gradient(135deg,#e4ad4c,#b95b25);color:#140f0a;font-size:12px;font-weight:800;cursor:pointer;">Submit to SMART FEST Admins</button>
+                    <div id="fbStatusText" style="font-size:11px;color:#f4ca70;display:none;"></div>
+                </div>
+            </div>
+
+
+            <!-- ADMIN PANEL -->
+
+            <div
+                class="menu-item"
+                onclick="window.location.href='admin.html'"
+            >
+
+                <div class="menu-icon">
+                    🛡️
+                </div>
+
+                <div class="menu-content">
+
+                    <strong>
+                        Admin Panel
+                    </strong>
+
+                    <p>
+                        Protected administrator console for SMART FEST
                     </p>
 
                 </div>
@@ -1300,6 +1407,8 @@ body {
 
 <script src="js/auth-service.js"></script>
 <script src="js/location-service.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/live-cms-sync.js"></script>
 <script>
 
 
@@ -1868,10 +1977,7 @@ function callNumber(number){
 
 function findHospital(){
 
-    window.open(
-        "https://www.google.com/maps/search/hospitals+near+me",
-        "_blank"
-    );
+    window.location.href = "map.html?nearby=hospital&directions=1";
 
 }
 
@@ -1885,9 +1991,55 @@ document.addEventListener(
     function(){
 
         loadLoggedInUser();
+        const langSel = document.getElementById("profileLangSelect");
+        if (langSel && window.SMART_FEST_I18N) {
+            langSel.value = window.SMART_FEST_I18N.getLanguage();
+        }
 
     }
 );
+
+function toggleFeedbackBox(){
+    const box = document.getElementById("feedbackDetailsBox");
+    if (!box) return;
+    box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+async function submitUserFeedback(){
+    const cat = document.getElementById("fbCategory").value;
+    const subject = document.getElementById("fbSubject").value.trim();
+    const message = document.getElementById("fbMessage").value.trim();
+    const statusEl = document.getElementById("fbStatusText");
+    if (!subject || !message) {
+        statusEl.textContent = "Please enter both a subject and message.";
+        statusEl.style.display = "block";
+        return;
+    }
+    const sess = window.FESTIGO_AUTH && window.FESTIGO_AUTH.getSession();
+    try {
+        const resp = await fetch("/api/app/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                category: cat,
+                subject: subject,
+                message: message,
+                userUid: (sess && sess.uid) || "",
+                userName: (sess && sess.name) || "Visitor",
+                userEmail: (sess && sess.email) || ""
+            })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Unable to submit report.");
+        document.getElementById("fbSubject").value = "";
+        document.getElementById("fbMessage").value = "";
+        statusEl.textContent = data.message || "Feedback sent successfully!";
+        statusEl.style.display = "block";
+    } catch (err) {
+        statusEl.textContent = err.message;
+        statusEl.style.display = "block";
+    }
+}
 
 </script>
 

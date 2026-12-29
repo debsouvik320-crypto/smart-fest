@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090806">
+<meta name="application-name" content="SMART FEST">
+<title>Culture, Calendar &amp; Submissions | SMART FEST</title>
+
+<style>
+:root {
+    --bg: #050505;
+    --card: #15100b;
+    --gold: #e4ad4c;
+    --gold-light: #f4ca70;
+    --ember: #b95b25;
+    --muted: #a69d94;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    background: var(--bg);
+    color: #fff;
+    min-height: 100vh;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #15100b, #090806);
+    padding-bottom: 88px;
+    overflow-x: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+}
+
+@media (min-width: 768px) {
+    .app { max-width: 820px; }
+}
+
+.header {
+    background: rgba(15, 11, 8, 0.92);
+    border-bottom: 1px solid rgba(255, 215, 0, 0.14);
+    padding: 16px;
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.back-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffb84d;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.brand-text h1 {
+    font-size: 16px;
+    color: var(--gold-light);
+    font-weight: 800;
+}
+
+.brand-text p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.tabs-bar {
+    display: flex;
+    gap: 8px;
+    padding: 14px 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.tabs-bar::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+    min-height: 38px;
+    padding: 8px 13px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #c8bfb5;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    color: #150e08;
+    border-color: transparent;
+}
+
+.section {
+    padding: 14px 16px;
+}
+
+.section-title {
+    margin-bottom: 12px;
+}
+
+.section-title h2 {
+    font-size: 18px;
+    color: var(--gold-light);
+}
+
+.section-title p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.45;
+}
+
+.card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.culture-card {
+    background: #14100c;
+    border: 1px solid rgba(228, 173, 76, 0.2);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.pill {
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(228, 173, 76, 0.14);
+    border: 1px solid rgba(228, 173, 76, 0.35);
+    color: var(--gold-light);
+}
+
+.pill.green {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #86efac;
+}
+
+.pill.pending {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+}
+
+.card-meta {
+    font-size: 11px;
+    color: #d6be93;
+}
+
+.card-body {
+    font-size: 12.5px;
+    color: #d5cdc3;
+    line-height: 1.55;
+}
+
+.btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.btn-sm {
+    min-height: 36px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(228, 173, 76, 0.35);
+    background: rgba(228, 173, 76, 0.12);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-gold {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    color: #160c04;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    background: #14100c;
+    border: 1px solid rgba(228, 173, 76, 0.2);
+    border-radius: 16px;
+    padding: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #d8c8ae;
+    margin-bottom: 5px;
+}
+
+.field input, .field select, .field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 215, 0, 0.18);
+    background: #0b0907;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+}
+
+.field textarea {
+    min-height: 78px;
+    resize: vertical;
+}
+
+.comm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.comm-chk {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #0d0a08;
+    font-size: 11.5px;
+    color: #e4ddd5;
+}
+
+.comm-chk input {
+    width: 16px;
+    height: 16px;
+    min-height: auto;
+    accent-color: var(--gold);
+}
+
+.status-msg {
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    display: none;
+}
+
+.status-msg.ok {
+    display: block;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #bbf7d0;
+}
+
+.status-msg.err {
+    display: block;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+}
+
+.hidden { display: none !important; }
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 64px;
+    background: rgba(12, 10, 8, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+}
+
+@media (min-width: 768px) {
+    .bottom-nav { max-width: 820px; }
+}
+
+.nav-item {
+    color: #777;
+    text-align: center;
+    font-size: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+}
+
+.nav-item span { font-size: 18px; }
+.nav-item.active { color: #ffb84d; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <header class="header">
+        <div class="top-left">
+            <button class="back-btn" onclick="window.location.href='index.html'" aria-label="Back">←</button>
+            <div class="brand-text">
+                <h1>SMART FEST Culture Hub</h1>
+                <p>Every Community. Every Culture. Every Celebration.</p>
+            </div>
+        </div>
+        <a href="explore.html" class="btn-sm">🔎 Explore</a>
+    </header>
+
+    <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="stories" onclick="switchCultureTab('stories', this)" data-i18n="stories_title">📖 Community Stories</button>
+        <button type="button" class="tab-btn" data-tab="calendar" onclick="switchCultureTab('calendar', this)" data-i18n="calendar_title">📅 Festival Calendar</button>
+        <button type="button" class="tab-btn" data-tab="reminders" onclick="switchCultureTab('reminders', this)" data-i18n="reminders_title">🔔 Reminders</button>
+        <button type="button" class="tab-btn" data-tab="submit" onclick="switchCultureTab('submit', this)" data-i18n="submit_title">➕ Submit Event</button>
+    </div>
+
+    <!-- 1. COMMUNITY STORIES -->
+    <section id="pane-stories" class="section">
+        <div class="section-title">
+            <h2>Community Stories &amp; Heritage</h2>
+            <p>Verified cultural traditions celebrating Tripura's religions, indigenous tribes, folk arts, and shared civic heritage.</p>
+        </div>
+        <div id="storiesContainer" class="card-list"></div>
+    </section>
+
+    <!-- 2. FESTIVAL CALENDAR -->
+    <section id="pane-calendar" class="section hidden">
+        <div class="section-title">
+            <h2>Tripura Festival Calendar</h2>
+            <p>Upcoming religious, indigenous, and cultural celebrations across Tripura. Unconfirmed lunar dates are clearly labelled.</p>
+        </div>
+        <div id="calendarContainer" class="card-list"></div>
+    </section>
+
+    <!-- 3. FESTIVAL REMINDERS -->
+    <section id="pane-reminders" class="section hidden">
+        <div class="section-title">
+            <h2>My Festival Reminders</h2>
+            <p>Save optional reminders for festivals you want to attend. Reminders stay saved on your device.</p>
+        </div>
+        <div id="remindersContainer" class="card-list"></div>
+    </section>
+
+    <!-- 4. SUBMIT COMMUNITY EVENT -->
+    <section id="pane-submit" class="section hidden">
+        <div class="section-title">
+            <h2>Submit a Community Event</h2>
+            <p>Share a verified local festival, tribal celebration, church/Eid programme, fair, or cultural gathering for Admin review.</p>
+        </div>
+
+        <div id="submitStatus" class="status-msg" style="margin-bottom:10px;"></div>
+
+        <form id="eventSubmitForm" class="form-grid">
+            <div class="field">
+                <label for="subEventName">Festival or Event Name *</label>
+                <input id="subEventName" required minlength="3" placeholder="e.g. Neighborhood Cultural Fair / Festival Name">
+            </div>
+            <div class="field">
+                <label for="subReligion">Religion / Cultural Stream</label>
+                <select id="subReligion">
+                    <option value="hindu">Hindu Festivals</option>
+                    <option value="muslim">Muslim Festivals</option>
+                    <option value="christian">Christian Festivals</option>
+                    <option value="buddhist">Buddhist Festivals</option>
+                    <option value="indigenous">Indigenous &amp; Tribal Festivals</option>
+                    <option value="cultural" selected>Cultural Events &amp; Public Fairs</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="subCategory">Festival Category</label>
+                <select id="subCategory"></select>
+            </div>
+            <div class="field">
+                <label>Associated Communities (Select all verified that apply)</label>
+                <div id="subCommunityGrid" class="comm-grid"></div>
+            </div>
+            <div class="field">
+                <label for="subDistrict">District</label>
+                <select id="subDistrict">
+                    <option value="west-tripura">West Tripura</option>
+                    <option value="gomati">Gomati</option>
+                    <option value="sepahijala">Sepahijala</option>
+                    <option value="south-tripura">South Tripura</option>
+                    <option value="khowai">Khowai</option>
+                    <option value="dhalai">Dhalai</option>
+                    <option value="unakoti">Unakoti</option>
+                    <option value="north-tripura">North Tripura</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="subLocality">Locality / Town</label>
+                <input id="subLocality" placeholder="e.g. Agartala, Udaipur, Jampui, Ambassa">
+            </div>
+            <div class="field">
+                <label for="subVenue">Venue &amp; Full Address</label>
+                <input id="subVenue" placeholder="Venue name and full address">
+            </div>
+            <div class="field">
+                <label for="subDateLabel">Date &amp; Duration</label>
+                <input id="subDateLabel" placeholder="e.g. 14 April • 2 Days (or Tentative)">
+            </div>
+            <div class="field">
+                <label for="subOrganiser">Organiser Information (Optional)</label>
+                <input id="subOrganiser" placeholder="Committee or organiser name">
+            </div>
+            <div class="field">
+                <label for="subContact">Public Contact (Optional)</label>
+                <input id="subContact" placeholder="Public committee phone/email if available">
+            </div>
+            <div class="field">
+                <label for="subDesc">Short Description &amp; Cultural Significance</label>
+                <textarea id="subDesc" placeholder="Describe what happens, visiting hours, and traditional heritage..."></textarea>
+            </div>
+            <button type="submit" id="subSubmitBtn" class="btn-gold">Submit Event for Admin Verification</button>
+        </form>
+    </section>
+</div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏠</span><small data-i18n="nav_home">Home</small></a>
+    <a href="explore.html" class="nav-item"><span>🔎</span><small data-i18n="nav_explore">Explore</small></a>
+    <a href="itinerary.html" class="nav-item"><span>✨</span><small data-i18n="nav_ai">AI Trip</small></a>
+    <a href="map.html" class="nav-item"><span>🚦</span><small data-i18n="nav_map">Live Map</small></a>
+    <a href="trips.html" class="nav-item"><span>🧳</span><small data-i18n="nav_trips">My Trips</small></a>
+</nav>
+
+<script src="js/pandal-data.js"></script>
+<script src="js/auth-service.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/live-cms-sync.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    const REMINDERS_KEY = "smartFestReminders";
+    const DATA = window.SMART_FEST_DATA || {};
+
+    function esc(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function getReminders() {
+        try {
+            const raw = localStorage.getItem(REMINDERS_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveReminders(arr) {
+        try { localStorage.setItem(REMINDERS_KEY, JSON.stringify(arr || [])); } catch (e) {}
+    }
+
+    function toggleReminder(id, name, dateLabel) {
+        const current = getReminders();
+        const exists = current.find(function (r) { return r.id === id; });
+        let next;
+        if (exists) {
+            next = current.filter(function (r) { return r.id !== id; });
+        } else {
+            next = current.concat([{ id: id, name: name, dateLabel: dateLabel || "Upcoming", addedAt: new Date().toISOString() }]);
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(function () {});
+            }
+        }
+        saveReminders(next);
+        renderCalendar();
+        renderReminders();
+    }
+
+    function shareFestival(title, desc, url) {
+        const shareUrl = url || window.location.href;
+        if (navigator.share) {
+            navigator.share({ title: title + " • SMART FEST", text: desc, url: shareUrl }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(title + " — " + desc + " (" + shareUrl + ")");
+            alert("Event details copied to clipboard for sharing!");
+        } else {
+            alert(title + ": " + shareUrl);
+        }
+    }
+
+    window.toggleReminder = toggleReminder;
+    window.shareFestival = shareFestival;
+
+    window.switchCultureTab = function (tabName, btn) {
+        ["stories", "calendar", "reminders", "submit"].forEach(function (k) {
+            document.getElementById("pane-" + k).classList.toggle("hidden", k !== tabName);
+        });
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+            b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        if (btn) btn.classList.add("active");
+    };
+
+    function renderStories() {
+        const boot = window.SMART_FEST_LIVE_BOOTSTRAP || {};
+        const stories = Array.isArray(boot.stories) && boot.stories.length ? boot.stories : [
+            {
+                id: "story-kharchi-puja",
+                title: "Kharchi Puja & The Fourteen Deities",
+                communityLabel: "Tripuri & Hindu",
+                districtLabel: "West Tripura",
+                heritagePeriod: "Ashadha (July)",
+                summary: "Centuries-old Tripuri and Hindu royal tradition in Old Agartala celebrating renewal and community harmony.",
+                body: "Kharchi Puja, observed at Chaturdasha Devata Temple in Old Agartala, honours fourteen revered deities led by traditional priests and draws devotees and fairs across Tripura."
+            }
+        ];
+        document.getElementById("storiesContainer").innerHTML = stories.map(function (st) {
+            return "<article class='culture-card'>" +
+                "<div class='card-head'>" +
+                    "<div class='card-title'>📖 " + esc(st.title) + "</div>" +
+                    "<span class='pill'>" + esc(st.heritagePeriod || "Heritage") + "</span>" +
+                "</div>" +
+                "<div class='card-meta'>🤝 " + esc(st.communityLabel) + " • 📍 " + esc(st.districtLabel || "Tripura") + "</div>" +
+                "<p class='card-body'>" + esc(st.body || st.summary) + "</p>" +
+                "<div class='btn-row'>" +
+                    "<a class='btn-sm' href='explore.html'>🔎 Explore Related Events</a>" +
+                    "<button type='button' class='btn-sm' onclick=\"shareFestival('" + esc(st.title) + "','" + esc(st.summary) + "')\">📤 Share Story</button>" +
+                "</div>" +
+            "</article>";
+        }).join("");
+    }
+
+    function renderCalendar() {
+        const boot = window.SMART_FEST_LIVE_BOOTSTRAP || {};
+        const fests = Array.isArray(boot.festivals) ? boot.festivals : [];
+        const reminders = getReminders();
+        const remIds = new Set(reminders.map(function (r) { return r.id; }));
+
+        if (!fests.length) {
+            document.getElementById("calendarContainer").innerHTML = "<div class='culture-card'><p class='card-body'>Start the SMART FEST server to view the live multi-community festival calendar.</p></div>";
+            return;
+        }
+
+        document.getElementById("calendarContainer").innerHTML = fests.map(function (f) {
+            const isVerified = f.verificationStatus === "verified";
+            const hasRem = remIds.has(f.id);
+            const dateStr = f.dateLabel || f.startDate || f.tagline || "Annual seasonal schedule";
+            const commStr = Array.isArray(f.communityLabels) && f.communityLabels.length ? f.communityLabels.join(", ") : "Open / Multi-Community";
+            return "<div class='culture-card'>" +
+                "<div class='card-head'>" +
+                    "<div class='card-title'>📅 " + esc(f.name) + "</div>" +
+                    "<span class='pill " + (isVerified ? "green" : "pending") + "'>" + (isVerified ? "✓ Verified" : "⏳ Pending / Lunar Date") + "</span>" +
+                "</div>" +
+                "<div class='card-meta'>🗓️ " + esc(dateStr) + (f.durationLabel ? " • ⏱️ " + esc(f.durationLabel) : "") + "</div>" +
+                "<div class='card-meta'>🤝 Communities: " + esc(commStr) + "</div>" +
+                "<p class='card-body'>" + esc(f.description || f.tagline) + "</p>" +
+                "<div class='btn-row'>" +
+                    "<a class='btn-sm' href='puja-details.html?festival=" + encodeURIComponent(f.id) + "'>ℹ️ Details</a>" +
+                    "<button type='button' class='btn-sm' onclick=\"toggleReminder('" + esc(f.id) + "','" + esc(f.name) + "','" + esc(dateStr) + "')\">" + (hasRem ? "🔔 Reminder Saved" : "⏰ Remind Me") + "</button>" +
+                    "<button type='button' class='btn-sm' onclick=\"shareFestival('" + esc(f.name) + "','" + esc(dateStr) + "')\">📤 Share</button>" +
+                "</div>" +
+            "</div>";
+        }).join("");
+    }
+
+    function renderReminders() {
+        const reminders = getReminders();
+        const el = document.getElementById("remindersContainer");
+        if (!reminders.length) {
+            el.innerHTML = "<div class='culture-card'><p class='card-body'>No reminders saved yet. Open the <strong>Festival Calendar</strong> or any festival details page and tap <strong>Remind Me</strong>.</p></div>";
+            return;
+        }
+        el.innerHTML = reminders.map(function (r) {
+            return "<div class='culture-card'>" +
+                "<div class='card-head'>" +
+                    "<div class='card-title'>🔔 " + esc(r.name) + "</div>" +
+                    "<button type='button' class='btn-sm' onclick=\"toggleReminder('" + esc(r.id) + "','" + esc(r.name) + "')\">Remove</button>" +
+                "</div>" +
+                "<div class='card-meta'>🗓️ " + esc(r.dateLabel) + "</div>" +
+            "</div>";
+        }).join("");
+    }
+
+    function populateSubmitForm() {
+        const catSel = document.getElementById("subCategory");
+        const cats = (DATA && (DATA.EVENT_CATEGORIES || DATA.PUJA_CATEGORIES)) || {};
+        catSel.innerHTML = Object.keys(cats).map(function (k) {
+            return "<option value='" + esc(k) + "'>" + esc(cats[k].label || k) + "</option>";
+        }).join("");
+
+        const commGrid = document.getElementById("subCommunityGrid");
+        const comms = (DATA && DATA.COMMUNITY_CATEGORIES) || [];
+        commGrid.innerHTML = comms.map(function (c) {
+            return "<label class='comm-chk'><input type='checkbox' name='subComm' value='" + esc(c.key) + "'><span>" + esc(c.label) + "</span></label>";
+        }).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        populateSubmitForm();
+        renderStories();
+        renderCalendar();
+        renderReminders();
+
+        const tabParam = new URLSearchParams(window.location.search).get("tab");
+        if (tabParam && ["stories", "calendar", "reminders", "submit"].includes(tabParam)) {
+            const btn = document.querySelector(".tab-btn[data-tab='" + tabParam + "']");
+            switchCultureTab(tabParam, btn);
+        }
+
+        window.addEventListener("smartfest:bootstrap", function () {
+            renderStories();
+            renderCalendar();
+        });
+
+        document.getElementById("eventSubmitForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const statusEl = document.getElementById("submitStatus");
+            const btn = document.getElementById("subSubmitBtn");
+            statusEl.className = "status-msg";
+            btn.disabled = true;
+            btn.textContent = "Submitting...";
+            const sess = window.FESTIGO_AUTH && window.FESTIGO_AUTH.getSession();
+            const selectedComms = Array.from(document.querySelectorAll("input[name='subComm']:checked")).map(function (x) { return x.value; });
+            try {
+                const resp = await fetch("/api/app/submissions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        userUid: (sess && sess.uid) || "",
+                        userName: (sess && sess.name) || "Community Contributor",
+                        userEmail: (sess && sess.email) || "",
+                        eventName: document.getElementById("subEventName").value.trim(),
+                        religionGroup: document.getElementById("subReligion").value,
+                        categoryKey: document.getElementById("subCategory").value,
+                        communities: selectedComms,
+                        district: document.getElementById("subDistrict").value,
+                        locality: document.getElementById("subLocality").value.trim(),
+                        venue: document.getElementById("subVenue").value.trim(),
+                        address: document.getElementById("subVenue").value.trim(),
+                        dateLabel: document.getElementById("subDateLabel").value.trim(),
+                        organiser: document.getElementById("subOrganiser").value.trim(),
+                        contactInfo: document.getElementById("subContact").value.trim(),
+                        description: document.getElementById("subDesc").value.trim()
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || "Unable to submit event.");
+                document.getElementById("eventSubmitForm").reset();
+                statusEl.textContent = data.message || "Event submitted for Admin review!";
+                statusEl.className = "status-msg ok";
+            } catch (err) {
+                statusEl.textContent = err.message;
+                statusEl.className = "status-msg err";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Submit Event for Admin Verification";
+            }
+        });
+    });
+})();
+</script>
+</body>
+</html>

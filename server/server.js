@@ -11,6 +11,8 @@ const ALERTS_FILE = path.join(__dirname, "data", "verified-alerts.json");
 const PANDAL_DATA = require(path.join(WWW_DIR, "js", "pandal-data.js"));
 
 loadEnvFile(path.join(ROOT_DIR, ".env"));
+const adminDb = require("./admin-db");
+const adminRoutes = require("./admin-routes");
 
 const PORT = Number(process.env.PORT) || 3000;
 const GOOGLE_MAPS_SERVER_KEY = (process.env.GOOGLE_MAPS_SERVER_KEY || "").trim();
@@ -1325,7 +1327,8 @@ async function handlePandalCongestion(reqUrl, res) {
         });
     }
 
-    const nearest = PANDAL_DATA.SMART_FEST_PANDALS
+    const allPandals = adminDb.getAllPandals();
+    const nearest = (allPandals && allPandals.length ? allPandals : PANDAL_DATA.SMART_FEST_PANDALS)
         .map(function (p) {
             return Object.assign({}, p, {
                 distanceMeters: Math.round(haversineMeters(lat, lng, p.lat, p.lng))
@@ -1576,9 +1579,17 @@ async function handleNearby(reqUrl, res) {
 function serveStatic(reqPath, res) {
     let cleanPath = decodeURIComponent(reqPath.split("?")[0]);
     if (cleanPath === "/") cleanPath = "/index.html";
-    const resolved = path.resolve(WWW_DIR, "." + cleanPath);
 
-    if (!resolved.startsWith(WWW_DIR)) {
+    let baseDir = WWW_DIR;
+    let relPath = "." + cleanPath;
+    if (cleanPath.startsWith("/uploads/")) {
+        baseDir = adminDb.UPLOADS_DIR;
+        relPath = "." + cleanPath.slice("/uploads".length);
+    }
+
+    const resolved = path.resolve(baseDir, relPath);
+
+    if (!resolved.startsWith(baseDir)) {
         res.writeHead(403);
         return res.end("Forbidden");
     }
@@ -1606,14 +1617,41 @@ const server = http.createServer(async function (req, res) {
     if (req.method === "OPTIONS") {
         res.writeHead(204, {
             "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type"
+            "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type, Authorization"
         });
         return res.end();
     }
 
     const reqUrl = new URL(req.url, "http://localhost:" + PORT);
     const pathname = reqUrl.pathname;
+
+    if (req.method === "GET" && pathname === "/api/health") {
+        adminDb.getDb();
+        return sendJson(res, 200, {
+            ok: true,
+            status: "healthy",
+            provider: getActiveProvider(),
+            db: "sqlite",
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    if (pathname.startsWith("/api/public/") || pathname.startsWith("/api/app/")) {
+        const handled = await adminRoutes.handlePublicAndTelemetry(req, res, reqUrl, pathname);
+        if (handled !== false) return;
+    }
+
+    if (pathname.startsWith("/api/admin/")) {
+        const handledAdmin = await adminRoutes.handleAdminRoutes(
+            req,
+            res,
+            reqUrl,
+            pathname,
+            readVerifiedAlerts().length
+        );
+        if (handledAdmin !== false) return;
+    }
 
     if (pathname.startsWith("/api/")) {
         const limit = checkRateLimit(req);
@@ -1671,8 +1709,10 @@ if (require.main === module) {
     });
 
     server.listen(PORT, function () {
+        adminDb.getDb();
         console.log("SMART FEST server running at http://localhost:" + PORT);
         console.log("Live Traffic Provider:", getActiveProvider());
+        console.log("Admin Panel: http://localhost:" + PORT + "/admin.html");
     });
 }
 

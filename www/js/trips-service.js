@@ -103,8 +103,20 @@
 
         if (!sess || sess.isGuest || !sess.uid) {
             const guestList = readGuestTrips().filter(function (t) { return t.id !== tripId; });
-            guestList.unshift(record);
             writeGuestTrips(guestList.slice(0, 10));
+            try {
+                fetch("/api/app/sync/trip", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        trip: Object.assign({}, record, {
+                            userUid: (sess && sess.uid) || "guest_local",
+                            userName: (sess && sess.name) || "Guest Explorer",
+                            isGuest: true
+                        })
+                    })
+                }).catch(function () {});
+            } catch (e) {}
             return {
                 savedPermanently: false,
                 requiresAuth: true,
@@ -116,6 +128,21 @@
         const local = readLocalTrips(sess.uid).filter(function (t) { return t.id !== tripId; });
         local.unshift(record);
         writeLocalTrips(sess.uid, local);
+
+        try {
+            fetch("/api/app/sync/trip", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    trip: Object.assign({}, record, {
+                        userUid: sess.uid,
+                        userName: sess.name || "Explorer",
+                        userEmail: sess.email || "",
+                        isGuest: false
+                    })
+                })
+            }).catch(function () {});
+        } catch (e) {}
 
         let synced = false;
         try {
@@ -143,7 +170,10 @@
         if (!sess || sess.isGuest || !sess.uid) {
             const nextGuest = readGuestTrips().filter(function (t) { return t.id !== tripId; });
             writeGuestTrips(nextGuest);
-            return { deleted: true };
+            try {
+            fetch("/api/app/sync/trip/" + encodeURIComponent(tripId), { method: "DELETE" }).catch(function () {});
+        } catch (e) {}
+        return { deleted: true };
         }
 
         const nextLocal = readLocalTrips(sess.uid).filter(function (t) { return t.id !== tripId; });
@@ -157,6 +187,9 @@
         } catch (err) {
             // ignore cloud delete error if offline
         }
+        try {
+            fetch("/api/app/sync/trip/" + encodeURIComponent(tripId), { method: "DELETE" }).catch(function () {});
+        } catch (e) {}
         return { deleted: true };
     }
 

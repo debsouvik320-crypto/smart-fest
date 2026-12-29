@@ -127,16 +127,51 @@
 
     function buildOsrmInstruction(step) {
         const m = step.maneuver || {};
-        const type = m.type || "continue";
-        const mod = m.modifier ? " " + m.modifier : "";
-        const street = step.name ? " onto " + step.name : "";
-        if (type === "depart") return "Head" + mod + street;
-        if (type === "arrive") return "Arrive at your destination";
-        if (type === "roundabout" || type === "rotary") return "Enter roundabout" + street;
-        if (type === "turn" || type === "end of road" || type === "fork" || type === "merge") {
-            return "Turn" + mod + street;
+        const type = String(m.type || "continue").toLowerCase();
+        const mod = String(m.modifier || "").toLowerCase();
+        const street = step.name && String(step.name).trim() ? " onto " + String(step.name).trim() : "";
+        const modMap = {
+            "straight": "straight",
+            "slight left": "slight left",
+            "left": "left",
+            "sharp left": "sharp left",
+            "slight right": "slight right",
+            "right": "right",
+            "sharp right": "sharp right",
+            "uturn": "U-turn"
+        };
+        const dirText = modMap[mod] || mod;
+
+        if (type === "depart") {
+            return (dirText ? "Head " + dirText : "Head") + street;
         }
-        return "Continue" + mod + street;
+        if (type === "arrive") {
+            return "Final destination: Arrive at destination" + (step.name ? " (" + step.name + ")" : "");
+        }
+        if (type === "roundabout" || type === "rotary" || type === "exit roundabout" || type === "exit rotary") {
+            const exitTxt = Number.isFinite(Number(m.exit)) && Number(m.exit) > 0 ? " (take exit " + Number(m.exit) + ")" : "";
+            return "Roundabout" + exitTxt + street;
+        }
+        if (type === "fork") {
+            if (mod.includes("left")) return "Keep left" + street;
+            if (mod.includes("right")) return "Keep right" + street;
+            return "Continue at fork" + street;
+        }
+        if (type === "merge" || type === "on ramp" || type === "off ramp") {
+            if (mod.includes("left")) return "Keep left" + street;
+            if (mod.includes("right")) return "Keep right" + street;
+            return "Merge" + street;
+        }
+        if (type === "turn" || type === "end of road" || type === "new name") {
+            if (dirText === "straight") return "Continue straight" + street;
+            if (dirText === "U-turn") return "Make a U-turn" + street;
+            if (dirText) return "Turn " + dirText + street;
+            return "Continue" + street;
+        }
+        if (dirText === "straight" || !dirText) {
+            return "Continue straight" + street;
+        }
+        return "Continue " + dirText + street;
     }
 
     function labelOsrmRoutes(routes) {
@@ -152,16 +187,16 @@
             }
         });
         return routes.map(function (r, idx) {
-            let role = "Alternative Route";
+            let role = "ALTERNATIVE";
             let tag = "Alternative";
             if (idx === fastestIdx && idx === shortestIdx) {
-                role = "Shortest & Fastest Route";
-                tag = "Shortest Route";
+                role = "SHORTEST & FASTEST";
+                tag = "Shortest · Fastest";
             } else if (idx === shortestIdx) {
-                role = "Shortest Route";
-                tag = "Shortest Route";
+                role = "SHORTEST";
+                tag = "Shortest";
             } else if (idx === fastestIdx) {
-                role = "Fastest Route";
+                role = "FASTEST";
                 tag = "Fastest";
             }
             return Object.assign({}, r, {
@@ -174,25 +209,263 @@
         });
     }
 
-    function isSimilarRouteGeometry(coordsA, coordsB) {
-        if (!coordsA || !coordsB || coordsA.length < 2 || coordsB.length < 2) return false;
-        const fractions = [0.25, 0.5, 0.75];
-        let total = 0;
-        fractions.forEach(function (f) {
-            const pA = coordsA[Math.floor((coordsA.length - 1) * f)];
-            const pB = coordsB[Math.floor((coordsB.length - 1) * f)];
-            total += haversineMeters(pA[0], pA[1], pB[0], pB[1]);
-        });
-        return (total / fractions.length) < 120;
+    function decodePolyline6(encoded) {
+        if (!encoded) return [];
+        const coords = [];
+        let index = 0;
+        let lat = 0;
+        let lng = 0;
+        while (index < encoded.length) {
+            let b;
+            let shift = 0;
+            let result = 0;
+            do {
+                b = encoded.charCodeAt(index++) - 63;
+                result |= (b & 0x1f) << shift;
+                shift += 5;
+            } while (b >= 0x20);
+            lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+            shift = 0;
+            result = 0;
+            do {
+                b = encoded.charCodeAt(index++) - 63;
+                result |= (b & 0x1f) << shift;
+                shift += 5;
+            } while (b >= 0x20);
+            lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+            coords.push([lat / 1e6, lng / 1e6]);
+        }
+        return coords;
     }
 
-    function routeHasUturn(rawRoute) {
-        return (rawRoute.legs || []).some(function (leg) {
-            return (leg.steps || []).some(function (step) {
-                const m = step.maneuver || {};
-                return m.type === "uturn" || m.modifier === "uturn";
-            });
+    function pointToSegmentMeters(pt, a, b) {
+        const cosLat = Math.cos((pt[0] * Math.PI) / 180);
+        const ax = (a[1] - pt[1]) * 111320 * cosLat;
+        const ay = (a[0] - pt[0]) * 110540;
+        const bx = (b[1] - pt[1]) * 111320 * cosLat;
+        const by = (b[0] - pt[0]) * 110540;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const lenSq = dx * dx + dy * dy;
+        const t = lenSq ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq)) : 0;
+        return Math.hypot(ax + t * dx, ay + t * dy);
+    }
+
+    function computeSharedDistanceRatio(coordsA, coordsB, toleranceMeters) {
+        if (!Array.isArray(coordsA) || !Array.isArray(coordsB) || coordsA.length < 2 || coordsB.length < 2) {
+            return 1;
+        }
+        const tol = Number.isFinite(toleranceMeters) && toleranceMeters > 0 ? toleranceMeters : 30;
+        const degTol = (tol / 110000) + 0.0018;
+        let totalMeters = 0;
+        let sharedMeters = 0;
+
+        for (let i = 1; i < coordsA.length; i++) {
+            const segLen = haversineMeters(coordsA[i - 1][0], coordsA[i - 1][1], coordsA[i][0], coordsA[i][1]);
+            if (segLen <= 0.1) continue;
+            totalMeters += segLen;
+            const mid = [
+                (coordsA[i - 1][0] + coordsA[i][0]) / 2,
+                (coordsA[i - 1][1] + coordsA[i][1]) / 2
+            ];
+            let matchesSegment = false;
+            for (let j = 1; j < coordsB.length; j++) {
+                const segMinLat = Math.min(coordsB[j - 1][0], coordsB[j][0]) - degTol;
+                const segMaxLat = Math.max(coordsB[j - 1][0], coordsB[j][0]) + degTol;
+                const segMinLng = Math.min(coordsB[j - 1][1], coordsB[j][1]) - degTol;
+                const segMaxLng = Math.max(coordsB[j - 1][1], coordsB[j][1]) + degTol;
+                if (mid[0] < segMinLat || mid[0] > segMaxLat || mid[1] < segMinLng || mid[1] > segMaxLng) {
+                    continue;
+                }
+                if (pointToSegmentMeters(mid, coordsB[j - 1], coordsB[j]) <= tol) {
+                    matchesSegment = true;
+                    break;
+                }
+            }
+            if (matchesSegment) sharedMeters += segLen;
+        }
+
+        return totalMeters > 0 ? sharedMeters / totalMeters : 1;
+    }
+
+    function computeSharedNodeRatio(nodesA, nodesB) {
+        if (!Array.isArray(nodesA) || !Array.isArray(nodesB) || nodesA.length < 3 || nodesB.length < 3) {
+            return null;
+        }
+        const edgesA = new Set();
+        for (let i = 1; i < nodesA.length; i++) {
+            edgesA.add(nodesA[i - 1] + ">" + nodesA[i]);
+        }
+        const edgesB = new Set();
+        for (let j = 1; j < nodesB.length; j++) {
+            edgesB.add(nodesB[j - 1] + ">" + nodesB[j]);
+        }
+        const smaller = edgesA.size <= edgesB.size ? edgesA : edgesB;
+        const larger = edgesA.size <= edgesB.size ? edgesB : edgesA;
+        if (!smaller.size) return null;
+        let overlap = 0;
+        smaller.forEach(function (edge) {
+            if (larger.has(edge)) overlap += 1;
         });
+        return overlap / smaller.size;
+    }
+
+    function computeRouteOverlapRatio(routeA, routeB, rules) {
+        const cfg = rules || {};
+        const tol = Number.isFinite(cfg.segmentToleranceMeters) ? cfg.segmentToleranceMeters : 30;
+        const distRatioAB = computeSharedDistanceRatio(routeA && routeA.coordinates, routeB && routeB.coordinates, tol);
+        const distRatioBA = computeSharedDistanceRatio(routeB && routeB.coordinates, routeA && routeA.coordinates, tol);
+        const distanceOverlapRatio = Math.max(distRatioAB, distRatioBA);
+        const nodeOverlapRatio = computeSharedNodeRatio(routeA && routeA.osmNodes, routeB && routeB.osmNodes);
+        const maxSharedRatio = nodeOverlapRatio !== null
+            ? Math.max(distanceOverlapRatio, nodeOverlapRatio)
+            : distanceOverlapRatio;
+        return {
+            distanceOverlapRatio: distanceOverlapRatio,
+            nodeOverlapRatio: nodeOverlapRatio,
+            maxSharedRatio: maxSharedRatio
+        };
+    }
+
+    function filterIndependentRoutes(candidates, rules) {
+        const cfg = rules || (global.SMART_FEST_ROUTING_CONFIG && typeof global.SMART_FEST_ROUTING_CONFIG.getIndependenceRules === "function"
+            ? global.SMART_FEST_ROUTING_CONFIG.getIndependenceRules()
+            : { maxSharedDistanceRatio: 0.60, maxSharedNodeRatio: 0.60, segmentToleranceMeters: 30, maxRoutes: 3 });
+
+        const maxSharedDist = Number.isFinite(cfg.maxSharedDistanceRatio) ? cfg.maxSharedDistanceRatio : 0.60;
+        const maxSharedNodes = Number.isFinite(cfg.maxSharedNodeRatio) ? cfg.maxSharedNodeRatio : 0.60;
+        const maxRoutes = Number.isFinite(cfg.maxRoutes) ? cfg.maxRoutes : 3;
+
+        const validCandidates = (Array.isArray(candidates) ? candidates : []).filter(function (c) {
+            return c && Array.isArray(c.coordinates) && c.coordinates.length >= 2 && Number.isFinite(c.distanceMeters) && c.distanceMeters >= 10;
+        });
+        if (!validCandidates.length) return [];
+
+        const minDist = Math.min.apply(null, validCandidates.map(function (c) { return c.distanceMeters; }));
+        const maxAllowedDist = Math.max(minDist * 1.9, minDist + 1500);
+
+        const accepted = [];
+        for (let i = 0; i < validCandidates.length; i++) {
+            const candidate = validCandidates[i];
+            if (candidate.distanceMeters > maxAllowedDist && accepted.length >= 1) continue;
+
+            let maxOverlapRatio = 0;
+            let isTooSimilar = false;
+            for (let j = 0; j < accepted.length; j++) {
+                const stats = computeRouteOverlapRatio(candidate, accepted[j], cfg);
+                maxOverlapRatio = Math.max(maxOverlapRatio, stats.maxSharedRatio);
+                if (stats.distanceOverlapRatio >= maxSharedDist) {
+                    isTooSimilar = true;
+                    break;
+                }
+                if (stats.nodeOverlapRatio !== null && stats.nodeOverlapRatio >= maxSharedNodes) {
+                    isTooSimilar = true;
+                    break;
+                }
+            }
+
+            if (!isTooSimilar) {
+                accepted.push(Object.assign({}, candidate, {
+                    maxSharedRatio: Number(maxOverlapRatio.toFixed(3)),
+                    distinctCorridorPercent: accepted.length === 0 ? 100 : Math.max(1, Math.round((1 - maxOverlapRatio) * 100))
+                }));
+                if (accepted.length >= maxRoutes) break;
+            }
+        }
+        return accepted;
+    }
+
+    function mapValhallaManeuver(mType, instruction) {
+        const text = String(instruction || "").toLowerCase();
+        if (mType === 1 || mType === 2 || mType === 3) return "DEPART";
+        if (mType === 4 || mType === 5 || mType === 6) return "ARRIVE";
+        if (mType === 12 || mType === 13 || mType === 14) return "UTURN";
+        if (mType === 26 || mType === 27) return "ROUNDABOUT";
+        if (mType === 18 || mType === 19 || mType === 23 || text.includes("keep right")) return "KEEP RIGHT";
+        if (mType === 20 || mType === 21 || mType === 22 || text.includes("keep left")) return "KEEP LEFT";
+        if (mType === 9 || mType === 10 || mType === 11) return "RIGHT";
+        if (mType === 15 || mType === 16 || mType === 17) return "LEFT";
+        return "STRAIGHT";
+    }
+
+    function parseValhallaTrip(trip, index) {
+        const leg = trip && Array.isArray(trip.legs) ? trip.legs[0] : null;
+        if (!leg || !leg.shape) return null;
+        const coords = decodePolyline6(leg.shape);
+        if (coords.length < 2) return null;
+
+        const maneuvers = Array.isArray(leg.maneuvers) ? leg.maneuvers : [];
+        const streetSet = [];
+        const steps = maneuvers.map(function (m) {
+            const names = Array.isArray(m.street_names) ? m.street_names : [];
+            names.forEach(function (nm) {
+                const clean = String(nm || "").trim();
+                if (clean && streetSet.indexOf(clean) === -1) streetSet.push(clean);
+            });
+            const idx = Number.isFinite(Number(m.begin_shape_index)) ? Math.max(0, Math.min(coords.length - 1, Number(m.begin_shape_index))) : 0;
+            return {
+                instruction: m.instruction || "Continue straight",
+                maneuver: mapValhallaManeuver(Number(m.type), m.instruction),
+                roadName: names.join(", "),
+                distanceMeters: Math.round(Number(m.length || 0) * 1000),
+                durationSec: Math.round(Number(m.time || 0)),
+                startLocation: coords[idx] ? { lat: coords[idx][0], lng: coords[idx][1] } : null,
+                endLocation: null
+            };
+        });
+
+        const distKm = Number((trip.summary && trip.summary.length) || (leg.summary && leg.summary.length) || 0);
+        const durSec = Math.round(Number((trip.summary && trip.summary.time) || (leg.summary && leg.summary.time) || 0));
+
+        return {
+            id: "valhalla-route-" + index,
+            provider: "valhalla",
+            summary: streetSet.slice(0, 3).join(", "),
+            distanceMeters: Math.round(distKm * 1000),
+            distanceKm: Number(distKm.toFixed(2)),
+            normalDurationSec: durSec,
+            trafficDurationSec: null,
+            delaySec: null,
+            trafficLevel: "unavailable",
+            trafficLabel: "OpenStreetMap Road Network",
+            coordinates: coords,
+            trafficSegments: [],
+            steps: steps,
+            liveTrafficAvailable: false
+        };
+    }
+
+    async function fetchValhallaRoutes(origin, destination, travelMode) {
+        const vCfg = global.SMART_FEST_ROUTING_CONFIG && typeof global.SMART_FEST_ROUTING_CONFIG.getValhallaConfig === "function"
+            ? global.SMART_FEST_ROUTING_CONFIG.getValhallaConfig(travelMode)
+            : { enabled: true, url: "https://valhalla1.openstreetmap.de/route", costing: "auto", alternates: 2 };
+
+        if (!vCfg.enabled) return [];
+
+        const body = {
+            locations: [
+                { lat: origin.lat, lon: origin.lng },
+                { lat: destination.lat, lon: destination.lng }
+            ],
+            costing: vCfg.costing || "auto",
+            alternates: vCfg.alternates || 2,
+            directions_options: { units: "kilometers", language: "en-US" }
+        };
+
+        const data = await fetchJsonWithTimeout(vCfg.url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        }, 10000);
+
+        const rawTrips = [];
+        if (data && data.trip) rawTrips.push(data.trip);
+        if (data && Array.isArray(data.alternates)) {
+            data.alternates.forEach(function (alt) {
+                if (alt && alt.trip) rawTrips.push(alt.trip);
+            });
+        }
+        return rawTrips.map(parseValhallaTrip).filter(Boolean);
     }
 
     function parseRawOsrmRoute(r, index) {
@@ -200,12 +473,22 @@
             return [pt[1], pt[0]];
         });
         const steps = [];
+        const osmNodes = [];
         (r.legs || []).forEach(function (leg) {
+            if (leg.annotation && Array.isArray(leg.annotation.nodes)) {
+                leg.annotation.nodes.forEach(function (nid) { osmNodes.push(nid); });
+            }
             (leg.steps || []).forEach(function (st) {
                 const loc = st.maneuver && st.maneuver.location;
+                const mType = (st.maneuver && st.maneuver.type) || "continue";
+                const mMod = (st.maneuver && st.maneuver.modifier) || "";
                 steps.push({
                     instruction: buildOsrmInstruction(st),
-                    maneuver: (st.maneuver && st.maneuver.type) || "STRAIGHT",
+                    maneuver: (mType + (mMod ? " " + mMod : "")).toUpperCase(),
+                    maneuverType: mType,
+                    maneuverModifier: mMod,
+                    exit: st.maneuver && st.maneuver.exit ? Number(st.maneuver.exit) : null,
+                    roadName: st.name || "",
                     distanceMeters: Math.round(st.distance || 0),
                     durationSec: Math.round(st.duration || 0),
                     startLocation: loc ? { lat: loc[1], lng: loc[0] } : null,
@@ -224,10 +507,11 @@
                     if (name && roadNames.indexOf(name) === -1) roadNames.push(name);
                 });
             });
-            routeSummary = roadNames.slice(0, 2).join(", ");
+            routeSummary = roadNames.slice(0, 3).join(", ");
         }
         return {
             id: "osrm-route-" + index,
+            provider: "osrm",
             summary: routeSummary,
             distanceMeters: Math.round(r.distance || 0),
             distanceKm: Number(((r.distance || 0) / 1000).toFixed(2)),
@@ -235,104 +519,56 @@
             trafficDurationSec: null,
             delaySec: null,
             trafficLevel: "unavailable",
-            trafficLabel: "Live Traffic Unavailable",
+            trafficLabel: "OpenStreetMap Road Network",
             coordinates: coords,
+            osmNodes: osmNodes.length ? osmNodes : null,
             trafficSegments: [],
             steps: steps,
             liveTrafficAvailable: false
         };
     }
 
-    async function fetchOsrmFallbackRoutes(origin, destination, travelMode) {
-        const service = travelMode === "WALK"
-            ? "https://routing.openstreetmap.de/routed-foot"
-            : (travelMode === "BICYCLE" ? "https://routing.openstreetmap.de/routed-bike" : "https://router.project-osrm.org");
-        const profile = "driving";
-        const buildUrl = function (waypointsStr) {
-            return service + "/route/v1/" + profile + "/" + waypointsStr +
-                "?overview=full&geometries=geojson&alternatives=3&steps=true";
-        };
-        const originCoord = origin.lng + "," + origin.lat;
-        const destCoord = destination.lng + "," + destination.lat;
-
-        const data = await fetchJsonWithTimeout(buildUrl(originCoord + ";" + destCoord), null, 10000);
-        if (data.code !== "Ok" || !Array.isArray(data.routes)) {
-            throw new Error("Road routing service returned no routes");
+    async function fetchDirectOsrmRoutes(origin, destination, travelMode) {
+        let reqInfo;
+        if (global.SMART_FEST_ROUTING_CONFIG && typeof global.SMART_FEST_ROUTING_CONFIG.buildOsrmWaypointsUrl === "function") {
+            reqInfo = global.SMART_FEST_ROUTING_CONFIG.buildOsrmWaypointsUrl([origin, destination], travelMode);
+        } else {
+            const service = travelMode === "WALK"
+                ? "https://routing.openstreetmap.de/routed-foot"
+                : (travelMode === "BICYCLE" ? "https://routing.openstreetmap.de/routed-bike" : "https://router.project-osrm.org");
+            reqInfo = {
+                url: service + "/route/v1/driving/" + origin.lng + "," + origin.lat + ";" + destination.lng + "," + destination.lat +
+                    "?overview=full&geometries=geojson&alternatives=true&steps=true&annotations=nodes"
+            };
         }
-
-        const collected = [];
-        const tryAddCandidate = function (rawRoute, requireCleanVia, baseDist) {
-            if (!rawRoute || !rawRoute.geometry || !Array.isArray(rawRoute.geometry.coordinates) || rawRoute.geometry.coordinates.length < 2) {
-                return;
-            }
-            if (requireCleanVia) {
-                if (routeHasUturn(rawRoute)) return;
-                if (baseDist > 0 && rawRoute.distance > Math.max(baseDist * 1.9, baseDist + 1000)) return;
-            }
-            const candidate = parseRawOsrmRoute(rawRoute, collected.length);
-            const isDup = collected.some(function (ex) {
-                return isSimilarRouteGeometry(ex.coordinates, candidate.coordinates) ||
-                    (Math.abs(ex.distanceMeters - candidate.distanceMeters) < 40 &&
-                     Math.abs(ex.normalDurationSec - candidate.normalDurationSec) < 15);
-            });
-            if (!isDup) {
-                collected.push(candidate);
-            }
-        };
-
-        data.routes.forEach(function (r) { tryAddCandidate(r, false, 0); });
-
-        // If direct OSRM returns fewer than 3 distinct connecting routes and distance >= 400m,
-        // query real parallel street corridors via perpendicular mid-waypoints.
-        const straightDist = haversineMeters(origin.lat, origin.lng, destination.lat, destination.lng);
-        const directBaseDist = collected[0] ? collected[0].distanceMeters : 0;
-        if (collected.length < 3 && straightDist >= 400) {
-            const midLat = (origin.lat + destination.lat) / 2;
-            const midLng = (origin.lng + destination.lng) / 2;
-            const dx = destination.lng - origin.lng;
-            const dy = destination.lat - origin.lat;
-            const span = Math.hypot(dy, dx) || 1;
-            const ux = -dy / span;
-            const uy = dx / span;
-            const maxOffset = straightDist > 20000 ? 0.16 : 0.04;
-
-            const factors = [0.22, -0.22];
-            const extraResponses = await Promise.all(factors.map(function (factor) {
-                const off = Math.min(maxOffset, Math.max(0.004, span * Math.abs(factor))) * (factor >= 0 ? 1 : -1);
-                const wp = (midLng + ux * off).toFixed(5) + "," + (midLat + uy * off).toFixed(5);
-                return fetchJsonWithTimeout(buildUrl(originCoord + ";" + wp + ";" + destCoord), null, 6000)
-                    .catch(function () { return null; });
-            }));
-
-            extraResponses.forEach(function (extra) {
-                if (collected.length >= 3 || !extra || extra.code !== "Ok" || !Array.isArray(extra.routes)) return;
-                extra.routes.forEach(function (r) {
-                    if (collected.length < 3) tryAddCandidate(r, true, directBaseDist);
-                });
-            });
-
-            // Second corridor band if we still have fewer than 3 distinct connecting routes
-            if (collected.length < 3 && straightDist >= 1000) {
-                const outerFactors = [0.38, -0.38];
-                const outerResponses = await Promise.all(outerFactors.map(function (factor) {
-                    const off = Math.min(maxOffset, Math.max(0.006, span * Math.abs(factor))) * (factor >= 0 ? 1 : -1);
-                    const wp = (midLng + ux * off).toFixed(5) + "," + (midLat + uy * off).toFixed(5);
-                    return fetchJsonWithTimeout(buildUrl(originCoord + ";" + wp + ";" + destCoord), null, 6000)
-                        .catch(function () { return null; });
-                }));
-                outerResponses.forEach(function (extra) {
-                    if (collected.length >= 3 || !extra || extra.code !== "Ok" || !Array.isArray(extra.routes)) return;
-                    extra.routes.forEach(function (r) {
-                        if (collected.length < 3) tryAddCandidate(r, true, directBaseDist);
-                    });
-                });
-            }
-        }
-
-        const finalRoutes = collected.slice(0, 3).map(function (r, idx) {
-            return Object.assign({}, r, { id: "osrm-route-" + idx });
+        const data = await fetchJsonWithTimeout(reqInfo.url, null, 10000);
+        if (!data || data.code !== "Ok" || !Array.isArray(data.routes)) return [];
+        return data.routes.map(parseRawOsrmRoute).filter(function (rt) {
+            return rt && Array.isArray(rt.coordinates) && rt.coordinates.length >= 2;
         });
-        return labelOsrmRoutes(finalRoutes);
+    }
+
+    async function fetchOsrmFallbackRoutes(origin, destination, travelMode) {
+        const [valhallaList, osrmList] = await Promise.all([
+            fetchValhallaRoutes(origin, destination, travelMode).catch(function () { return []; }),
+            fetchDirectOsrmRoutes(origin, destination, travelMode).catch(function () { return []; })
+        ]);
+
+        // Combine legitimate network routes: primary multi-corridor routes first, then OSRM alternatives
+        const combined = [].concat(valhallaList, osrmList);
+        if (!combined.length) {
+            throw new Error("Road routing service returned no routes for this origin and destination");
+        }
+
+        const rules = global.SMART_FEST_ROUTING_CONFIG && typeof global.SMART_FEST_ROUTING_CONFIG.getIndependenceRules === "function"
+            ? global.SMART_FEST_ROUTING_CONFIG.getIndependenceRules()
+            : { maxSharedDistanceRatio: 0.60, maxSharedNodeRatio: 0.60, segmentToleranceMeters: 30, maxRoutes: 3 };
+
+        const independent = filterIndependentRoutes(combined, rules).map(function (r, idx) {
+            return Object.assign({}, r, { id: "route-" + idx });
+        });
+
+        return labelOsrmRoutes(independent);
     }
 
     async function fetchRoutes(origin, destination, options) {
@@ -588,6 +824,8 @@
         fetchIncidents: fetchIncidents,
         searchPlaces: searchPlaces,
         fetchPandalCongestion: fetchPandalCongestion,
-        fetchNearbyFacilities: fetchNearbyFacilities
+        fetchNearbyFacilities: fetchNearbyFacilities,
+        computeRouteOverlapRatio: computeRouteOverlapRatio,
+        filterIndependentRoutes: filterIndependentRoutes
     };
 })(window);
